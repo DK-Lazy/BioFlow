@@ -16,12 +16,28 @@ BioFlow validates it, compiles a hashed plan, runs steps with receipts, and refu
 | `docs/verification.md` | `docs/verification.md` |
 
 ```bash
-python -m bioflow tools                      # registered software
-python -m bioflow init my_study              # copy the starter template
-python -m bioflow validate protein_liability
-python -m bioflow budget protein_liability
-BIOFLOW_RNA_REPO=/path/to/RNA_Research python -m bioflow run protein_liability --out runs/first
-python -m unittest discover -s tests
+pip install -e ".[target-b]"                 # installs the `bioflow` command
+bioflow tools                                # registered software
+bioflow init my_study                        # copy the starter template
+bioflow validate target_b_confirmation
+bioflow run target_b_confirmation --out runs/tb --param rna_repo=/path/to/RNA_Research   # add --resume to reuse verified steps
+bioflow status runs/tb
+# remote (Kaggle) cycle
+bioflow batch submit protein_liability --state runs/state          # reserves GPU-hours
+bioflow batch record protein_liability --state runs/state --run-id RUN --platform-run kaggle:user/notebook vN
+bioflow batch status protein_liability --state runs/state --run-id RUN --platform-state complete --wall-seconds 4511.8 --source "run page"
+bioflow batch fetch  protein_liability --state runs/state --run-id RUN --fetched results.zip --out runs/atlas
+bioflow batch rerun  protein_liability --state runs/state --run-id RUN   # plans only the steps that did not pass
+bioflow ledger --state runs/state
+BIOFLOW_RNA_REPO=/path/to/RNA_Research python -m pytest -q tests
 ```
 
-Projects: `templates/starter` (synthetic, runs end to end) and `projects/protein_liability` (first real study).
+Projects:
+- `templates/starter`: synthetic; runs end to end.
+- `projects/target_b_confirmation`: the frozen CD4 confirmation of the manuscript, reproduced with the original scorer.
+- `projects/protein_liability`: the Atlas study. Its s0 reuses Target B as a sub-run.
+
+Records:
+- `docs/delivery_v0.3.md`: what was run, and how far each capability is verified.
+- `docs/migration_atlas.md`: what carried over to Atlas, and what did not.
+- `docs/verification.md`: the earlier record.

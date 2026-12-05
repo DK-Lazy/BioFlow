@@ -10,5 +10,5 @@
 | Toolchain on 2x Tesla T4 (Kaggle) | install + smoke for each registered tool; ESM-2 650M on five real endpoint proteins across both GPUs | Pass: torch, scanpy, scikit-learn, celltypist, scvi-tools (GPU), ESM-2 (GPU), Geneformer (GPU), Pangolin (model build), borzoi-pytorch (import). Fail: scGPT (scanpy incompatibility). Not tested: RiboNN, Saluki, SpliceAI |
 
 Not done: no sequence features, no marker-to-gene map, no freeze and no scoring of the cross-marker hypothesis.
-GPU ledger: toolchain test about 5 minutes; GPU stage run 1 (totalVI atlas, 4 seeds) ran 1.47 h and was cancelled after the fits completed because the runner hung on a bare `wait` (no outputs kept); run 2 with the fix was launched 2026-12-04 03:41 UTC (Kaggle g112211/notebook0ec6836a8e v2). Its results are not in this record yet.
+GPU ledger: toolchain test about 5 minutes. GPU stage run 1 (totalVI atlas, 4 seeds) ran 1.47 h and was cancelled after the fits completed because the runner hung on a bare `wait` (no outputs kept). Run 2 with the fix completed in 4,511.8 s and was retrieved and verified on 2026-12-05: see `docs/delivery_v0.3.md`.
 Borzoi and Pangolin have not been timed on real sequence on a T4.
