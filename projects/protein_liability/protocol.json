@@ -1,0 +1,335 @@
+{
+ "schema_version": 1,
+ "name": "Protein liability atlas: which surface proteins are RNA-readable between people, and why",
+ "parent": "RNA_Research manuscript v6.2 (donor-contrast benchmark, Babdor CITE-seq)",
+ "hypothesis": {
+  "statement": "Across surface markers with a reproducible between-person signal, a frozen model of at most five gene-intrinsic features (protein language-model embedding axes, splice-isoform ambiguity of the ectodomain, predicted mRNA half-life, predicted translation efficiency, sheddase-substrate flag) predicts ceiling-normalised RNA imputability beyond a measurement-only baseline.",
+  "primary_metric": "Partial Spearman correlation between predicted and observed ceiling-normalised imputability across held-out markers, after removing the measurement-only baseline (mean ADT count, detection rate, repeat-capture reliability, cognate-gene detection).",
+  "decision_rule": "Supported if partial Spearman >= 0.25 and the marker-bootstrap 95% lower bound is > 0. Refuted for gene-intrinsic mechanism if the point estimate is < 0.10. Otherwise unresolved.",
+  "confirmation_set": "CD4 T-cell imputability for all 140 channels was computed and viewed on 2026-12-04 (stage 2), so CD4 markers are development data. Confirmation must use outcomes not yet computed: the same markers in other lineages of the Babdor cohort (CD8 T, NK, B, CD14 monocytes; needs re-extraction from the Seurat archive) and, if >= 40 non-overlapping markers pass detection, an external cohort (Stephenson 2021, E-MTAB-10026).",
+  "status": "DRAFT - not frozen. Thresholds become binding when step s6_freeze passes."
+ },
+ "budget": {
+  "gpu_hours_per_week": 30,
+  "weeks": 2,
+  "max_hours_per_run": 12,
+  "platform": "Kaggle GPU T4 x2"
+ },
+ "steps": [
+  {
+   "id": "s0_verify_parent",
+   "kind": "prepare",
+   "tools": [],
+   "run": "{python} {project}/steps/s0_verify_parent.py --repo {param:rna_repo} --projects {project}/.. --out {out}",
+   "outputs": [
+    "verify.json"
+   ],
+   "accept": [
+    {
+     "json": "verify.json",
+     "path": [
+      "target_b_reproduced"
+     ],
+     "op": "==",
+     "value": true
+    },
+    {
+     "json": "verify.json",
+     "path": [
+      "max_abs_dev_vs_manuscript"
+     ],
+     "op": "<=",
+     "value": 0.001
+    }
+   ],
+   "note": "Reuses the target_b_confirmation project as a sub-run (no duplicated verification code)."
+  },
+  {
+   "id": "s1_ceiling_atlas",
+   "kind": "compute",
+   "requires": [
+    "s0_verify_parent"
+   ],
+   "tools": [],
+   "run": "{python} {project}/steps/s1_ceiling_atlas.py --repo {param:rna_repo} --out {out}",
+   "outputs": [
+    "ceiling_atlas.tsv",
+    "ceiling_atlas_summary.json"
+   ],
+   "accept": [
+    {
+     "json": "ceiling_atlas_summary.json",
+     "path": [
+      "check_cd27_r"
+     ],
+     "op": "close",
+     "value": 0.901,
+     "tol": 0.002
+    },
+    {
+     "json": "ceiling_atlas_summary.json",
+     "path": [
+      "n_reliable_lo_gt_0_5"
+     ],
+     "op": ">=",
+     "value": 30
+    }
+   ],
+   "packages": [
+    "numpy",
+    "pandas",
+    "scipy"
+   ],
+   "inputs": {
+    "full_panel": "{param:rna_repo}/pipeline/data/confirmation_adt_full_panel.npz",
+    "labels": "{param:rna_repo}/pipeline/confirmation_preflight/confirm_cell_keys.tsv.gz",
+    "counts": "{param:rna_repo}/pipeline/data/confirmation_adt.tsv.gz"
+   }
+  },
+  {
+   "id": "s2_rna_atlas",
+   "kind": "compute",
+   "requires": [
+    "s1_ceiling_atlas"
+   ],
+   "tools": [
+    "scikit-learn",
+    "scanpy"
+   ],
+   "remote": "steps/run_s2_kaggle.sh",
+   "outputs": [
+    "rna_atlas.tsv",
+    "rna_atlas_summary.json"
+   ],
+   "accept": [
+    {
+     "json": "rna_atlas_summary.json",
+     "path": [
+      "six_endpoint_max_abs_dev"
+     ],
+     "op": "<=",
+     "value": 0.01
+    }
+   ]
+  },
+  {
+   "id": "s2b_totalvi_atlas",
+   "kind": "compute",
+   "requires": [
+    "s2_rna_atlas"
+   ],
+   "tools": [
+    "scvi-tools",
+    "scikit-learn"
+   ],
+   "axes": {
+    "seed": [
+     613,
+     614,
+     615,
+     616
+    ]
+   },
+   "resources": {
+    "gpu_hours": 2.0
+   },
+   "gpu_slots": 2,
+   "remote": "steps/run_gpu_stage_kaggle.sh",
+   "note": "Exploratory, descriptive: totalVI on the full 140-channel panel, four seeds, two per GPU in parallel. Compared with the locked ridge recipe by scale-free contrast correlation.",
+   "outputs": [
+    "totalvi_atlas.tsv",
+    "totalvi_atlas_summary.json"
+   ],
+   "accept": [
+    {
+     "json": "totalvi_atlas_summary.json",
+     "path": [
+      "ridge_gain_check",
+      "cd62l"
+     ],
+     "op": "close",
+     "value": 0.54,
+     "tol": 0.005
+    },
+    {
+     "json": "totalvi_atlas_summary.json",
+     "path": [
+      "n_reliable"
+     ],
+     "op": "==",
+     "value": 42
+    }
+   ],
+   "remote_dir": "s2b"
+  },
+  {
+   "id": "s3a_marker_map_draft",
+   "kind": "compute",
+   "requires": [
+    "s1_ceiling_atlas"
+   ],
+   "tools": [
+    "esm2"
+   ],
+   "resources": {
+    "gpu_hours": 0.2
+   },
+   "remote": "steps/run_gpu_stage_kaggle.sh",
+   "outputs": [
+    "marker_map_draft.tsv",
+    "features_receipt.json"
+   ],
+   "accept": [
+    {
+     "json": "features_receipt.json",
+     "path": [
+      "n_mapped"
+     ],
+     "op": ">=",
+     "value": 100
+    }
+   ],
+   "remote_dir": "s3a"
+  },
+  {
+   "id": "s3_marker_map",
+   "kind": "review",
+   "requires": [
+    "s3a_marker_map_draft"
+   ],
+   "note": "Human-reviewed table: antibody channel -> HGNC gene(s), UniProt accession, clone, epitope type (protein / splice isoform / glycan / complex). Two reviewers; disagreements recorded."
+  },
+  {
+   "id": "s4_sequence_features",
+   "kind": "compute",
+   "requires": [
+    "s3_marker_map"
+   ],
+   "tools": [
+    "esm2",
+    "pangolin",
+    "saluki",
+    "ribonn"
+   ],
+   "resources": {
+    "gpu_hours": 8
+   },
+   "remote": "steps/TODO_runner.sh",
+   "outputs": [
+    "features.tsv",
+    "features_receipt.json"
+   ],
+   "accept": [
+    {
+     "file": "features.tsv"
+    }
+   ]
+  },
+  {
+   "id": "s5_measurement_baseline",
+   "kind": "compute",
+   "requires": [
+    "s2_rna_atlas"
+   ],
+   "tools": [
+    "scikit-learn"
+   ],
+   "outputs": [
+    "baseline.tsv"
+   ],
+   "accept": [
+    {
+     "file": "baseline.tsv"
+    }
+   ]
+  },
+  {
+   "id": "s6_freeze",
+   "kind": "freeze",
+   "requires": [
+    "s4_sequence_features",
+    "s5_measurement_baseline"
+   ],
+   "tools": [],
+   "note": "Freezes: feature table hash, <=5 feature list, model family, antibody-family split, thresholds. Outcomes of held-out markers are not read before this step.",
+   "outputs": [
+    "freeze.json"
+   ]
+  },
+  {
+   "id": "s7_score",
+   "kind": "score",
+   "requires": [
+    "s6_freeze"
+   ],
+   "tools": [
+    "scikit-learn"
+   ],
+   "outputs": [
+    "score.json"
+   ],
+   "accept": [
+    {
+     "file": "score.json"
+    }
+   ]
+  },
+  {
+   "id": "s8_foundation_arm",
+   "kind": "compute",
+   "requires": [
+    "s2_rna_atlas"
+   ],
+   "tools": [
+    "geneformer",
+    "scgpt",
+    "scvi-tools"
+   ],
+   "resources": {
+    "gpu_hours": 12
+   },
+   "remote": "steps/TODO_runner.sh",
+   "note": "Exploratory arm: do frozen foundation-model donor embeddings rescue the liable markers (CD45RA, CD28)?",
+   "outputs": [
+    "fm_atlas.tsv"
+   ],
+   "accept": [
+    {
+     "file": "fm_atlas.tsv"
+    }
+   ]
+  },
+  {
+   "id": "s9_report",
+   "kind": "report",
+   "requires": [
+    "s7_score"
+   ],
+   "tools": [],
+   "outputs": [
+    "report.md"
+   ]
+  }
+ ],
+ "execution_profile": {
+  "accelerator": "GPU T4 x2",
+  "max_hours_per_run": 12,
+  "safety_factor": 1.5
+ },
+ "params": {
+  "rna_repo": {
+   "env": "BIOFLOW_RNA_REPO",
+   "help": "Path to an RNA_Research checkout"
+  },
+  "b3_supp": {
+   "env": "BIOFLOW_B3_SUPP",
+   "default": "",
+   "help": "Folder with b3_run.py (remote stages only)"
+  },
+  "dev_adt": {
+   "env": "BIOFLOW_DEV_ADT",
+   "default": "",
+   "help": "dev_adt.h5 (remote stages only)"
+  }
+ }
+}

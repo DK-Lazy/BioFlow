@@ -1,0 +1,15 @@
+{
+ "score_table": "confirmation_scores.tsv",
+ "mse_zero": 3.050637408876518,
+ "mse_rna": 2.148627837551763,
+ "mse_repeat": 0.5829436754463857,
+ "rna_gain_conf": 0.29567905012249396,
+ "repeat_gain_conf": 0.808910861136699,
+ "rna_gain_dev": 0.3903343479981542,
+ "manuscript": {
+  "rna_gain_conf": 0.296,
+  "repeat_gain_conf": 0.809,
+  "rna_gain_dev": 0.39
+ },
+ "max_abs_dev_vs_manuscript": 0.00033434799815418303
+}

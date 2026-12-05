@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bioflow"
+version = "0.3.0"
+description = "Protocol-driven computational biology workflow: lock-then-score, receipts, GPU ledger, Kaggle batch runs"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+target-b = ["numpy>=2", "pandas>=2.2", "scipy>=1.11"]
+test = ["pytest"]
+
+[project.scripts]
+bioflow = "bioflow.__main__:main"
+
+[tool.setuptools]
+packages = ["bioflow"]

@@ -1,0 +1,8 @@
+{"source": "Kaggle g112211/notebook2bb1a118d4 v2 (scriptVersionId 377882573), 2026-12-04 01:48-01:50 UTC, CPU; values transcribed from the run log (3 dp). Full-precision rna_atlas.tsv (140 channels) is in the notebook output results_s2/s2/.",
+ "panel_definition": "non_isotype", "dev_readout_max_abs_dev": 8.9e-16,
+ "six_endpoint_gains": {"cd27": 0.24985, "cd28": -0.05755, "cd38": 0.49457, "cd45ra": 0.09697, "cd45ro": 0.04377, "cd62l": 0.54011},
+ "six_endpoint_max_abs_dev_vs_manuscript_table2": 0.00045,
+ "n_channels": 140, "n_reliable": 42, "reliable_rule": "non-isotype and capture-repeat r 95% lower bound > 0.5",
+ "reliable_median_rna_gain": 0.0464, "reliable_median_repeat_gain": 0.7728, "reliable_n_rna_gain_lo_gt_0": 8,
+ "spearman_cell_r_vs_donor_gain_reliable": 0.110, "spearman_repeat_r_vs_donor_gain_reliable": 0.077,
+ "note": "The reliable-marker table lists 38 of 42 rows (4 lowest rows, including KLRG1 at -0.168, were cut off in the log view)."}

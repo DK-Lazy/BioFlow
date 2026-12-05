@@ -1,0 +1,13 @@
+{
+  "schema": "bioflow-toolchain-lock/1",
+  "locked_on": "2026-12-04",
+  "source_of_truth": "Versions resolved on Kaggle (GPU T4 x2, Python 3.13) by notebook g112211/notebookc977e62eec v1. Re-check with: python -m bioflow toolchain smoke",
+  "gpu": ["Tesla T4", "Tesla T4"],
+  "verified": {"scanpy": "1.13.0", "scikit-learn": "1.6.1", "celltypist": "1.7.1", "scvi-tools": "1.5.2 (cuda)",
+               "esm2": "facebook/esm2_t33_650M_UR50D via transformers (cuda, both GPUs)",
+               "geneformer": "ctheodoris/Geneformer default checkpoint, 316,332,288 parameters (cuda)",
+               "pangolin": "tkzeng/Pangolin main (model builds; weights not yet exercised on sequence)",
+               "borzoi": "borzoi-pytorch (import only; no forward pass timed on T4 yet)", "torch": "cuda, 2 devices"},
+  "failed": {"scgpt": "ImportError: cannot import name '_get_obs_rep' from 'scanpy.get' (scgpt pins an older scanpy; needs its own environment)"},
+  "not_verified": ["ribonn", "saluki", "spliceai", "seurat (verified separately in the parent project: Seurat 6.0.1)"]
+}

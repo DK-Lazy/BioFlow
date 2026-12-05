@@ -1,0 +1,11 @@
+{
+ "n_channels": 140,
+ "n_isotype": 8,
+ "n_donors": 41,
+ "n_pairs": 100,
+ "n_reliable_r_ge_0_7": 48,
+ "n_reliable_lo_gt_0_5": 42,
+ "median_repeat_r": 0.5731811410692407,
+ "check_cd27_r": 0.9005345910479532,
+ "isotype_max_r": 0.4869025045689568
+}

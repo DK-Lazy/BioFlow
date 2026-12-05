@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "name": "Starter: is a measured quantity reproducible, and does a predictor beat zero?",
+  "hypothesis": {"statement": "On synthetic data, the predictor's gain over the zero baseline is positive.",
+                 "primary_metric": "gain = 1 - MSE(pred)/MSE(zero) on held-out units",
+                 "decision_rule": "Supported if gain >= 0.10."},
+  "budget": {"gpu_hours_per_week": 30, "weeks": 1, "max_hours_per_run": 12},
+  "steps": [
+    {"id": "simulate", "kind": "prepare", "tools": [], "run": "python3 {project}/steps/toy.py simulate {out}", "outputs": ["data.json"]},
+    {"id": "fit", "kind": "compute", "requires": ["simulate"], "tools": ["scikit-learn"],
+     "run": "python3 {project}/steps/toy.py fit {dep:simulate} {out}", "outputs": ["pred.json"], "accept": [{"file": "pred.json"}]},
+    {"id": "lock", "kind": "freeze", "requires": ["fit"], "tools": [], "run": "python3 {project}/steps/toy.py lock {dep:fit} {out}", "outputs": ["freeze.json"]},
+    {"id": "score", "kind": "score", "requires": ["lock"], "tools": [],
+     "run": "python3 {project}/steps/toy.py score {dep:simulate} {dep:fit} {dep:lock} {out}", "outputs": ["score.json"],
+     "accept": [{"json": "score.json", "path": ["gain"], "op": ">=", "value": 0.10}]}
+  ]
+}
