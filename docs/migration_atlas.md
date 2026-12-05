@@ -11,7 +11,7 @@ separately from whether the Atlas hypothesis is supported (section 4).
 | Protocol validation, plan hash, `params` | yes | yes (`rna_repo`, plus `b3_supp` and `dev_adt` for the remote stages) |
 | Receipts v2 (inputs, versions, upstream digests), `--resume` | yes | yes (s0, s1) |
 | Lock-then-score gate | b1 → b3 | s6_freeze → s7_score (declared; not reached) |
-| Batch cycle: plan, submit + ledger, record, status, fetch, rerun | — (local only) | s2b and s3a (run 2), s2 (earlier) |
+| Batch cycle: plan, submit + ledger, record, status, fetch, rerun | — (local only) | s2b and s3a (run 2) |
 | Zip fetch with `remote_dir` | — | yes: `results_gpu/s2b`, `results_gpu/s3a` |
 
 **Atlas s0 now reuses the Target B project as a sub-run** instead of shelling into the repository's script. It runs

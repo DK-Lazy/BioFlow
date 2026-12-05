@@ -50,7 +50,7 @@ Fault tests run on a copy of the repository:
 | Fault | What BioFlow did |
 |---|---|
 | One prediction value changed after the freeze | b0 failed with `intake failed: bundle_inputs, changed:confirmation_predictions.tsv`; b1–b5 `blocked` |
-| File restored, `--resume` | All steps re-executed, because the b0 input digest changed back; passed |
+| File restored, `--resume` | b0 re-executed (its previous receipt had failed), then b1–b5; all passed |
 | A verified intermediate output (b3 table) corrupted, `--resume` | b0–b2 reused; b3 re-executed; b4–b5 reused, because b3's new outputs hash the same as those their receipts recorded; final tables identical |
 | b2's recorded output digest changed | b2 re-executed; downstream reuse decided by the new digests (content-addressed) |
 
