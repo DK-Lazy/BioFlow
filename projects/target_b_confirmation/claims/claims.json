@@ -1,0 +1,40 @@
+{
+ "schema": "bioflow-claims/1",
+ "document": "manuscript/Single_Cell_Protein_Manuscript_v6.2_draft_20261129.md",
+ "recipes": "claims_recipes.py",
+ "artifacts": {
+  "pairs": "results/cd4/confirmation/confirmation_pair_losses.tsv",
+  "scores": "results/cd4/confirmation/confirmation_scores.tsv"
+ },
+ "claims": [
+  {"id": "panel_gain_dev_scale", "quote": "the gain was 0.390 (95% interval 0.208–0.587)", "value": 0.390,
+   "tol": 0.002, "recipe": "panel_gain", "args": {"scale": "development"}},
+  {"id": "panel_and_repeat_reduction", "quote": "RNA cut contrast error by 29.6%; the repeat cut it by 80.9%",
+   "value": 0.296, "tol": 0.002, "recipe": "panel_gain"},
+  {"id": "repeat_gain", "quote": "The capture repeat reduced squared contrast error by 80.9% on the primary panel.",
+   "value": 0.809, "tol": 0.002, "recipe": "panel_gain", "args": {"method": "ADT_A"}},
+  {"id": "panel_direction", "quote": "ordered donors correctly 65.4% of the time; the repeat did so 86.0% of the time",
+   "value": 0.654, "tol": 0.002, "recipe": "direction"},
+  {"id": "repeat_direction", "quote": "The repeat ordered donors correctly in 86.0% of contrasts (80.5–90.8%).",
+   "value": 0.860, "tol": 0.002, "recipe": "direction", "args": {"method": "ADT_A"}},
+  {"id": "drop_cd62l", "quote": "removing CD62L lowered the panel gain from 0.390 to 0.143", "value": 0.143,
+   "tol": 0.002, "recipe": "panel_gain", "args": {"markers": ["cd27", "cd28"], "scale": "development"}},
+  {"id": "drop_cd27", "quote": "Removing CD27 gave 0.407 and removing CD28 gave 0.625", "value": 0.407,
+   "tol": 0.002, "recipe": "panel_gain", "args": {"markers": ["cd28", "cd62l"], "scale": "development"}},
+  {"id": "drop_cd28", "quote": "Removing CD27 gave 0.407 and removing CD28 gave 0.625", "value": 0.625,
+   "tol": 0.002, "recipe": "panel_gain", "args": {"markers": ["cd27", "cd62l"], "scale": "development"}},
+  {"id": "lopo_min", "quote": "panel gains of 0.237–0.348 on the confirmation scale", "value": 0.237,
+   "tol": 0.002, "recipe": "leave_one_pool_out", "args": {"which": "min"}},
+  {"id": "lopo_max", "quote": "panel gains of 0.237–0.348 on the confirmation scale", "value": 0.348,
+   "tol": 0.002, "recipe": "leave_one_pool_out", "args": {"which": "max"}},
+  {"id": "marker_cd62l", "quote": "| Primary | CD62L | 0.540 (0.373–0.668)", "value": 0.540, "tol": 0.002,
+   "recipe": "marker_gain", "args": {"marker": "cd62l"}},
+  {"id": "marker_cd27", "quote": "| Primary | CD27 | 0.250 (0.067–0.380)", "value": 0.250, "tol": 0.002,
+   "recipe": "marker_gain", "args": {"marker": "cd27"}},
+  {"id": "marker_cd28", "quote": "| Primary | CD28 | −0.058 (−0.299–0.124)", "value": -0.058, "tol": 0.002,
+   "recipe": "marker_gain", "args": {"marker": "cd28"}},
+  {"id": "n_pairs", "quote": "That gives 100 within-pool pairs", "value": 100, "recipe": "n_pairs"},
+  {"id": "n_donors", "quote": "It retained 64 development and 41 confirmation donors.", "value": 41,
+   "recipe": "n_donors"}
+ ]
+}

@@ -1,8 +1,18 @@
 # BioFlow
 
-Protocol-driven workflow for computational molecular biology, modelled on ChemFlow 2. A study is one JSON protocol:
-hypothesis and decision rule, steps bound to registered software, dependencies, GPU budget and acceptance criteria.
-BioFlow validates it, compiles a hashed plan, runs steps with receipts, and refuses to score before predictions are frozen.
+A protocol-driven workflow for computational biology: one JSON protocol per study, validated and compiled to a
+hashed plan, run with per-step receipts, behind a freeze step, against a GPU-hour ledger.
+
+**The two gates are the point.** Everything else here is ordinary pipeline machinery; these two are what the
+tool is for, and each exists because this project already lost something without one. See `docs/gates.md`.
+
+| gate | refuses | command |
+|---|---|---|
+| **claims** | a number in the write-up that no longer matches the artifact it came from, in either direction | `bioflow claims <project>` |
+| **exposure** | a confirmatory score on data whose outcomes somebody has already read | `bioflow exposure <project>` |
+
+Modelled on ChemFlow 2. A study is one JSON protocol: hypothesis and decision rule, steps bound to registered
+software, dependencies, GPU budget and acceptance criteria.
 
 | ChemFlow | BioFlow |
 |---|---|
@@ -29,6 +39,9 @@ bioflow batch status protein_liability --state runs/state --run-id RUN --platfor
 bioflow batch fetch  protein_liability --state runs/state --run-id RUN --fetched results.zip --out runs/atlas
 bioflow batch rerun  protein_liability --state runs/state --run-id RUN   # plans only the steps that did not pass
 bioflow ledger --state runs/state
+# the gates
+bioflow claims target_b_confirmation --root /path/to/RNA_Research   # every asserted number vs its artifact
+bioflow exposure protein_liability --state runs/state               # which slices can still carry a score
 BIOFLOW_RNA_REPO=/path/to/RNA_Research python -m pytest -q tests
 ```
 
@@ -37,7 +50,14 @@ Projects:
 - `projects/target_b_confirmation`: the frozen CD4 confirmation of the manuscript, reproduced with the original scorer.
 - `projects/protein_liability`: the Atlas study. Its s0 reuses Target B as a sub-run.
 
+Modules:
+- `bioflow/cite.py`: the measurement conventions a between-donor CITE-seq benchmark rests on (readout, fixed
+  composition, within-pool pairs, donor-weight resampling). Shared, so two studies compare on the same
+  definitions rather than on two copies of them.
+- `bioflow/claims.py`, `bioflow/exposure.py`: the two gates.
+
 Records:
 - `docs/delivery_v0.3.md`: what was run, and how far each capability is verified.
 - `docs/migration_atlas.md`: what carried over to Atlas, and what did not.
+- `docs/gates.md`: what the two gates refuse, and why each exists.
 - `docs/verification.md`: the earlier record.

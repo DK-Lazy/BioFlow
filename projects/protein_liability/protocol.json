@@ -84,7 +84,10 @@
     "full_panel": "{param:rna_repo}/pipeline/data/confirmation_adt_full_panel.npz",
     "labels": "{param:rna_repo}/pipeline/confirmation_preflight/confirm_cell_keys.tsv.gz",
     "counts": "{param:rna_repo}/pipeline/data/confirmation_adt.tsv.gz"
-   }
+   },
+   "reads_outcomes_of": [
+    "cd4"
+   ]
   },
   {
    "id": "s2_rna_atlas",
@@ -110,6 +113,9 @@
      "op": "<=",
      "value": 0.01
     }
+   ],
+   "reads_outcomes_of": [
+    "cd4"
    ]
   },
   {
@@ -160,7 +166,10 @@
      "value": 42
     }
    ],
-   "remote_dir": "s2b"
+   "remote_dir": "s2b",
+   "reads_outcomes_of": [
+    "cd4"
+   ]
   },
   {
    "id": "s3a_marker_map_draft",
@@ -241,6 +250,9 @@
     {
      "file": "baseline.tsv"
     }
+   ],
+   "reads_outcomes_of": [
+    "cd4"
    ]
   },
   {
@@ -272,7 +284,14 @@
     {
      "file": "score.json"
     }
-   ]
+   ],
+   "scores_on": [
+    "cd8",
+    "nk",
+    "b",
+    "mono"
+   ],
+   "note": "The confirmatory score. It runs on lineages whose outcomes nobody has read; the exposure ledger refuses it on any slice that has been."
   },
   {
    "id": "s8_foundation_arm",
@@ -297,6 +316,9 @@
     {
      "file": "fm_atlas.tsv"
     }
+   ],
+   "reads_outcomes_of": [
+    "cd4"
    ]
   },
   {
@@ -331,5 +353,12 @@
    "default": "",
    "help": "dev_adt.h5 (remote stages only)"
   }
+ },
+ "slices": {
+  "cd4": "CD4 helper T cells. Imputability for all 140 channels was computed and read on 2026-12-03, so this slice is development data from here on.",
+  "cd8": "CD8 T cells. Not yet extracted from the Seurat archive.",
+  "nk": "NK cells. Not yet extracted.",
+  "b": "B cells. Not yet extracted.",
+  "mono": "Monocytes. Not yet extracted."
  }
 }

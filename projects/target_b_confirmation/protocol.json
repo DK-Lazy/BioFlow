@@ -3,7 +3,15 @@
  "name": "Target B frozen CD4 confirmation, reproduced through BioFlow",
  "parent": "RNA_Research pipeline/reproduce_confirmation.py (frozen V5 confirmation analysis)",
  "params": {
-  "rna_repo": {"env": "BIOFLOW_RNA_REPO", "help": "Path to an RNA_Research checkout (repository root)"}
+  "rna_repo": {
+   "env": "BIOFLOW_RNA_REPO",
+   "help": "Path to an RNA_Research checkout (repository root)"
+  },
+  "manuscript": {
+   "env": "BIOFLOW_MANUSCRIPT",
+   "default": "",
+   "help": "Path to the manuscript draft whose claims are checked (b6_claims)"
+  }
  },
  "hypothesis": {
   "statement": "Running the frozen confirmation inputs through BioFlow with the repository's original scorer reproduces the official confirmation tables.",
@@ -11,50 +19,260 @@
   "decision_rule": "Reproduced if every value matches within rtol = atol = 1e-12 and the row counts are 21 and 600; otherwise not reproduced.",
   "status": "FROZEN - this is a replication of an already frozen analysis; no thresholds are chosen here."
  },
- "budget": {"gpu_hours_per_week": 30, "weeks": 1, "max_hours_per_run": 12, "platform": "local CPU"},
+ "budget": {
+  "gpu_hours_per_week": 30,
+  "weeks": 1,
+  "max_hours_per_run": 12,
+  "platform": "local CPU"
+ },
  "steps": [
-  {"id": "b0_intake", "kind": "prepare", "tools": [], "packages": ["numpy", "pandas"],
-   "inputs": {"export_receipt": "{param:rna_repo}/pipeline/data/export_receipt.json",
-              "freeze": "{param:rna_repo}/pipeline/confirmation_preflight/confirmation_freeze.json",
-              "labels": "{param:rna_repo}/pipeline/confirmation_preflight/confirm_cell_keys.tsv.gz",
-              "counts": "{param:rna_repo}/pipeline/data/confirmation_adt.tsv.gz",
-              "well_map": "{param:rna_repo}/pipeline/data/well_map.tsv"},
+  {
+   "id": "b0_intake",
+   "kind": "prepare",
+   "tools": [],
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "inputs": {
+    "export_receipt": "{param:rna_repo}/pipeline/data/export_receipt.json",
+    "freeze": "{param:rna_repo}/pipeline/confirmation_preflight/confirmation_freeze.json",
+    "labels": "{param:rna_repo}/pipeline/confirmation_preflight/confirm_cell_keys.tsv.gz",
+    "counts": "{param:rna_repo}/pipeline/data/confirmation_adt.tsv.gz",
+    "well_map": "{param:rna_repo}/pipeline/data/well_map.tsv"
+   },
    "run": "{python} {project}/steps/b0_intake.py --repo {param:rna_repo} --out {out}",
-   "outputs": ["intake.json"],
-   "accept": [{"json": "intake.json", "path": ["all_checks_passed"], "op": "==", "value": true},
-              {"json": "intake.json", "path": ["rows"], "op": "==", "value": 32298},
-              {"json": "intake.json", "path": ["donors"], "op": "==", "value": 41}]},
-  {"id": "b1_freeze", "kind": "freeze", "requires": ["b0_intake"], "tools": [], "packages": [],
-   "inputs": {"predictions": "{param:rna_repo}/pipeline/confirmation_preflight/confirmation_predictions.tsv",
-              "model": "{param:rna_repo}/pipeline/confirmation_preflight/frozen_model.npz",
-              "prediction_config": "{param:rna_repo}/pipeline/confirmation_preflight/prediction_config.json",
-              "scorer": "{param:rna_repo}/pipeline/confirmation_preflight/score_on_original_adt.py"},
+   "outputs": [
+    "intake.json"
+   ],
+   "accept": [
+    {
+     "json": "intake.json",
+     "path": [
+      "all_checks_passed"
+     ],
+     "op": "==",
+     "value": true
+    },
+    {
+     "json": "intake.json",
+     "path": [
+      "rows"
+     ],
+     "op": "==",
+     "value": 32298
+    },
+    {
+     "json": "intake.json",
+     "path": [
+      "donors"
+     ],
+     "op": "==",
+     "value": 41
+    }
+   ]
+  },
+  {
+   "id": "b1_freeze",
+   "kind": "freeze",
+   "requires": [
+    "b0_intake"
+   ],
+   "tools": [],
+   "packages": [],
+   "inputs": {
+    "predictions": "{param:rna_repo}/pipeline/confirmation_preflight/confirmation_predictions.tsv",
+    "model": "{param:rna_repo}/pipeline/confirmation_preflight/frozen_model.npz",
+    "prediction_config": "{param:rna_repo}/pipeline/confirmation_preflight/prediction_config.json",
+    "scorer": "{param:rna_repo}/pipeline/confirmation_preflight/score_on_original_adt.py"
+   },
    "run": "{python} {project}/steps/b1_freeze.py --repo {param:rna_repo} --out {out}",
-   "outputs": ["freeze_manifest.json"],
-   "accept": [{"json": "freeze_manifest.json", "path": ["freeze_matches"], "op": "==", "value": true}]},
-  {"id": "b2_observed", "kind": "compute", "requires": ["b1_freeze"], "reads_confirmation_outcome": true,
-   "tools": [], "packages": ["numpy", "pandas"],
+   "outputs": [
+    "freeze_manifest.json"
+   ],
+   "accept": [
+    {
+     "json": "freeze_manifest.json",
+     "path": [
+      "freeze_matches"
+     ],
+     "op": "==",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "b2_observed",
+   "kind": "compute",
+   "requires": [
+    "b1_freeze"
+   ],
+   "reads_confirmation_outcome": true,
+   "tools": [],
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
    "run": "{python} {project}/steps/b2_observed.py --repo {param:rna_repo} --out {out}",
-   "outputs": ["observed.tsv", "observed_summary.json"],
-   "accept": [{"json": "observed_summary.json", "path": ["support_match"], "op": "==", "value": true},
-              {"json": "observed_summary.json", "path": ["n_donors"], "op": "==", "value": 41},
-              {"json": "observed_summary.json", "path": ["min_stratum_cells"], "op": ">=", "value": 30}]},
-  {"id": "b3_score", "kind": "score", "requires": ["b2_observed"], "reads_confirmation_outcome": true,
-   "tools": [], "packages": ["numpy", "pandas"],
+   "outputs": [
+    "observed.tsv",
+    "observed_summary.json"
+   ],
+   "accept": [
+    {
+     "json": "observed_summary.json",
+     "path": [
+      "support_match"
+     ],
+     "op": "==",
+     "value": true
+    },
+    {
+     "json": "observed_summary.json",
+     "path": [
+      "n_donors"
+     ],
+     "op": "==",
+     "value": 41
+    },
+    {
+     "json": "observed_summary.json",
+     "path": [
+      "min_stratum_cells"
+     ],
+     "op": ">=",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "b3_score",
+   "kind": "score",
+   "requires": [
+    "b2_observed"
+   ],
+   "reads_confirmation_outcome": true,
+   "tools": [],
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
    "run": "{python} {project}/steps/b3_score.py --repo {param:rna_repo} --observed {dep:b2_observed} --freeze {dep:b1_freeze} --out {out}",
-   "outputs": ["confirmation_scores.tsv", "confirmation_pair_losses.tsv", "score_meta.json"],
-   "accept": [{"json": "score_meta.json", "path": ["score_rows"], "op": "==", "value": 21},
-              {"json": "score_meta.json", "path": ["pair_rows"], "op": "==", "value": 600}]},
-  {"id": "b4_compare", "kind": "report", "requires": ["b3_score"], "tools": [], "packages": ["numpy", "pandas"],
-   "inputs": {"baseline_scores": "{param:rna_repo}/results/cd4/confirmation/confirmation_scores.tsv",
-              "baseline_pairs": "{param:rna_repo}/results/cd4/confirmation/confirmation_pair_losses.tsv"},
+   "outputs": [
+    "confirmation_scores.tsv",
+    "confirmation_pair_losses.tsv",
+    "score_meta.json"
+   ],
+   "accept": [
+    {
+     "json": "score_meta.json",
+     "path": [
+      "score_rows"
+     ],
+     "op": "==",
+     "value": 21
+    },
+    {
+     "json": "score_meta.json",
+     "path": [
+      "pair_rows"
+     ],
+     "op": "==",
+     "value": 600
+    }
+   ]
+  },
+  {
+   "id": "b4_compare",
+   "kind": "report",
+   "requires": [
+    "b3_score"
+   ],
+   "tools": [],
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "inputs": {
+    "baseline_scores": "{param:rna_repo}/results/cd4/confirmation/confirmation_scores.tsv",
+    "baseline_pairs": "{param:rna_repo}/results/cd4/confirmation/confirmation_pair_losses.tsv"
+   },
    "run": "{python} {project}/steps/b4_compare.py --repo {param:rna_repo} --scored {dep:b3_score} --out {out}",
-   "outputs": ["comparison.json"],
-   "accept": [{"json": "comparison.json", "path": ["reproduced"], "op": "==", "value": true},
-              {"json": "comparison.json", "path": ["max_abs_diff"], "op": "<=", "value": 1e-12}]},
-  {"id": "b5_export", "kind": "report", "requires": ["b4_compare"], "tools": [], "packages": [],
+   "outputs": [
+    "comparison.json"
+   ],
+   "accept": [
+    {
+     "json": "comparison.json",
+     "path": [
+      "reproduced"
+     ],
+     "op": "==",
+     "value": true
+    },
+    {
+     "json": "comparison.json",
+     "path": [
+      "max_abs_diff"
+     ],
+     "op": "<=",
+     "value": 1e-12
+    }
+   ]
+  },
+  {
+   "id": "b5_export",
+   "kind": "report",
+   "requires": [
+    "b4_compare"
+   ],
+   "tools": [],
+   "packages": [],
    "run": "{python} {project}/steps/b5_export.py --run {run} --out {out}",
-   "outputs": ["evidence_index.json", "confirmation_scores.tsv", "confirmation_pair_losses.tsv"],
-   "accept": [{"json": "evidence_index.json", "path": ["reproduced"], "op": "==", "value": true}]}
+   "outputs": [
+    "evidence_index.json",
+    "confirmation_scores.tsv",
+    "confirmation_pair_losses.tsv"
+   ],
+   "accept": [
+    {
+     "json": "evidence_index.json",
+     "path": [
+      "reproduced"
+     ],
+     "op": "==",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "b6_claims",
+   "kind": "claims",
+   "requires": [
+    "b5_export"
+   ],
+   "tools": [],
+   "packages": [],
+   "note": "Fails when a number in the manuscript no longer matches the artifact it came from, or when the words carrying it have changed.",
+   "inputs": {
+    "claims": "{project}/claims/claims.json",
+    "recipes": "{project}/claims/claims_recipes.py"
+   },
+   "run": "{python} {project}/steps/b6_claims.py --claims {project}/claims/claims.json --repo {param:rna_repo} --document {param:manuscript} --out {out}",
+   "outputs": [
+    "claims_report.json",
+    "claims_report.txt"
+   ],
+   "accept": [
+    {
+     "json": "claims_report.json",
+     "path": [
+      "ok"
+     ],
+     "op": "==",
+     "value": true
+    }
+   ]
+  }
  ]
 }

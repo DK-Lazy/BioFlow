@@ -8,7 +8,7 @@ import hashlib, json
 from pathlib import Path
 from . import registry
 
-KINDS = {"prepare", "compute", "freeze", "score", "review", "report"}
+KINDS = {"prepare", "compute", "freeze", "score", "review", "report", "claims"}
 REQUIRED = ["schema_version", "name", "hypothesis", "steps", "budget"]
 
 
@@ -121,6 +121,25 @@ def validate(proto):
         for ref in _re.findall(r"\{param:([^}]+)\}", text):
             if ref not in declared:
                 errs.append(f"{s['id']}: uses {{param:{ref}}}, which is not declared under 'params'")
+    declared_slices = set(proto.get("slices") or {})
+    for s in steps:
+        named = list(s.get("reads_outcomes_of") or []) + list(s.get("scores_on") or [])
+        for sl in named:
+            if sl not in declared_slices:
+                errs.append(f"{s['id']}: names slice '{sl}', which is not declared under top-level 'slices'")
+        if s.get("scores_on") and s.get("kind") != "score":
+            errs.append(f"{s['id']}: only a score step may declare 'scores_on'")
+        if s.get("kind") == "score" and declared_slices and not s.get("scores_on"):
+            errs.append(f"{s['id']}: this protocol declares slices, so a score step must say which it "
+                        f"'scores_on'; the exposure ledger cannot protect a slice it is not told about")
+    # a slice cannot be read for exploration and then scored on in the same protocol: the ledger would
+    # refuse it at run time, so refuse it at compile time where the author can still fix it
+    read_here = {sl for s in steps for sl in (s.get("reads_outcomes_of") or [])}
+    for s in steps:
+        for sl in (s.get("scores_on") or []):
+            if sl in read_here:
+                errs.append(f"{s['id']}: scores on '{sl}', which another step in this protocol reads the "
+                            f"outcomes of; that slice is development data")
     # lock-then-score: every score step must sit behind a freeze step, and nothing that touches
     # confirmation outcomes may run upstream of that freeze
     for s in steps:
@@ -169,6 +188,8 @@ def compile_plan(proto, through=None):
                           inputs=s.get("inputs", {}), packages=s.get("packages", []), remote=s.get("remote"),
                           remote_dir=s.get("remote_dir"),
                           reads_confirmation_outcome=bool(s.get("reads_confirmation_outcome")),
+                          reads_outcomes_of=list(s.get("reads_outcomes_of") or []),
+                          scores_on=list(s.get("scores_on") or []),
                           step_sha256=sha256_bytes(body)))
     plan = dict(schema="bioflow-plan/1", name=proto["name"], protocol_sha256=proto["_sha256"],
                 params=sorted((proto.get("params") or {}).keys()),

@@ -12,6 +12,7 @@ that failed part-way is completed without redoing verified work."""
 import json, os, re, subprocess, sys, time
 from importlib import metadata
 from pathlib import Path
+from . import exposure
 from .protocol import sha256_file
 
 
@@ -120,7 +121,15 @@ def _reusable(rec, t, params, inputs, outdir, upstream):
     return True
 
 
-def run_plan(plan, project_dir, out_root, only=None, dry=False, env=None, params=None, resume=False):
+def run_plan(plan, project_dir, out_root, only=None, dry=False, env=None, params=None, resume=False,
+             exposure_ledger=None):
+    """Execute the plan's tasks in order.
+
+    `exposure_ledger` is the path to the study's exposure ledger. When a task declares `scores_on`, the ledger
+    is consulted BEFORE the task runs and the task is refused if any of its slices has already been read; when
+    a task declares `reads_outcomes_of`, its slices are marked exposed once it passes. Without a ledger path
+    those declarations are recorded in the receipt but enforce nothing, so a study that declares slices should
+    always pass one."""
     out_root = Path(out_root).resolve(); out_root.mkdir(parents=True, exist_ok=True)
     project_dir = Path(project_dir).resolve(); params = dict(params or {})
     (out_root / "plan.json").write_text(json.dumps(plan, indent=1))
@@ -140,6 +149,12 @@ def run_plan(plan, project_dir, out_root, only=None, dry=False, env=None, params
                 summary.append(dict(id=t["id"], status="awaiting_input",
                                     reason="no run command (manual review or remote execution)"))
                 continue
+            if t.get("scores_on") and exposure_ledger:
+                try:
+                    exposure.check_scorable(exposure_ledger, t["scores_on"], step=t["id"])
+                except exposure.ExposureError as e:
+                    summary.append(dict(id=t["id"], status="refused", reason=str(e)))
+                    continue
             cmd = _fill(t["run"], params, project_dir, out_root, outdir, ids)
             if "{param:" in cmd:
                 raise ParamError(f"{t['id']}: unresolved parameter in command: {cmd}")
@@ -186,6 +201,15 @@ def run_plan(plan, project_dir, out_root, only=None, dry=False, env=None, params
                        finished=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
             if t["kind"] == "freeze" and status == "passed":
                 rec["freeze_digest"] = outs
+            rec["slices"] = dict(reads_outcomes_of=t.get("reads_outcomes_of", []),
+                                 scores_on=t.get("scores_on", []), ledger=str(exposure_ledger or ""))
+            if status == "passed" and exposure_ledger:
+                if t.get("reads_outcomes_of"):
+                    exposure.record(exposure_ledger, t["reads_outcomes_of"], "exposed", run_id=out_root.name,
+                                    step=t["id"], reason="step read these outcomes")
+                if t.get("scores_on"):
+                    exposure.record(exposure_ledger, t["scores_on"], "scored", run_id=out_root.name,
+                                    step=t["id"], reason="confirmatory score taken on these slices")
             (outdir / "receipt.json").write_text(json.dumps(rec, indent=1))
             summary.append(dict(id=t["id"], status=status, wall_seconds=rec["wall_seconds"], reason=reason,
                                 failed_checks=[c for c in checks if not c["passed"]]))

@@ -3,7 +3,7 @@ fetch with partial failure, rerun planning and ledger settlement basis."""
 import json, os, shutil, sys, tempfile, unittest, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ROOT))
-from bioflow import protocol, runner, batch, budget
+from bioflow import protocol, runner, batch, budget, exposure, claims, cite
 
 TB = ROOT / "projects" / "target_b_confirmation"
 RNA = os.environ.get("BIOFLOW_RNA_REPO")
@@ -140,7 +140,9 @@ class TestTargetB(unittest.TestCase):
     def test_reproduces_frozen_confirmation(self):
         with tempfile.TemporaryDirectory() as d:
             p = protocol.load(TB / "protocol.json")
-            s = runner.run_plan(protocol.compile_plan(p), TB, d, params=runner.resolve_params(p, {"rna_repo": RNA}))
+            # through b5_export: the claims gate past it needs a manuscript, which this test does not supply
+            plan = protocol.compile_plan(p, through="b5_export")
+            s = runner.run_plan(plan, TB, d, params=runner.resolve_params(p, {"rna_repo": RNA}))
             self.assertTrue(all(x["status"] == "passed" for x in s), s)
             c = json.loads((Path(d) / "b4_compare/comparison.json").read_text())
             self.assertEqual((c["score_rows"], c["pair_rows"]), (21, 600)); self.assertLessEqual(c["max_abs_diff"], 1e-12)
@@ -148,3 +150,230 @@ class TestTargetB(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestExposureGate(unittest.TestCase):
+    """The ledger must refuse a score on a slice whose outcomes have been read, and survive the session."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.led = Path(self.d) / "exposure.json"
+        exposure.declare(self.led, ["cd4", "cd8", "nk"])
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def test_declare_is_idempotent_and_never_resets_state(self):
+        exposure.record(self.led, ["cd4"], "exposed", reason="read")
+        self.assertEqual(exposure.declare(self.led, ["cd4", "cd8"]), [])
+        self.assertEqual(exposure.state(self.led, "cd4"), "exposed")
+
+    def test_sealed_slice_passes_and_exposed_slice_is_refused(self):
+        exposure.check_scorable(self.led, ["cd8", "nk"])
+        exposure.record(self.led, ["cd4"], "exposed", reason="atlas read")
+        with self.assertRaises(exposure.ExposureError) as cm:
+            exposure.check_scorable(self.led, ["cd4", "cd8"], step="s7_score")
+        self.assertIn("cd4", str(cm.exception))
+        self.assertIn("development data", str(cm.exception))
+
+    def test_a_scored_slice_cannot_be_scored_twice(self):
+        exposure.record(self.led, ["cd8"], "scored", reason="confirmatory score")
+        with self.assertRaises(exposure.ExposureError):
+            exposure.check_scorable(self.led, ["cd8"])
+
+    def test_undeclared_slice_is_an_error_not_a_pass(self):
+        with self.assertRaises(exposure.ExposureError):
+            exposure.check_scorable(self.led, ["monocytes"])
+
+    def test_runner_refuses_a_score_step_on_an_exposed_slice(self):
+        p, src = mini(self.d)
+        p["slices"] = {"cd4": "read already", "cd8": "sealed"}
+        p["steps"][1].update(kind="score", scores_on=["cd4"], requires=["a"],
+                             accept=[dict(file="b.txt")])
+        p["steps"].insert(1, dict(id="f", kind="freeze", requires=["a"], tools=[],
+                                  run="cp {dep:a}/a.txt {out}/f.txt", outputs=["f.txt"]))
+        p["steps"][2]["requires"] = ["f"]
+        exposure.record(self.led, ["cd4"], "exposed", reason="read")
+        s = runner.run_plan(protocol.compile_plan(p), self.d, Path(self.d) / "run",
+                            params={"src": str(src)}, exposure_ledger=self.led)
+        by = {x["id"]: x for x in s}
+        self.assertEqual(by["a"]["status"], "passed")
+        self.assertEqual(by["b"]["status"], "refused")
+        self.assertIn("cd4", by["b"]["reason"])
+
+    def test_runner_marks_slices_after_a_passing_run(self):
+        p, src = mini(self.d)
+        p["slices"] = {"cd4": "x", "cd8": "y"}
+        p["steps"][0]["reads_outcomes_of"] = ["cd4"]
+        p["steps"][1].update(kind="score", scores_on=["cd8"], requires=["f"], accept=[dict(file="b.txt")])
+        p["steps"].insert(1, dict(id="f", kind="freeze", requires=["a"], tools=[],
+                                  run="cp {dep:a}/a.txt {out}/f.txt", outputs=["f.txt"]))
+        p["steps"][2]["run"] = "cp {dep:f}/f.txt {out}/b.txt"
+        s = runner.run_plan(protocol.compile_plan(p), self.d, Path(self.d) / "run",
+                            params={"src": str(src)}, exposure_ledger=self.led)
+        self.assertTrue(all(x["status"] == "passed" for x in s), s)
+        self.assertEqual(exposure.state(self.led, "cd4"), "exposed")
+        self.assertEqual(exposure.state(self.led, "cd8"), "scored")
+
+
+class TestProtocolSliceRules(unittest.TestCase):
+    def base(self, tmp):
+        p, src = mini(tmp)
+        p["slices"] = {"cd4": "x", "cd8": "y"}
+        p["steps"].insert(1, dict(id="f", kind="freeze", requires=["a"], tools=[], run="true", outputs=["f.txt"]))
+        p["steps"][2].update(kind="score", requires=["f"], accept=[dict(file="b.txt")])
+        return p, src
+
+    def test_score_step_must_name_its_slices(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, _ = self.base(d)
+            self.assertTrue(any("scores_on" in e for e in protocol.validate(p)))
+
+    def test_undeclared_slice_is_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, _ = self.base(d)
+            p["steps"][2]["scores_on"] = ["liver"]
+            self.assertTrue(any("not declared" in e for e in protocol.validate(p)))
+
+    def test_cannot_score_a_slice_this_protocol_also_reads(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, _ = self.base(d)
+            p["steps"][0]["reads_outcomes_of"] = ["cd8"]
+            p["steps"][2]["scores_on"] = ["cd8"]
+            self.assertTrue(any("development data" in e for e in protocol.validate(p)))
+
+    def test_only_a_score_step_may_declare_scores_on(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, _ = self.base(d)
+            p["steps"][2]["scores_on"] = ["cd8"]
+            p["steps"][0]["scores_on"] = ["cd4"]
+            self.assertTrue(any("only a score step" in e for e in protocol.validate(p)))
+
+
+class TestClaims(unittest.TestCase):
+    """A claim must fail when the number drifts from its artifact AND when the prose drifts from the claim."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        (self.d / "doc.md").write_text("The gain was 0.400 on the panel, and 12 donors took part.\n")
+        (self.d / "data.csv").write_text("v\n0.4\n")
+        (self.d / "recipes.py").write_text(
+            "import csv\n"
+            "def gain(artifacts):\n"
+            "    with open(artifacts['data']) as f:\n"
+            "        return float(next(csv.DictReader(f))['v'])\n"
+            "def donors(artifacts):\n"
+            "    return 12\n"
+            "def broken(artifacts):\n"
+            "    raise RuntimeError('artifact column renamed')\n")
+        self.spec = dict(schema=claims.SCHEMA, document="doc.md", recipes="recipes.py",
+                         artifacts={"data": "data.csv"},
+                         claims=[dict(id="gain", quote="The gain was 0.400", value=0.400, tol=0.002,
+                                      recipe="gain"),
+                                 dict(id="donors", quote="12 donors took part", value=12, recipe="donors")])
+        self.spec["_dir"] = self.d
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def test_matching_claims_pass(self):
+        rep = claims.check(self.spec, root=self.d)
+        self.assertTrue(rep["ok"]); self.assertEqual(rep["passed"], 2)
+
+    def test_artifact_drift_is_caught(self):
+        (self.d / "data.csv").write_text("v\n0.55\n")
+        rep = claims.check(self.spec, root=self.d)
+        self.assertFalse(rep["ok"]); self.assertEqual(rep["failures"], ["gain"])
+        self.assertAlmostEqual(rep["results"][0]["delta"], 0.15, places=6)
+
+    def test_prose_drift_is_caught(self):
+        (self.d / "doc.md").write_text("The gain was 0.55 on the panel, and 12 donors took part.\n")
+        rep = claims.check(self.spec, root=self.d)
+        self.assertFalse(rep["ok"]); self.assertEqual(rep["results"][0]["occurrences"], 0)
+
+    def test_a_quote_appearing_twice_is_not_a_binding(self):
+        (self.d / "doc.md").write_text("The gain was 0.400. Again: The gain was 0.400. 12 donors took part.\n")
+        rep = claims.check(self.spec, root=self.d)
+        self.assertFalse(rep["ok"]); self.assertEqual(rep["results"][0]["occurrences"], 2)
+
+    def test_a_broken_recipe_fails_the_claim_rather_than_the_run(self):
+        self.spec["claims"][0]["recipe"] = "broken"
+        rep = claims.check(self.spec, root=self.d)
+        self.assertFalse(rep["ok"]); self.assertIn("artifact column renamed", rep["results"][0]["error"])
+
+    def test_missing_artifact_is_reported_before_any_claim_runs(self):
+        (self.d / "data.csv").unlink()
+        with self.assertRaises(claims.ClaimsError):
+            claims.check(self.spec, root=self.d)
+
+
+class TestCiteCore(unittest.TestCase):
+    """The shared measurement conventions, checked on values that can be worked out by hand."""
+
+    def test_readout_matches_the_stated_formula(self):
+        import numpy as np
+        got = cite.readout(np.array([[0.0, 10.0]]), np.array([20.0]))
+        self.assertAlmostEqual(got[0, 0], 0.0)
+        self.assertAlmostEqual(got[0, 1], float(np.log1p(500.0)))
+
+    def test_readout_never_divides_by_zero(self):
+        import numpy as np
+        self.assertTrue(np.isfinite(cite.readout(np.array([[5.0]]), np.array([0.0]))).all())
+
+    def test_compose_holds_composition_fixed(self):
+        import numpy as np, pandas as pd
+        labels = pd.DataFrame(dict(pool=[1] * 4, donor=["a"] * 2 + ["b"] * 2, well_role=["A"] * 4,
+                                   rna_label=["x", "y", "x", "y"]))
+        vals = pd.DataFrame({"m": [0.0, 10.0, 0.0, 10.0]})
+        out = cite.compose(vals, labels, {"x": 0.5, "y": 0.5})
+        # both donors have the same per-label values, so a fixed composition must give them the same summary
+        self.assertAlmostEqual(out.loc[(1, "a", "A"), "m"], 5.0)
+        self.assertAlmostEqual(out.loc[(1, "b", "A"), "m"], 5.0)
+
+    def test_compose_rejects_an_unweighted_label(self):
+        import pandas as pd
+        labels = pd.DataFrame(dict(pool=[1], donor=["a"], well_role=["A"], rna_label=["z"]))
+        with self.assertRaises(ValueError):
+            cite.compose(pd.DataFrame({"m": [1.0]}), labels, {"x": 1.0})
+
+    def test_pairs_stay_inside_their_pool(self):
+        import numpy as np
+        i, j, p = cite.within_pool_pairs(np.array([1, 1, 2, 2, 2]))
+        self.assertEqual(len(i), 1 + 3)
+        self.assertTrue(all(pi == pj for pi, pj in zip(np.array([1, 1, 2, 2, 2])[i],
+                                                       np.array([1, 1, 2, 2, 2])[j])))
+
+    def test_donor_weights_are_reproducible_and_start_at_the_point_estimate(self):
+        import numpy as np
+        a, b = cite.donor_weights(5, draws=10, seed=7), cite.donor_weights(5, draws=10, seed=7)
+        self.assertTrue(np.array_equal(a, b))
+        self.assertTrue(np.array_equal(a[0], np.ones(5)))
+
+    def test_gain_is_zero_for_a_model_that_matches_the_baseline(self):
+        import numpy as np
+        loss = np.array([1.0, 2.0, 3.0, 4.0])
+        pools = np.array([1, 1, 2, 2])
+        pw = cite.pair_weights(cite.donor_weights(4, draws=20, seed=1), np.array([0, 1, 2, 3]),
+                               np.array([1, 2, 3, 0]))
+        self.assertAlmostEqual(cite.gain(loss, loss, pools, pw)[0], 0.0)
+
+    def test_pools_are_weighted_equally_not_by_pair_count(self):
+        import numpy as np
+        # pool 1 has three pairs at loss 0, pool 2 has one pair at loss 4: equal pool weight gives 2, not 1
+        loss = np.array([0.0, 0.0, 0.0, 4.0])
+        pools = np.array([1, 1, 1, 2])
+        pw = np.ones((1, 4))
+        self.assertAlmostEqual(cite.pooled_mean(loss, pools, pw)[0], 2.0)
+
+    def test_direction_agreement_counts_signs(self):
+        import numpy as np
+        pred = np.array([1.0, -1.0, 1.0, -1.0])
+        meas = np.array([1.0, -1.0, -1.0, 1.0])
+        pw = np.ones((3, 4))
+        self.assertAlmostEqual(cite.direction_agreement(pred, meas, np.array([1] * 4), pw)[0], 0.5)
+
+    def test_interval_without_draws_reports_no_bounds(self):
+        import numpy as np
+        point, lo, hi = cite.interval(np.array([0.3]))
+        self.assertAlmostEqual(point, 0.3)
+        self.assertTrue(np.isnan(lo) and np.isnan(hi))

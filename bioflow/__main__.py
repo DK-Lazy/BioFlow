@@ -1,6 +1,6 @@
 import argparse, json, os, shutil, sys
 from pathlib import Path
-from . import __version__, protocol, budget, runner, toolchain, registry, batch
+from . import __version__, protocol, budget, runner, toolchain, registry, batch, claims, exposure
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -53,6 +53,14 @@ def main(argv=None):
     s = sub.add_parser("status"); s.add_argument("out")
     s = sub.add_parser("budget"); s.add_argument("name")
     s = sub.add_parser("ledger"); s.add_argument("--state", default="runs/state")
+    s = sub.add_parser("claims", help="check that every number a document asserts still matches its artifacts")
+    s.add_argument("name"); s.add_argument("--file", default="claims/claims.json")
+    s.add_argument("--root", help="folder the claims file's paths resolve against (default: the project dir)")
+    s.add_argument("--json", help="write the report here as well")
+    s = sub.add_parser("exposure", help="which data slices have been read, and which can still carry a score")
+    s.add_argument("name"); s.add_argument("--state", default="runs/state")
+    s.add_argument("--declare", nargs="*", help="register slices as sealed")
+    s.add_argument("--note", default="")
     s = sub.add_parser("toolchain"); s.add_argument("action", choices=["smoke", "kaggle"]); s.add_argument("names", nargs="*")
     s.add_argument("--json")
     a = ap.parse_args(argv)
@@ -136,7 +144,11 @@ def main(argv=None):
                 params = runner.resolve_params(proto, _params(a.param))
             except runner.ParamError as e:
                 sys.exit(str(e))
-            summ = runner.run_plan(plan, pdir, a.out, only=a.only, dry=a.dry, params=params, resume=a.resume)
+            led = Path(a.out).parent / "state" / f"exposure_{a.name}.json"
+            if (proto.get("slices") or {}):
+                exposure.declare(led, list(proto["slices"]), note="declared by the protocol")
+            summ = runner.run_plan(plan, pdir, a.out, only=a.only, dry=a.dry, params=params, resume=a.resume,
+                                   exposure_ledger=led if (proto.get("slices") or {}) else None)
             for r in summ:
                 print(f"{r['id']:28s} {r['status']:15s} {r.get('reason', r.get('cmd', ''))}")
             return 0 if all(r["status"] in ("passed", "reused", "awaiting_input", "dry") for r in summ) else 1
@@ -145,6 +157,31 @@ def main(argv=None):
             j = json.loads(r.read_text())
             w = j.get("wall_seconds"); w = f"{w:8.1f}s" if isinstance(w, (int, float)) else "       -"
             print(f"{j['task']:28s} {j['status']:8s} {j.get('executed', 'local'):6s} {w}  {j['finished']}  {j.get('reason') or ''}")
+    elif a.cmd == "claims":
+        pdir = Path(a.projects_dir) / a.name
+        try:
+            spec = claims.load(pdir / a.file)
+            rep = claims.check(spec, root=a.root or pdir)
+        except claims.ClaimsError as e:
+            sys.exit(f"claims: {e}")
+        print(claims.format_report(rep))
+        if a.json:
+            Path(a.json).write_text(json.dumps(rep, indent=1))
+        return 0 if rep["ok"] else 1
+    elif a.cmd == "exposure":
+        led = Path(a.state) / f"exposure_{a.name}.json"
+        if a.declare:
+            added = exposure.declare(led, a.declare, note=a.note)
+            print("declared:", ", ".join(added) if added else "(all already present)")
+        try:
+            rep = exposure.report(led)
+        except exposure.ExposureError as e:
+            sys.exit(f"exposure: {e}")
+        for r in rep["rows"]:
+            print(f"{r['slice']:18s} {r['state']:8s} {r['since']:22s} {r['by']:24s} {r['reason']}")
+        print(f"\nsealed {len(rep['sealed'])} · exposed {len(rep['exposed'])} · scored {len(rep['scored'])}")
+        print("A confirmatory score can still be taken on: " +
+              (", ".join(rep["sealed"]) if rep["sealed"] else "(nothing — every slice has been read)"))
     elif a.cmd == "ledger":
         rep = budget.report(Path(a.state) / "gpu_ledger.json")
         for r in rep["rows"]:
