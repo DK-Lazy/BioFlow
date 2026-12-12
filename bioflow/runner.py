@@ -105,7 +105,11 @@ def _upstream(t, out_root):
     return up
 
 
-def _reusable(rec, t, params, inputs, outdir, upstream):
+def _reusable(rec, t, params, inputs, outdir, upstream, env=None, protocol_sha=None):
+    if rec and env is not None and rec.get("env") != dict(env or {}):
+        return False
+    if rec and protocol_sha is not None and rec.get("protocol_sha256") != protocol_sha:
+        return False
     if rec and rec.get("upstream_outputs", {}) != upstream:
         return False
     if not rec or rec.get("status") not in ("passed", "reused"):
@@ -150,11 +154,15 @@ def run_plan(plan, project_dir, out_root, only=None, dry=False, env=None, params
                                     reason="no run command (manual review or remote execution)"))
                 continue
             if t.get("scores_on") and exposure_ledger:
-                try:
-                    exposure.check_scorable(exposure_ledger, t["scores_on"], step=t["id"])
-                except exposure.ExposureError as e:
-                    summary.append(dict(id=t["id"], status="refused", reason=str(e)))
-                    continue
+                prior = json.loads((outdir / "receipt.json").read_text()) if (outdir / "receipt.json").exists() else None
+                already = bool(prior and prior.get("status") in ("passed", "reused")
+                               and prior.get("slices", {}).get("scores_on") == t["scores_on"])
+                if not already:
+                    try:
+                        exposure.check_scorable(exposure_ledger, t["scores_on"], step=t["id"])
+                    except exposure.ExposureError as e:
+                        summary.append(dict(id=t["id"], status="refused", reason=str(e)))
+                        continue
             cmd = _fill(t["run"], params, project_dir, out_root, outdir, ids)
             if "{param:" in cmd:
                 raise ParamError(f"{t['id']}: unresolved parameter in command: {cmd}")
@@ -164,13 +172,20 @@ def run_plan(plan, project_dir, out_root, only=None, dry=False, env=None, params
             missing = [k for k, v in inputs.items() if v["sha256"] is None]
             prior = json.loads((outdir / "receipt.json").read_text()) if (outdir / "receipt.json").exists() else None
             upstream = _upstream(t, out_root)
-            if resume and _reusable(prior, t, params, inputs, outdir, upstream):
+            if resume and _reusable(prior, t, params, inputs, outdir, upstream, env=env,
+                                    protocol_sha=plan["protocol_sha256"]):
                 summary.append(dict(id=t["id"], status="reused", reason=f"verified receipt from {prior['finished']}"))
                 continue
             outdir.mkdir(parents=True, exist_ok=True)
             for o in t["outputs"]:  # never let a stale output pass for a fresh one
                 if (outdir / o).is_file():
                     (outdir / o).unlink()
+            if t.get("scores_on") and exposure_ledger:
+                # The step is about to read these outcomes. Mark them exposed BEFORE running, because a step
+                # that reads and then fails has still been looked at: leaving the slice sealed would let a
+                # deliberately failing score be used to peek at confirmation data for free.
+                exposure.record(exposure_ledger, t["scores_on"], "exposed", run_id=out_root.name,
+                                step=t["id"], reason="score step started and read these outcomes")
             t0 = time.time()
             if missing:
                 p = subprocess.CompletedProcess(cmd, 2, "", "missing declared inputs: " + ", ".join(
@@ -196,6 +211,7 @@ def run_plan(plan, project_dir, out_root, only=None, dry=False, env=None, params
                        returncode=p.returncode, wall_seconds=round(time.time() - t0, 2), command=cmd,
                        step_sha256=t["step_sha256"], protocol_sha256=plan["protocol_sha256"],
                        plan_sha256=plan.get("plan_sha256"), params=params, inputs=inputs, upstream_outputs=upstream,
+                       env=dict(env or {}),
                        outputs_sha256=outs, checks=checks, python=sys.version.split()[0],
                        tool_versions=_versions(t.get("packages")), executed="local",
                        finished=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))

@@ -45,6 +45,16 @@ def load(path):
     for k in ("document", "recipes", "claims"):
         if k not in spec:
             raise ClaimsError(f"{path}: missing '{k}'")
+    if not spec["claims"]:
+        raise ClaimsError(f"{path}: no claims. An empty claims file would pass the gate while checking "
+                          f"nothing, which is worse than having no gate at all.")
+    for c in spec["claims"]:
+        if "value" not in c:
+            raise ClaimsError(f"{path}: claim '{c.get('id', '(unnamed)')}' asserts no 'value', so there is "
+                              f"nothing for the recipe to be compared against.")
+        if not c.get("quote"):
+            raise ClaimsError(f"{path}: claim '{c.get('id', '(unnamed)')}' has no 'quote', so it is not "
+                              f"bound to any words in the document.")
     spec["_dir"] = path.parent
     return spec
 
@@ -98,7 +108,8 @@ def check(spec, root=None, strict_quotes=True):
             results.append(r)
             continue
         r["recomputed"] = got
-        if isinstance(c.get("value"), (int, float)) and isinstance(got, (int, float)):
+        num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+        if num(c.get("value")) and num(got):
             r["delta"] = float(got) - float(c["value"])
             r["value_ok"] = math.isfinite(r["delta"]) and abs(r["delta"]) <= r["tol"]
         else:

@@ -316,9 +316,46 @@ class TestCiteCore(unittest.TestCase):
         self.assertAlmostEqual(got[0, 0], 0.0)
         self.assertAlmostEqual(got[0, 1], float(np.log1p(500.0)))
 
-    def test_readout_never_divides_by_zero(self):
+    def test_readout_marks_an_undefined_ratio_rather_than_inventing_a_value(self):
         import numpy as np
-        self.assertTrue(np.isfinite(cite.readout(np.array([[5.0]]), np.array([0.0]))).all())
+        # a genuinely empty cell is a true zero
+        self.assertEqual(float(cite.readout(np.array([[0.0]]), np.array([0.0]))[0, 0]), 0.0)
+        # counts with no panel total is undefined; clipping the denominator would read as high expression
+        self.assertTrue(np.isnan(cite.readout(np.array([[5.0]]), np.array([0.0]))[0, 0]))
+        self.assertTrue(np.isnan(cite.readout(np.array([[5.0]]), np.array([-3.0]))[0, 0]))
+
+    def test_compose_refuses_a_group_missing_a_stratum(self):
+        import pandas as pd
+        labels = pd.DataFrame(dict(pool=[1] * 3, donor=["a", "a", "b"], well_role=["A"] * 3,
+                                   rna_label=["x", "y", "x"]))
+        vals = pd.DataFrame({"m": [10.0, 100.0, 10.0]})
+        with self.assertRaises(ValueError) as cm:
+            cite.compose(vals, labels, {"x": 0.7, "y": 0.3})
+        self.assertIn("missing", str(cm.exception))
+        # the absence must never be read as a protein value of zero
+        out = cite.compose(vals, labels, {"x": 0.7, "y": 0.3}, allow_missing_strata=True)
+        self.assertAlmostEqual(out.loc[(1, "b", "A"), "m"], 10.0)   # not 7.0
+        self.assertAlmostEqual(out.loc[(1, "a", "A"), "m"], 37.0)
+
+    def test_compose_refuses_weights_that_do_not_sum_to_one(self):
+        import pandas as pd
+        labels = pd.DataFrame(dict(pool=[1], donor=["a"], well_role=["A"], rna_label=["x"]))
+        with self.assertRaises(ValueError):
+            cite.compose(pd.DataFrame({"m": [1.0]}), labels, {"x": 2.0})
+
+    def test_a_predictor_that_abstains_is_not_scored_as_wrong(self):
+        import numpy as np
+        pw = np.ones((3, 4))
+        pools = np.array([1] * 4)
+        measured = np.array([1.0, -1.0, 1.0, -1.0])
+        self.assertAlmostEqual(cite.direction_agreement(np.zeros(4), measured, pools, pw)[0], 0.5)
+        self.assertAlmostEqual(
+            cite.direction_agreement(np.array([np.nan] * 4), measured, pools, pw)[0], 0.5)
+
+    def test_pooled_mean_refuses_an_empty_pair_set(self):
+        import numpy as np
+        with self.assertRaises(ValueError):
+            cite.pooled_mean(np.array([]), np.array([]), np.ones((1, 0)))
 
     def test_compose_holds_composition_fixed(self):
         import numpy as np, pandas as pd
@@ -377,3 +414,125 @@ class TestCiteCore(unittest.TestCase):
         point, lo, hi = cite.interval(np.array([0.3]))
         self.assertAlmostEqual(point, 0.3)
         self.assertTrue(np.isnan(lo) and np.isnan(hi))
+
+
+class TestGateHardening(unittest.TestCase):
+    """The bypasses a fault review found: a failing score as a free peek, an un-spent slice, lost updates."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.led = self.d / "exposure.json"
+        exposure.declare(self.led, ["cd4", "cd8"])
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def _scoring_protocol(self, tmp, run="cp {dep:f}/f.txt {out}/b.txt"):
+        p, src = mini(tmp)
+        p["slices"] = {"cd4": "x", "cd8": "y"}
+        p["steps"].insert(1, dict(id="f", kind="freeze", requires=["a"], tools=[],
+                                  run="cp {dep:a}/a.txt {out}/f.txt", outputs=["f.txt"]))
+        p["steps"][2].update(kind="score", requires=["f"], scores_on=["cd8"], run=run,
+                             accept=[dict(file="b.txt")])
+        return p, src
+
+    def test_a_failing_score_still_spends_the_slice_it_read(self):
+        p, src = self._scoring_protocol(self.d, run="exit 3")
+        s = runner.run_plan(protocol.compile_plan(p), self.d, self.d / "run",
+                            params={"src": str(src)}, exposure_ledger=self.led)
+        self.assertEqual([x["status"] for x in s][-1], "failed")
+        # the step read the outcomes before it failed, so the slice is no longer sealed
+        self.assertEqual(exposure.state(self.led, "cd8"), "exposed")
+        with self.assertRaises(exposure.ExposureError):
+            exposure.check_scorable(self.led, ["cd8"])
+
+    def test_a_completed_run_can_still_be_resumed(self):
+        p, src = self._scoring_protocol(self.d)
+        plan = protocol.compile_plan(p)
+        first = runner.run_plan(plan, self.d, self.d / "run", params={"src": str(src)},
+                                exposure_ledger=self.led)
+        self.assertTrue(all(x["status"] == "passed" for x in first), first)
+        again = runner.run_plan(plan, self.d, self.d / "run", params={"src": str(src)},
+                                exposure_ledger=self.led, resume=True)
+        self.assertEqual([x["status"] for x in again], ["reused", "reused", "reused"])
+
+    def test_a_scored_slice_cannot_be_quietly_unspent(self):
+        exposure.record(self.led, ["cd4"], "exposed", reason="read")
+        exposure.record(self.led, ["cd4"], "scored", reason="scored")
+        with self.assertRaises(exposure.ExposureError):
+            exposure.record(self.led, ["cd4"], "sealed", reason="oops")
+        exposure.record(self.led, ["cd4"], "sealed", reason="re-extracted", allow_rollback=True)
+        self.assertTrue(json.loads(self.led.read_text())["slices"]["cd4"]["history"][-1]["rollback"])
+
+    def test_an_empty_slice_list_is_not_a_pass(self):
+        with self.assertRaises(exposure.ExposureError):
+            exposure.check_scorable(self.led, [], step="s7")
+
+    def test_concurrent_records_do_not_lose_each_other(self):
+        import threading
+        errs = []
+
+        def worker(name):
+            try:
+                exposure.record(self.led, [name], "exposed", run_id=name, reason="read")
+            except Exception as e:                       # noqa: BLE001 - reported, not swallowed
+                errs.append(e)
+
+        ts = [threading.Thread(target=worker, args=(n,)) for n in ("cd4", "cd8")]
+        for t in ts:
+            t.start()
+        for t in ts:
+            t.join()
+        self.assertEqual(errs, [])
+        self.assertEqual(exposure.state(self.led, "cd4"), "exposed")
+        self.assertEqual(exposure.state(self.led, "cd8"), "exposed")
+        self.assertTrue(json.loads(self.led.read_text())["slices"]["cd4"]["history"])
+
+    def test_resume_reruns_when_the_environment_changed(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, src = mini(d)
+            p["steps"][0]["run"] = "printf %s \"$SEED\" > {out}/a.txt"
+            plan = protocol.compile_plan(p)
+            runner.run_plan(plan, d, Path(d) / "run", params={"src": str(src)}, env={"SEED": "one"})
+            s = runner.run_plan(plan, d, Path(d) / "run", params={"src": str(src)},
+                                env={"SEED": "two"}, resume=True, only=["a"])
+            self.assertEqual(s[0]["status"], "passed")
+            self.assertEqual((Path(d) / "run/a/a.txt").read_text(), "two")
+
+
+class TestProtocolSliceFreezeRule(unittest.TestCase):
+    def test_reading_a_scored_slice_before_the_freeze_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, _ = mini(d)
+            p["slices"] = {"cd8": "y"}
+            p["steps"][0]["reads_outcomes_of"] = ["cd8"]
+            p["steps"].insert(1, dict(id="f", kind="freeze", requires=["a"], tools=[], run="true",
+                                      outputs=["f.txt"]))
+            p["steps"][2].update(kind="score", requires=["f"], scores_on=["cd8"],
+                                 accept=[dict(file="b.txt")])
+            errs = protocol.validate(p)
+            self.assertTrue(any("before freeze" in e for e in errs), errs)
+
+    def test_nan_or_negative_gpu_hours_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, _ = mini(d)
+            p["steps"][0]["resources"] = {"gpu_hours": float("nan")}
+            self.assertTrue(any("non-negative" in e for e in protocol.validate(p)))
+
+
+class TestClaimsHardening(unittest.TestCase):
+    def test_a_claims_file_that_checks_nothing_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "c.json"
+            f.write_text(json.dumps(dict(schema=claims.SCHEMA, document="d.md", recipes="r.py", claims=[])))
+            with self.assertRaises(claims.ClaimsError):
+                claims.load(f)
+
+    def test_a_claim_without_a_value_or_quote_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "c.json"
+            for bad in (dict(id="x", quote="q", recipe="r"), dict(id="x", value=1, recipe="r")):
+                f.write_text(json.dumps(dict(schema=claims.SCHEMA, document="d.md", recipes="r.py",
+                                             claims=[bad])))
+                with self.assertRaises(claims.ClaimsError):
+                    claims.load(f)

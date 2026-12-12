@@ -148,16 +148,27 @@ def validate(proto):
             if not any(by[a]["kind"] == "freeze" for a in anc):
                 errs.append(f"{s['id']}: score step has no freeze step upstream (lock-then-score violated)")
         if s["kind"] == "freeze":
+            scored_below = {sl for d in steps if d["kind"] == "score" and s["id"] in ancestors(by, d["id"])
+                            for sl in (d.get("scores_on") or [])}
             for a in ancestors(by, s["id"]) | {s["id"]}:
                 if by[a].get("reads_confirmation_outcome"):
                     errs.append(f"{a}: reads confirmation outcomes before freeze '{s['id']}'")
+                # the same rule, stated in slices: a step upstream of the freeze may not read the outcomes
+                # of a slice that a score step below that freeze is scored on
+                clash = set(by[a].get("reads_outcomes_of") or []) & scored_below
+                if clash:
+                    errs.append(f"{a}: reads outcomes of {sorted(clash)} before freeze '{s['id']}', and a "
+                                f"score step below that freeze is scored on them")
     b = proto["budget"]
     need = sum(float(s.get("resources", {}).get("gpu_hours", 0)) for s in steps)
     cap = float(b.get("gpu_hours_per_week", 0)) * float(b.get("weeks", 1))
     if need > cap:
         errs.append(f"GPU budget exceeded: steps declare {need:g} h, budget allows {cap:g} h")
     for s in steps:
-        if float(s.get("resources", {}).get("gpu_hours", 0)) > float(b.get("max_hours_per_run", 12)):
+        g = float(s.get("resources", {}).get("gpu_hours", 0))
+        if not (g == g) or g < 0:                      # nan or negative would make the budget meaningless
+            errs.append(f"{s['id']}: resources.gpu_hours must be a non-negative number, got {g}")
+        if g > float(b.get("max_hours_per_run", 12)):
             errs.append(f"{s['id']}: gpu_hours exceeds max_hours_per_run; split the step")
     return errs
 
