@@ -1,0 +1,1 @@
+{"n_units": 128, "window": 1022, "stride": 511, "n_windowed": 15, "model": "facebook/esm2_t33_650M_UR50D", "dim": 1280, "embedding_shape": [128, 1280]}
