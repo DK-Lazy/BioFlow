@@ -2,26 +2,40 @@
  "run_id": "run1-20261212T185400Z",
  "platform": "kaggle",
  "notebook": "g112211/bioflow-s4-esm2-protein-liability",
- "version": 1,
+ "version": 2,
  "url": "https://www.kaggle.com/code/g112211/bioflow-s4-esm2-protein-liability",
- "accelerator": "GPU T4 x2",
+ "accelerator": "none (CPU)",
  "internet": true,
  "mode": "Save & Run All (Commit)",
- "submitted_at": "2026-12-12T18:54:00Z",
- "tasks": ["s4b_sequence_features"],
+ "submitted_at": "2026-12-12T19:52:00Z",
+ "tasks": [
+  "s4b_sequence_features"
+ ],
  "runner": {
   "source": "github.com/DK-Lazy/BioFlow (public), cloned in the notebook at run time",
   "script": "projects/protein_liability/steps/s4b_sequence_features.py",
   "input": "projects/protein_liability/review/s4_sequences_20261212.tsv",
   "pinned_by": "the notebook prints `git rev-parse HEAD` and `sha256sum` of the input, so the run log records exactly which commit and which input bytes were used"
  },
- "expected_outputs": ["s4_esm2.npz", "s4_composition.tsv", "s4_meta.json"],
- "quota_before": "00:00 / 30 hrs, read on the Kaggle settings page immediately before launch",
+ "expected_outputs": [
+  "s4_esm2.npz",
+  "s4_composition.tsv",
+  "s4_meta.json"
+ ],
+ "quota_before": "00:00 / 30 hrs; unchanged by version 1, which was cancelled before it ran",
  "verification_plan": [
   "128 rows and 128 accessions, in the same order as the input",
   "embedding matrix shape (128, 1280), no NaN or inf",
   "meta.json reports n_windowed = 15",
   "the commit hash printed in the log matches the BioFlow commit that holds the script",
   "the input sha256 printed in the log matches the local file"
- ]
+ ],
+ "superseded_version_1": {
+  "accelerator": "GPU T4 x2",
+  "submitted_at": "2026-12-12T18:54:00Z",
+  "outcome": "cancelled while still queued at 19:52 UTC, after about 58 minutes with an empty log and 0 B output",
+  "gpu_hours_consumed": 0.0,
+  "quota_meter": "00:00 / 30 hrs, read both before launch and after cancelling",
+  "why_switched": "The job never left the GPU queue. The compute is small -- 146 ESM-2 windows over 128 proteins -- so CPU is adequate and finishes sooner than continuing to wait. Version 2 with accelerator None started running immediately, which confirms the GPU queue was the bottleneck rather than anything in the notebook. CPU time does not draw on the GPU quota."
+ }
 }
