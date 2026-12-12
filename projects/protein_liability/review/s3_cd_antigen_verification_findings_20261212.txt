@@ -1,0 +1,66 @@
+CD-antigen verification of 52 CITE-seq protein mappings
+===========================================================
+
+Method
+------
+Each token was checked against UniProt's dedicated cdAntigenNames field
+(proteinDescription.cdAntigenNames), exactly as specified. For every token I:
+  1. fetched the current accession's full proteinDescription (authoritative
+     record for that accession);
+  2. searched `protein_name:"<token>" AND organism_id:9606`, size=10, fields
+     accession,gene_primary,protein_name;
+  3. searched plain `<token> AND organism_id:9606`, size=10, same fields.
+CD158 also got an unquoted bare-token fallback search. All 157 HTTP requests
+succeeded (no persistent 429, no timeouts); nothing was inferred from a failed
+query. As an independent second pass, all 52 accessions were re-fetched in one
+batched query with organism_name included; cdAntigenNames, gene symbols and
+recommended names agreed with the per-entry fetches for all 52. CD158 also
+received a widened 100-hit plain search, scanned for any exact "CD158"
+cdAntigenNames value.
+
+Counts per verdict
+------------------
+  CONFIRMED     51
+  DISAGREES      0
+  NO_CD_FIELD    1   (CD158)
+  UNVERIFIED     0
+  total         52
+
+DISAGREES
+---------
+None. No token other than CD158 failed the exact-cdAntigenNames test, so there
+is no case of "found a different accession carrying the token".
+
+NO_CD_FIELD
+-----------
+CD158 — currently KIR3DL3 (Q8N743), "Killer cell immunoglobulin-like receptor
+3DL3". The current entry's cdAntigenNames is "CD158z", not "CD158", and no
+human UniProt entry returned by the name, text or bare searches carries the
+exact string "CD158". A widened 100-hit search returned 13 KIR entries whose CD
+names are all suffixed (CD158a, CD158b1, CD158b2, CD158d, CD158e, CD158f2,
+CD158g, CD158h, CD158i, CD158j, CD158k, CD158z) — none is exactly "CD158".
+Judgement: biologically it is still a KIR, so the mapping is in the right
+family, but "CD158" is a family-level designation, so the token does not
+uniquely identify KIR3DL3. This is genuinely ambiguous rather than a confirmed
+1:1 mapping. A human should confirm which KIR the antibody clone actually
+detects (e.g. a CD158b/KIR2DL reagent would not be KIR3DL3). Do not change it
+mechanically.
+
+UNVERIFIED
+----------
+None. Every query used for a verdict returned a usable answer.
+
+Other observations
+------------------
+- All 52 current accessions are Homo sapiens entries, and all 52 current_gene
+  symbols match the fetched records. Current_protein text matches each entry's
+  recommended protein name (similarity >= 0.90 in every case), so the file is
+  internally consistent with the accessions it cites.
+- For the other 51 tokens, the token appears exactly once in human
+  cdAntigenNames — on the current accession itself. There are no duplicate
+  exact CD numbers among these 51, hence no hidden second claimant.
+- The protein_name:"<token>" fallback is still a risky query form in general
+  (the known CD112/PVRIG and LOX-1/ALOX15 cases), but for this particular set it
+  does not appear to have produced any surviving wrong mapping.
+- CD158 is the only row needing human review; everything else is confirmed by
+  the stated field test.
