@@ -1,141 +1,141 @@
 feature	token	alias	isotype_control	match	query_error	uniprot	gene	protein	length	review_status	review_decision	review_reason	isoform_group
-anti-human-CD86-TotalSeqC	CD86		False	gene_exact		P42081	CD86	T-lymphocyte activation antigen CD86	329.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD274-(B7-H1,-PD-L1)-TotalSeqC	CD274	B7-H1,-PD-L1	False	gene_exact		Q9NZQ7	CD274	Programmed cell death 1 ligand 1	290.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD270-(HVEM,-TR2)-TotalSeqC	CD270	HVEM,-TR2	False	protein_name		Q92956	TNFRSF14	Tumor necrosis factor receptor superfamily member 14	283.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD155-(PVR)-TotalSeqC	CD155	PVR	False	protein_name		P15151	PVR	Poliovirus receptor	417.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD112-(Nectin-2)-TotalSeqC	CD112	Nectin-2	False	curated_alias		Q92692	NECTIN2	Nectin-2		DRAFT_UNREVIEWED	REMAP	Corrected after review: the protein_name fallback matched a different protein. Verified against UniProt; sequence must be refetched.	
-anti-human-CD47-TotalSeqC	CD47		False	gene_exact		Q08722	CD47	Leukocyte surface antigen CD47	323.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD48-TotalSeqC	CD48		False	gene_exact		P09326	CD48	CD48 antigen	243.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD40-TotalSeqC	CD40		False	gene_exact		P25942	CD40	Tumor necrosis factor receptor superfamily member 5	277.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD154-TotalSeqC	CD154		False	protein_name		P29965	CD40LG	CD40 ligand	261.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD52-TotalSeqC	CD52		False	gene_exact		P31358	CD52	CAMPATH-1 antigen	61.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD3-TotalSeqC	CD3		False	curated_alias		P07766	CD3E	T-cell surface glycoprotein CD3 epsilon chain	207.0	DRAFT_UNREVIEWED	FLAG_PAN	The CD3 complex is CD3D/E/G; anti-CD3 clones bind the epsilon chain.	
-anti-human-CD8-TotalSeqC	CD8		False	curated_alias		P01732	CD8A	T-cell surface glycoprotein CD8 alpha chain	235.0	DRAFT_UNREVIEWED	FLAG_PAN	The CD8 heterodimer is CD8A/CD8B; clones bind alpha.	
-anti-human-CD56-TotalSeqC	CD56		False	protein_name		P13591	NCAM1	Neural cell adhesion molecule 1	858.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD19-TotalSeqC	CD19		False	gene_exact		P15391	CD19	B-lymphocyte antigen CD19	556.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD33-TotalSeqC	CD33		False	gene_exact		P20138	CD33	Myeloid cell surface antigen CD33	364.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD11c-TotalSeqC	CD11c		False	gene_exact		P20702	ITGAX	Integrin alpha-X	1163.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-HLA-A,B,C-TotalSeqC	HLA-A,B,C		False	curated_alias		P04439	HLA-A	HLA class I histocompatibility antigen, A alpha chain	365.0	DRAFT_UNREVIEWED	FLAG_PAN	Pan-class-I antibody against a conserved epitope; mapping to HLA-A alone is a simplification.	
-anti-human-CD45RA-TotalSeqC	CD45RA		False	curated_alias		P08575	PTPRC	Receptor-type tyrosine-protein phosphatase C	1306.0	DRAFT_UNREVIEWED	ISOFORM_GROUP	Same protein as CD45 and CD45RO.	PTPRC
-anti-human-CD123-TotalSeqC	CD123		False	protein_name		P26951	IL3RA	Interleukin-3 receptor subunit alpha	378.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD7-TotalSeqC	CD7		False	gene_exact		P09564	CD7	T-cell antigen CD7	240.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD105-TotalSeqC	CD105		False	protein_name		P17813	ENG	Endoglin	658.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human/mouse-CD49f-TotalSeqC	CD49f		False	curated_alias		P23229	ITGA6	Integrin alpha-6	1130.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD194-(CCR4)-TotalSeqC	CD194	CCR4	False	protein_name		P51679	CCR4	C-C chemokine receptor type 4	360.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD4-TotalSeqC	CD4		False	gene_exact		P01730	CD4	T-cell surface glycoprotein CD4	458.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-mouse/human-CD44-TotalSeqC	CD44		False	gene_exact		P16070	CD44	CD44 antigen	742.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD14-TotalSeqC	CD14		False	gene_exact		P08571	CD14	Monocyte differentiation antigen CD14	375.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD16-TotalSeqC	CD16		False	curated_alias		P08637	FCGR3A	Low affinity immunoglobulin gamma Fc region receptor III-A	254.0	DRAFT_UNREVIEWED	FLAG_PAN	FCGR3B also carries CD16; FCGR3A is right for lymphocytes.	
-anti-human-CD25-TotalSeqC	CD25		False	protein_name		P01589	IL2RA	Interleukin-2 receptor subunit alpha	272.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD45RO-TotalSeqC	CD45RO		False	curated_alias		P08575	PTPRC	Receptor-type tyrosine-protein phosphatase C	1306.0	DRAFT_UNREVIEWED	ISOFORM_GROUP	Same protein as CD45 and CD45RA.	PTPRC
-anti-human-CD279-TotalSeqC	CD279		False	protein_name		Q15116	PDCD1	Programmed cell death protein 1	288.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-TIGIT-(VSTM3)-TotalSeqC	TIGIT	VSTM3	False	gene_exact		Q495A1	TIGIT	T-cell immunoreceptor with Ig and ITIM domains	244.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-Mouse-IgG1,-kappa-isotype-Ctrl-TotalSeqC	Mouse-IgG1,-kappa-isotype-Ctrl		True	NONE						DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-Mouse-IgG2a,-kappa-isotype-Ctrl-TotalSeqC	Mouse-IgG2a,-kappa-isotype-Ctrl		True	NONE						DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-Mouse-IgG2b,-kappa-isotype-Ctrl-TotalSeqC	Mouse-IgG2b,-kappa-isotype-Ctrl		True	NONE						DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-Rat-IgG2b,-kappa-Isotype-Ctrl-TotalSeqC	Rat-IgG2b,-kappa-Isotype-Ctrl		True	NONE						DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD20-TotalSeqC	CD20		False	gene_exact		P11836	MS4A1	B-lymphocyte antigen CD20	297.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD335-(NKp46)-TotalSeqC	CD335	NKp46	False	protein_name		O76036	NCR1	Natural cytotoxicity triggering receptor 1	304.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD31-TotalSeqC	CD31		False	protein_name		P16284	PECAM1	Platelet endothelial cell adhesion molecule	738.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD146-TotalSeqC	CD146		False	protein_name		P43121	MCAM	Cell surface glycoprotein MUC18	646.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-IgM-TotalSeqC	IgM		False	curated_alias		P01871	IGHM	Immunoglobulin heavy constant mu	474.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD5-TotalSeqC	CD5		False	gene_exact		P06127	CD5	T-cell surface glycoprotein CD5	495.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD183-(CXCR3)-TotalSeqC	CD183	CXCR3	False	protein_name		P49682	CXCR3	C-X-C chemokine receptor type 3	368.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD195-(CCR5)-TotalSeqC	CD195	CCR5	False	protein_name		P51681	CCR5	C-C chemokine receptor type 5	352.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD32-TotalSeqC	CD32		False	curated_alias		P12318	FCGR2A	Low affinity immunoglobulin gamma Fc region receptor II-a	317.0	DRAFT_UNREVIEWED	FLAG_PAN	FCGR2B and FCGR2C also carry CD32.	
-anti-human-CD196-(CCR6)-TotalSeqC	CD196	CCR6	False	protein_name		P51684	CCR6	C-C chemokine receptor type 6	374.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD185-(CXCR5)-TotalSeqC	CD185	CXCR5	False	protein_name		P32302	CXCR5	C-X-C chemokine receptor type 5	372.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD103-(Integrin-alphaE)-TotalSeqC	CD103	Integrin-alphaE	False	protein_name		P38570	ITGAE	Integrin alpha-E	1179.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD69-TotalSeqC	CD69		False	gene_exact		Q07108	CD69	Early activation antigen CD69	199.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD62L-TotalSeqC	CD62L		False	curated_alias		P14151	SELL	L-selectin	372.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD161-TotalSeqC	CD161		False	protein_name		Q12918	KLRB1	Killer cell lectin-like receptor subfamily B member 1	225.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD152-(CTLA-4)-TotalSeqC	CD152	CTLA-4	False	gene_exact		P16410	CTLA4	Cytotoxic T-lymphocyte protein 4	223.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD223-(LAG-3)-TotalSeqC	CD223	LAG-3	False	protein_name		P18627	LAG3	Lymphocyte activation gene 3 protein	525.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-KLRG1-(MAFA)-TotalSeqC	KLRG1	MAFA	False	gene_exact		Q96E93	KLRG1	Killer cell lectin-like receptor subfamily G member 1	195.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD27-TotalSeqC	CD27		False	gene_exact		P26842	CD27	CD27 antigen	260.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD107a-(LAMP-1)-TotalSeqC	CD107a	LAMP-1	False	protein_name		P11279	LAMP1	Lysosome-associated membrane glycoprotein 1	417.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD95-(Fas)-TotalSeqC	CD95	Fas	False	protein_name		P25445	FAS	Tumor necrosis factor receptor superfamily member 6	335.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD134-(OX40)-TotalSeqC	CD134	OX40	False	protein_name		P43489	TNFRSF4	Tumor necrosis factor receptor superfamily member 4	277.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-HLA-DR-TotalSeqC	HLA-DR		False	curated_alias		P01903	HLA-DRA	HLA class II histocompatibility antigen, DR alpha chain	254.0	DRAFT_UNREVIEWED	FLAG_PAN	DRA is invariant, so this is the defensible choice, but the antibody is pan-DR.	
-anti-human-CD1c-TotalSeqC	CD1c		False	gene_exact		P29017	CD1C	T-cell surface glycoprotein CD1c	333.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD11b-TotalSeqC	CD11b		False	gene_exact		P11215	ITGAM	Integrin alpha-M	1152.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD64-TotalSeqC	CD64		False	protein_name		P12314	FCGR1A	High affinity immunoglobulin gamma Fc receptor I	374.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD141-(Thrombomodulin)-TotalSeqC	CD141	Thrombomodulin	False	protein_name		P07204	THBD	Thrombomodulin	575.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD1d-TotalSeqC	CD1d		False	gene_exact		P15813	CD1D	Antigen-presenting glycoprotein CD1d	335.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD314-(NKG2D)-TotalSeqC	CD314	NKG2D	False	protein_name		P26718	KLRK1	NKG2-D type II integral membrane protein	216.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD35-TotalSeqC	CD35		False	protein_name		P17927	CR1	Complement receptor type 1	2039.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD57-Recombinant-TotalSeqC	CD57-Recombinant		False	NONE						DRAFT_UNREVIEWED	EXCLUDE	CD57 (HNK-1) is a carbohydrate epitope built by a glycosyltransferase, not a protein. It has no sequence, so it cannot carry a sequence feature and must leave the cross-marker test rather than sit in it as missing.	
-anti-human-CD272-(BTLA)-TotalSeqC	CD272	BTLA	False	protein_name		Q7Z6A9	BTLA	B- and T-lymphocyte attenuator	289.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human/mouse/rat-CD278-(ICOS)-TotalSeqC	CD278	ICOS	False	protein_name		Q9Y6W8	ICOS	Inducible T-cell costimulator	199.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD58-(LFA-3)-TotalSeqC	CD58	LFA-3	False	gene_exact		P19256	CD58	Lymphocyte function-associated antigen 3	250.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD39-TotalSeqC	CD39		False	gene_exact		P49961	ENTPD1	Ectonucleoside triphosphate diphosphohydrolase 1	510.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CX3CR1-TotalSeqC	CX3CR1		False	gene_exact		P49238	CX3CR1	CX3C chemokine receptor 1	355.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD24-TotalSeqC	CD24		False	gene_exact		P25063	CD24	Signal transducer CD24	80.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD21-TotalSeqC	CD21		False	protein_name		P20023	CR2	Complement receptor type 2	1033.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD11a-TotalSeqC	CD11a		False	curated_alias		P20701	ITGAL	Integrin alpha-L	1170.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD79b-(IgBeta)-TotalSeqC	CD79b	IgBeta	False	gene_exact		P40259	CD79B	B-cell antigen receptor complex-associated protein beta chain	229.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD244-(2B4)-TotalSeqC	CD244	2B4	False	gene_exact		Q9BZW8	CD244	Natural killer cell receptor 2B4	370.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD169-(Sialoadhesin,-Siglec-1)-TotalSeqC	CD169	Sialoadhesin,-Siglec-1	False	protein_name		Q9BZZ2	SIGLEC1	Sialoadhesin	1709.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human/mouse-integrin-beta7-TotalSeqC	integrin-beta7		False	curated_alias		P26010	ITGB7	Integrin beta-7	798.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD268-(BAFF-R)-TotalSeqC	CD268	BAFF-R	False	protein_name		Q96RJ3	TNFRSF13C	Tumor necrosis factor receptor superfamily member 13C	184.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD42b-TotalSeqC	CD42b		False	protein_name		P07359	GP1BA	Platelet glycoprotein Ib alpha chain	652.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD54-TotalSeqC	CD54		False	protein_name		P05362	ICAM1	Intercellular adhesion molecule 1	532.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD62P-(P-Selectin)-TotalSeqC	CD62P	P-Selectin	False	curated_alias		P16109	SELP	P-selectin	830.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD119-(IFN-gamma-R-alpha-chain)-TotalSeqC	CD119	IFN-gamma-R-alpha-chain	False	protein_name		P15260	IFNGR1	Interferon gamma receptor 1	489.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-TCR-alpha/beta-TotalSeqC	TCR-alpha/beta		False	curated_alias		P01848	TRAC	T cell receptor alpha chain constant	140.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-Rat-IgG1,-kappa-isotype-Ctrl-TotalSeqC	Rat-IgG1,-kappa-isotype-Ctrl		True	NONE						DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-Rat-IgG2a,-kappa-Isotype-Ctrl-TotalSeqC	Rat-IgG2a,-kappa-Isotype-Ctrl		True	NONE						DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-Armenian-Hamster-IgG-Isotype-Ctrl-TotalSeqC	Armenian-Hamster-IgG-Isotype-Ctrl		True	NONE						DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD122-(IL-2Rbeta)-TotalSeqC	CD122	IL-2Rbeta	False	protein_name		P14784	IL2RB	Interleukin-2 receptor subunit beta	551.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD267-(TACI)-TotalSeqC	CD267	TACI	False	protein_name		O14836	TNFRSF13B	Tumor necrosis factor receptor superfamily member 13B	293.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-FceR1a-TotalSeqC	FceR1a		False	gene_exact		P12319	FCER1A	High affinity immunoglobulin epsilon receptor subunit alpha	257.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD41-TotalSeqC	CD41		False	protein_name		P08514	ITGA2B	Integrin alpha-IIb	1039.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD137-(4-1BB)-TotalSeqC	CD137	4-1BB	False	gene_exact		Q07011	TNFRSF9	Tumor necrosis factor receptor superfamily member 9	255.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD163-TotalSeqC	CD163		False	gene_exact		Q86VB7	CD163	Scavenger receptor cysteine-rich type 1 protein M130	1156.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD83-TotalSeqC	CD83		False	gene_exact		Q01151	CD83	CD83 antigen	205.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD124-(IL-4Ralpha)-TotalSeqC	CD124	IL-4Ralpha	False	protein_name		P24394	IL4R	Interleukin-4 receptor subunit alpha	825.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD13-TotalSeqC	CD13		False	gene_exact		P15144	ANPEP	Aminopeptidase N	967.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD2-TotalSeqC	CD2		False	gene_exact		P06729	CD2	T-cell surface antigen CD2	351.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD226-(DNAM-1)-TotalSeqC	CD226	DNAM-1	False	gene_exact		Q15762	CD226	CD226 antigen	336.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD29-TotalSeqC	CD29		False	curated_alias		P05556	ITGB1	Integrin beta-1	798.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD303-(BDCA-2)-TotalSeqC	CD303	BDCA-2	False	protein_name		Q8WTT0	CLEC4C	C-type lectin domain family 4 member C	213.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD49b-TotalSeqC	CD49b		False	gene_exact		P17301	ITGA2	Integrin alpha-2	1181.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD81-(TAPA-1)-TotalSeqC	CD81	TAPA-1	False	gene_exact		P60033	CD81	CD81 antigen	236.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-IgD-TotalSeqC	IgD		False	curated_alias		P01880	IGHD	Immunoglobulin heavy constant delta	430.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD18-TotalSeqC	CD18		False	curated_alias		P05107	ITGB2	Integrin beta-2	769.0	DRAFT_UNREVIEWED	REMAP	Matcher failure. ITGB2 was already in the curated alias table, so the query was throttled rather than unmatched.	
-anti-human-CD28-TotalSeqC	CD28		False	gene_exact		P10747	CD28	T-cell-specific surface glycoprotein CD28	220.0	DRAFT_UNREVIEWED	REMAP	Matcher failure, not an ambiguity. gene_exact:CD28 resolves to P10747 on retry. CD28 is a primary endpoint of the manuscript.	
-anti-human-CD38-TotalSeqC	CD38		False	gene_exact		P28907	CD38	ADP-ribosyl cyclase/cyclic ADP-ribose hydrolase 1	300.0	DRAFT_UNREVIEWED	REMAP	Matcher failure. CD38 is the official HGNC symbol and the second-best imputable marker (gain 0.495).	
-anti-human-CD127-(IL-7Ralpha)-TotalSeqC	CD127	IL-7Ralpha	False	protein_name		P16871	IL7R	Interleukin-7 receptor subunit alpha	459.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD45-TotalSeqC	CD45		False	curated_alias		P08575	PTPRC	Receptor-type tyrosine-protein phosphatase C	1306.0	DRAFT_UNREVIEWED	ISOFORM_GROUP	Same protein as CD45RA and CD45RO.	PTPRC
-anti-human-CD22-TotalSeqC	CD22		False	gene_exact		P20273	CD22	B-cell receptor CD22	847.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD71-TotalSeqC	CD71		False	protein_name		P02786	TFRC	Transferrin receptor protein 1	760.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD26-TotalSeqC	CD26		False	gene_exact		P27487	DPP4	Dipeptidyl peptidase 4	766.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD36-TotalSeqC	CD36		False	gene_exact		P16671	CD36	Platelet glycoprotein 4	472.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD158-(KIR2DL1/S1/S3/S5)-TotalSeqC	CD158	KIR2DL1/S1/S3/S5	False	protein_name		Q8N743	KIR3DL3	Killer cell immunoglobulin-like receptor 3DL3	410.0	DRAFT_UNREVIEWED	EXCLUDE	Channel is KIR2DL1/S1/S3/S5; the matched KIR3DL3 is a different gene and no single sequence represents the target.	
-anti-human-CD49a-TotalSeqC	CD49a		False	curated_alias		P56199	ITGA1	Integrin alpha-1	1179.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD49d-TotalSeqC	CD49d		False	curated_alias		P13612	ITGA4	Integrin alpha-4	1032.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD73-(Ecto-5'-nucleotidase)-TotalSeqC	CD73	Ecto-5'-nucleotidase	False	protein_name		P21589	NT5E	5'-nucleotidase	574.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-TCR-Valpha7.2-TotalSeqC	TCR-Valpha7.2		False	curated_alias		A0A0B4J238	TRAV1-2	T cell receptor alpha variable 1-2	106.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-TCR-Vdelta2-TotalSeqC	TCR-Vdelta2		False	curated_alias		A0JD36	TRDV2	T cell receptor delta variable 2	115.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-LOX-1-TotalSeqC	LOX-1		False	curated_alias		P78380	OLR1	Oxidized low-density lipoprotein receptor 1		DRAFT_UNREVIEWED	REMAP	Corrected after review: the protein_name fallback matched a different protein. Verified against UniProt; sequence must be refetched.	
-anti-human-CD158b-(KIR2DL2/L3,-NKAT2)-TotalSeqC	CD158b	KIR2DL2/L3,-NKAT2	False	NONE						DRAFT_UNREVIEWED	EXCLUDE	The antibody binds KIR2DL2 and KIR2DL3; no single sequence represents the epitope.	
-anti-human-CD158e1-(KIR3DL1,-NKB1)-TotalSeqC	CD158e1	KIR3DL1,-NKB1	False	alias		P43629	KIR3DL1	Killer cell immunoglobulin-like receptor 3DL1	444.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD319-(CRACC)-TotalSeqC	CD319	CRACC	False	protein_name		Q9NQ25	SLAMF7	SLAM family member 7	335.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD99-TotalSeqC	CD99		False	gene_exact		P14209	CD99	CD99 antigen	185.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CLEC12A-TotalSeqC	CLEC12A		False	gene_exact		Q5QGZ9	CLEC12A	C-type lectin domain family 12 member A	265.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD352-(NTB-A)-TotalSeqC	CD352	NTB-A	False	protein_name		Q96DU3	SLAMF6	SLAM family member 6	332.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD94-TotalSeqC	CD94		False	gene_exact		Q13241	KLRD1	Natural killer cells antigen CD94	179.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-Ig-light-chain-kappa-TotalSeqC	Ig-light-chain-kappa		False	curated_alias		P01834	IGKC	Immunoglobulin kappa constant	107.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD85j-(ILT2)-TotalSeqC	CD85j	ILT2	False	protein_name		Q8NHL6	LILRB1	Leukocyte immunoglobulin-like receptor subfamily B member 1	650.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD23-TotalSeqC	CD23		False	protein_name		P06734	FCER2	Low affinity immunoglobulin epsilon Fc receptor	321.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-Ig-light-chain-lambda-TotalSeqC	Ig-light-chain-lambda		False	curated_alias		P0DOY2	IGLC2	Immunoglobulin lambda constant 2	106.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD328-(Siglec-7)-TotalSeqC	CD328	Siglec-7	False	protein_name		Q9Y286	SIGLEC7	Sialic acid-binding Ig-like lectin 7	467.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-GPR56-TotalSeqC	GPR56		False	gene_exact		Q9Y653	ADGRG1	Adhesion G protein-coupled receptor G1	693.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-HLA-E-TotalSeqC	HLA-E		False	gene_exact		P13747	HLA-E	HLA class I histocompatibility antigen, alpha chain E	358.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD82-TotalSeqC	CD82		False	gene_exact		P27701	CD82	CD82 antigen	267.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD101-(BB27)-TotalSeqC	CD101	BB27	False	gene_exact		Q93033	CD101	Immunoglobulin superfamily member 2	1021.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD88-(C5aR)-TotalSeqC	CD88	C5aR	False	protein_name		P21730	C5AR1	C5a anaphylatoxin chemotactic receptor 1	350.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD224-TotalSeqC	CD224		False	protein_name		P19440	GGT1	Glutathione hydrolase 1 proenzyme	569.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD204-TotalSeqC	CD204		False	protein_name		P21757	MSR1	Macrophage scavenger receptor types I and II	451.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD206-TotalSeqC	CD206		False	protein_name		P22897	MRC1	Macrophage mannose receptor 1	1456.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
-anti-human-CD209-TotalSeqC	CD209		False	gene_exact		Q9NNX6	CD209	CD209 antigen	404.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
+anti-human-CD86-TotalSeqC	CD86		False	gene_exact		P42081	CD86	T-lymphocyte activation antigen CD86	329.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD274-(B7-H1,-PD-L1)-TotalSeqC	CD274	B7-H1,-PD-L1	False	gene_exact		Q9NZQ7	CD274	Programmed cell death 1 ligand 1	290.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD270-(HVEM,-TR2)-TotalSeqC	CD270	HVEM,-TR2	False	protein_name		Q92956	TNFRSF14	Tumor necrosis factor receptor superfamily member 14	283.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD155-(PVR)-TotalSeqC	CD155	PVR	False	protein_name		P15151	PVR	Poliovirus receptor	417.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD112-(Nectin-2)-TotalSeqC	CD112	Nectin-2	False	curated_alias		Q92692	NECTIN2	Nectin-2		REVIEWED	REMAP	Corrected after review: the protein_name fallback matched a different protein. Verified against UniProt; sequence must be refetched.	
+anti-human-CD47-TotalSeqC	CD47		False	gene_exact		Q08722	CD47	Leukocyte surface antigen CD47	323.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD48-TotalSeqC	CD48		False	gene_exact		P09326	CD48	CD48 antigen	243.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD40-TotalSeqC	CD40		False	gene_exact		P25942	CD40	Tumor necrosis factor receptor superfamily member 5	277.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD154-TotalSeqC	CD154		False	protein_name		P29965	CD40LG	CD40 ligand	261.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD52-TotalSeqC	CD52		False	gene_exact		P31358	CD52	CAMPATH-1 antigen	61.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD3-TotalSeqC	CD3		False	curated_alias		P07766	CD3E	T-cell surface glycoprotein CD3 epsilon chain	207.0	REVIEWED	FLAG_PAN	The CD3 complex is CD3D/E/G; anti-CD3 clones bind the epsilon chain.	
+anti-human-CD8-TotalSeqC	CD8		False	curated_alias		P01732	CD8A	T-cell surface glycoprotein CD8 alpha chain	235.0	REVIEWED	FLAG_PAN	The CD8 heterodimer is CD8A/CD8B; clones bind alpha.	
+anti-human-CD56-TotalSeqC	CD56		False	protein_name		P13591	NCAM1	Neural cell adhesion molecule 1	858.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD19-TotalSeqC	CD19		False	gene_exact		P15391	CD19	B-lymphocyte antigen CD19	556.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD33-TotalSeqC	CD33		False	gene_exact		P20138	CD33	Myeloid cell surface antigen CD33	364.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD11c-TotalSeqC	CD11c		False	gene_exact		P20702	ITGAX	Integrin alpha-X	1163.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-HLA-A,B,C-TotalSeqC	HLA-A,B,C		False	curated_alias		P04439	HLA-A	HLA class I histocompatibility antigen, A alpha chain	365.0	REVIEWED	FLAG_PAN	Pan-class-I antibody against a conserved epitope; mapping to HLA-A alone is a simplification.	
+anti-human-CD45RA-TotalSeqC	CD45RA		False	curated_alias		P08575	PTPRC	Receptor-type tyrosine-protein phosphatase C	1306.0	REVIEWED	ISOFORM_GROUP	Same protein as CD45 and CD45RO.	PTPRC
+anti-human-CD123-TotalSeqC	CD123		False	protein_name		P26951	IL3RA	Interleukin-3 receptor subunit alpha	378.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD7-TotalSeqC	CD7		False	gene_exact		P09564	CD7	T-cell antigen CD7	240.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD105-TotalSeqC	CD105		False	protein_name		P17813	ENG	Endoglin	658.0	REVIEWED	ACCEPT_DRAFT		
+anti-human/mouse-CD49f-TotalSeqC	CD49f		False	curated_alias		P23229	ITGA6	Integrin alpha-6	1130.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD194-(CCR4)-TotalSeqC	CD194	CCR4	False	protein_name		P51679	CCR4	C-C chemokine receptor type 4	360.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD4-TotalSeqC	CD4		False	gene_exact		P01730	CD4	T-cell surface glycoprotein CD4	458.0	REVIEWED	ACCEPT_DRAFT		
+anti-mouse/human-CD44-TotalSeqC	CD44		False	gene_exact		P16070	CD44	CD44 antigen	742.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD14-TotalSeqC	CD14		False	gene_exact		P08571	CD14	Monocyte differentiation antigen CD14	375.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD16-TotalSeqC	CD16		False	curated_alias		P08637	FCGR3A	Low affinity immunoglobulin gamma Fc region receptor III-A	254.0	REVIEWED	FLAG_PAN	FCGR3B also carries CD16; FCGR3A is right for lymphocytes.	
+anti-human-CD25-TotalSeqC	CD25		False	protein_name		P01589	IL2RA	Interleukin-2 receptor subunit alpha	272.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD45RO-TotalSeqC	CD45RO		False	curated_alias		P08575	PTPRC	Receptor-type tyrosine-protein phosphatase C	1306.0	REVIEWED	ISOFORM_GROUP	Same protein as CD45 and CD45RA.	PTPRC
+anti-human-CD279-TotalSeqC	CD279		False	protein_name		Q15116	PDCD1	Programmed cell death protein 1	288.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-TIGIT-(VSTM3)-TotalSeqC	TIGIT	VSTM3	False	gene_exact		Q495A1	TIGIT	T-cell immunoreceptor with Ig and ITIM domains	244.0	REVIEWED	ACCEPT_DRAFT		
+Mouse-IgG1,-kappa-isotype-Ctrl-TotalSeqC	Mouse-IgG1,-kappa-isotype-Ctrl		True	NONE						REVIEWED	ACCEPT_DRAFT		
+Mouse-IgG2a,-kappa-isotype-Ctrl-TotalSeqC	Mouse-IgG2a,-kappa-isotype-Ctrl		True	NONE						REVIEWED	ACCEPT_DRAFT		
+Mouse-IgG2b,-kappa-isotype-Ctrl-TotalSeqC	Mouse-IgG2b,-kappa-isotype-Ctrl		True	NONE						REVIEWED	ACCEPT_DRAFT		
+Rat-IgG2b,-kappa-Isotype-Ctrl-TotalSeqC	Rat-IgG2b,-kappa-Isotype-Ctrl		True	NONE						REVIEWED	ACCEPT_DRAFT		
+anti-human-CD20-TotalSeqC	CD20		False	gene_exact		P11836	MS4A1	B-lymphocyte antigen CD20	297.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD335-(NKp46)-TotalSeqC	CD335	NKp46	False	protein_name		O76036	NCR1	Natural cytotoxicity triggering receptor 1	304.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD31-TotalSeqC	CD31		False	protein_name		P16284	PECAM1	Platelet endothelial cell adhesion molecule	738.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD146-TotalSeqC	CD146		False	protein_name		P43121	MCAM	Cell surface glycoprotein MUC18	646.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-IgM-TotalSeqC	IgM		False	curated_alias		P01871	IGHM	Immunoglobulin heavy constant mu	474.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD5-TotalSeqC	CD5		False	gene_exact		P06127	CD5	T-cell surface glycoprotein CD5	495.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD183-(CXCR3)-TotalSeqC	CD183	CXCR3	False	protein_name		P49682	CXCR3	C-X-C chemokine receptor type 3	368.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD195-(CCR5)-TotalSeqC	CD195	CCR5	False	protein_name		P51681	CCR5	C-C chemokine receptor type 5	352.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD32-TotalSeqC	CD32		False	curated_alias		P12318	FCGR2A	Low affinity immunoglobulin gamma Fc region receptor II-a	317.0	REVIEWED	FLAG_PAN	FCGR2B and FCGR2C also carry CD32.	
+anti-human-CD196-(CCR6)-TotalSeqC	CD196	CCR6	False	protein_name		P51684	CCR6	C-C chemokine receptor type 6	374.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD185-(CXCR5)-TotalSeqC	CD185	CXCR5	False	protein_name		P32302	CXCR5	C-X-C chemokine receptor type 5	372.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD103-(Integrin-alphaE)-TotalSeqC	CD103	Integrin-alphaE	False	protein_name		P38570	ITGAE	Integrin alpha-E	1179.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD69-TotalSeqC	CD69		False	gene_exact		Q07108	CD69	Early activation antigen CD69	199.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD62L-TotalSeqC	CD62L		False	curated_alias		P14151	SELL	L-selectin	372.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD161-TotalSeqC	CD161		False	protein_name		Q12918	KLRB1	Killer cell lectin-like receptor subfamily B member 1	225.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD152-(CTLA-4)-TotalSeqC	CD152	CTLA-4	False	gene_exact		P16410	CTLA4	Cytotoxic T-lymphocyte protein 4	223.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD223-(LAG-3)-TotalSeqC	CD223	LAG-3	False	protein_name		P18627	LAG3	Lymphocyte activation gene 3 protein	525.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-KLRG1-(MAFA)-TotalSeqC	KLRG1	MAFA	False	gene_exact		Q96E93	KLRG1	Killer cell lectin-like receptor subfamily G member 1	195.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD27-TotalSeqC	CD27		False	gene_exact		P26842	CD27	CD27 antigen	260.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD107a-(LAMP-1)-TotalSeqC	CD107a	LAMP-1	False	protein_name		P11279	LAMP1	Lysosome-associated membrane glycoprotein 1	417.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD95-(Fas)-TotalSeqC	CD95	Fas	False	protein_name		P25445	FAS	Tumor necrosis factor receptor superfamily member 6	335.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD134-(OX40)-TotalSeqC	CD134	OX40	False	protein_name		P43489	TNFRSF4	Tumor necrosis factor receptor superfamily member 4	277.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-HLA-DR-TotalSeqC	HLA-DR		False	curated_alias		P01903	HLA-DRA	HLA class II histocompatibility antigen, DR alpha chain	254.0	REVIEWED	FLAG_PAN	DRA is invariant, so this is the defensible choice, but the antibody is pan-DR.	
+anti-human-CD1c-TotalSeqC	CD1c		False	gene_exact		P29017	CD1C	T-cell surface glycoprotein CD1c	333.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD11b-TotalSeqC	CD11b		False	gene_exact		P11215	ITGAM	Integrin alpha-M	1152.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD64-TotalSeqC	CD64		False	protein_name		P12314	FCGR1A	High affinity immunoglobulin gamma Fc receptor I	374.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD141-(Thrombomodulin)-TotalSeqC	CD141	Thrombomodulin	False	protein_name		P07204	THBD	Thrombomodulin	575.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD1d-TotalSeqC	CD1d		False	gene_exact		P15813	CD1D	Antigen-presenting glycoprotein CD1d	335.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD314-(NKG2D)-TotalSeqC	CD314	NKG2D	False	protein_name		P26718	KLRK1	NKG2-D type II integral membrane protein	216.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD35-TotalSeqC	CD35		False	protein_name		P17927	CR1	Complement receptor type 1	2039.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD57-Recombinant-TotalSeqC	CD57-Recombinant		False	NONE						REVIEWED	EXCLUDE	CD57 (HNK-1) is a carbohydrate epitope built by a glycosyltransferase, not a protein. It has no sequence, so it cannot carry a sequence feature and must leave the cross-marker test rather than sit in it as missing.	
+anti-human-CD272-(BTLA)-TotalSeqC	CD272	BTLA	False	protein_name		Q7Z6A9	BTLA	B- and T-lymphocyte attenuator	289.0	REVIEWED	ACCEPT_DRAFT		
+anti-human/mouse/rat-CD278-(ICOS)-TotalSeqC	CD278	ICOS	False	protein_name		Q9Y6W8	ICOS	Inducible T-cell costimulator	199.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD58-(LFA-3)-TotalSeqC	CD58	LFA-3	False	gene_exact		P19256	CD58	Lymphocyte function-associated antigen 3	250.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD39-TotalSeqC	CD39		False	gene_exact		P49961	ENTPD1	Ectonucleoside triphosphate diphosphohydrolase 1	510.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CX3CR1-TotalSeqC	CX3CR1		False	gene_exact		P49238	CX3CR1	CX3C chemokine receptor 1	355.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD24-TotalSeqC	CD24		False	gene_exact		P25063	CD24	Signal transducer CD24	80.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD21-TotalSeqC	CD21		False	protein_name		P20023	CR2	Complement receptor type 2	1033.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD11a-TotalSeqC	CD11a		False	curated_alias		P20701	ITGAL	Integrin alpha-L	1170.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD79b-(IgBeta)-TotalSeqC	CD79b	IgBeta	False	gene_exact		P40259	CD79B	B-cell antigen receptor complex-associated protein beta chain	229.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD244-(2B4)-TotalSeqC	CD244	2B4	False	gene_exact		Q9BZW8	CD244	Natural killer cell receptor 2B4	370.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD169-(Sialoadhesin,-Siglec-1)-TotalSeqC	CD169	Sialoadhesin,-Siglec-1	False	protein_name		Q9BZZ2	SIGLEC1	Sialoadhesin	1709.0	REVIEWED	ACCEPT_DRAFT		
+anti-human/mouse-integrin-beta7-TotalSeqC	integrin-beta7		False	curated_alias		P26010	ITGB7	Integrin beta-7	798.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD268-(BAFF-R)-TotalSeqC	CD268	BAFF-R	False	protein_name		Q96RJ3	TNFRSF13C	Tumor necrosis factor receptor superfamily member 13C	184.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD42b-TotalSeqC	CD42b		False	protein_name		P07359	GP1BA	Platelet glycoprotein Ib alpha chain	652.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD54-TotalSeqC	CD54		False	protein_name		P05362	ICAM1	Intercellular adhesion molecule 1	532.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD62P-(P-Selectin)-TotalSeqC	CD62P	P-Selectin	False	curated_alias		P16109	SELP	P-selectin	830.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD119-(IFN-gamma-R-alpha-chain)-TotalSeqC	CD119	IFN-gamma-R-alpha-chain	False	protein_name		P15260	IFNGR1	Interferon gamma receptor 1	489.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-TCR-alpha/beta-TotalSeqC	TCR-alpha/beta		False	curated_alias		P01848	TRAC	T cell receptor alpha chain constant	140.0	REVIEWED	ACCEPT_DRAFT		
+Rat-IgG1,-kappa-isotype-Ctrl-TotalSeqC	Rat-IgG1,-kappa-isotype-Ctrl		True	NONE						REVIEWED	ACCEPT_DRAFT		
+Rat-IgG2a,-kappa-Isotype-Ctrl-TotalSeqC	Rat-IgG2a,-kappa-Isotype-Ctrl		True	NONE						REVIEWED	ACCEPT_DRAFT		
+Armenian-Hamster-IgG-Isotype-Ctrl-TotalSeqC	Armenian-Hamster-IgG-Isotype-Ctrl		True	NONE						REVIEWED	ACCEPT_DRAFT		
+anti-human-CD122-(IL-2Rbeta)-TotalSeqC	CD122	IL-2Rbeta	False	protein_name		P14784	IL2RB	Interleukin-2 receptor subunit beta	551.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD267-(TACI)-TotalSeqC	CD267	TACI	False	protein_name		O14836	TNFRSF13B	Tumor necrosis factor receptor superfamily member 13B	293.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-FceR1a-TotalSeqC	FceR1a		False	gene_exact		P12319	FCER1A	High affinity immunoglobulin epsilon receptor subunit alpha	257.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD41-TotalSeqC	CD41		False	protein_name		P08514	ITGA2B	Integrin alpha-IIb	1039.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD137-(4-1BB)-TotalSeqC	CD137	4-1BB	False	gene_exact		Q07011	TNFRSF9	Tumor necrosis factor receptor superfamily member 9	255.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD163-TotalSeqC	CD163		False	gene_exact		Q86VB7	CD163	Scavenger receptor cysteine-rich type 1 protein M130	1156.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD83-TotalSeqC	CD83		False	gene_exact		Q01151	CD83	CD83 antigen	205.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD124-(IL-4Ralpha)-TotalSeqC	CD124	IL-4Ralpha	False	protein_name		P24394	IL4R	Interleukin-4 receptor subunit alpha	825.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD13-TotalSeqC	CD13		False	gene_exact		P15144	ANPEP	Aminopeptidase N	967.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD2-TotalSeqC	CD2		False	gene_exact		P06729	CD2	T-cell surface antigen CD2	351.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD226-(DNAM-1)-TotalSeqC	CD226	DNAM-1	False	gene_exact		Q15762	CD226	CD226 antigen	336.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD29-TotalSeqC	CD29		False	curated_alias		P05556	ITGB1	Integrin beta-1	798.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD303-(BDCA-2)-TotalSeqC	CD303	BDCA-2	False	protein_name		Q8WTT0	CLEC4C	C-type lectin domain family 4 member C	213.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD49b-TotalSeqC	CD49b		False	gene_exact		P17301	ITGA2	Integrin alpha-2	1181.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD81-(TAPA-1)-TotalSeqC	CD81	TAPA-1	False	gene_exact		P60033	CD81	CD81 antigen	236.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-IgD-TotalSeqC	IgD		False	curated_alias		P01880	IGHD	Immunoglobulin heavy constant delta	430.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD18-TotalSeqC	CD18		False	curated_alias		P05107	ITGB2	Integrin beta-2	769.0	REVIEWED	REMAP	Matcher failure. ITGB2 was already in the curated alias table, so the query was throttled rather than unmatched.	
+anti-human-CD28-TotalSeqC	CD28		False	gene_exact		P10747	CD28	T-cell-specific surface glycoprotein CD28	220.0	REVIEWED	REMAP	Matcher failure, not an ambiguity. gene_exact:CD28 resolves to P10747 on retry. CD28 is a primary endpoint of the manuscript.	
+anti-human-CD38-TotalSeqC	CD38		False	gene_exact		P28907	CD38	ADP-ribosyl cyclase/cyclic ADP-ribose hydrolase 1	300.0	REVIEWED	REMAP	Matcher failure. CD38 is the official HGNC symbol and the second-best imputable marker (gain 0.495).	
+anti-human-CD127-(IL-7Ralpha)-TotalSeqC	CD127	IL-7Ralpha	False	protein_name		P16871	IL7R	Interleukin-7 receptor subunit alpha	459.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD45-TotalSeqC	CD45		False	curated_alias		P08575	PTPRC	Receptor-type tyrosine-protein phosphatase C	1306.0	REVIEWED	ISOFORM_GROUP	Same protein as CD45RA and CD45RO.	PTPRC
+anti-human-CD22-TotalSeqC	CD22		False	gene_exact		P20273	CD22	B-cell receptor CD22	847.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD71-TotalSeqC	CD71		False	protein_name		P02786	TFRC	Transferrin receptor protein 1	760.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD26-TotalSeqC	CD26		False	gene_exact		P27487	DPP4	Dipeptidyl peptidase 4	766.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD36-TotalSeqC	CD36		False	gene_exact		P16671	CD36	Platelet glycoprotein 4	472.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD158-(KIR2DL1/S1/S3/S5)-TotalSeqC	CD158	KIR2DL1/S1/S3/S5	False	protein_name		Q8N743	KIR3DL3	Killer cell immunoglobulin-like receptor 3DL3	410.0	REVIEWED	EXCLUDE	Channel is KIR2DL1/S1/S3/S5; the matched KIR3DL3 is a different gene and no single sequence represents the target.	
+anti-human-CD49a-TotalSeqC	CD49a		False	curated_alias		P56199	ITGA1	Integrin alpha-1	1179.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD49d-TotalSeqC	CD49d		False	curated_alias		P13612	ITGA4	Integrin alpha-4	1032.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD73-(Ecto-5'-nucleotidase)-TotalSeqC	CD73	Ecto-5'-nucleotidase	False	protein_name		P21589	NT5E	5'-nucleotidase	574.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-TCR-Valpha7.2-TotalSeqC	TCR-Valpha7.2		False	curated_alias		A0A0B4J238	TRAV1-2	T cell receptor alpha variable 1-2	106.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-TCR-Vdelta2-TotalSeqC	TCR-Vdelta2		False	curated_alias		A0JD36	TRDV2	T cell receptor delta variable 2	115.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-LOX-1-TotalSeqC	LOX-1		False	curated_alias		P78380	OLR1	Oxidized low-density lipoprotein receptor 1		REVIEWED	REMAP	Corrected after review: the protein_name fallback matched a different protein. Verified against UniProt; sequence must be refetched.	
+anti-human-CD158b-(KIR2DL2/L3,-NKAT2)-TotalSeqC	CD158b	KIR2DL2/L3,-NKAT2	False	NONE						REVIEWED	EXCLUDE	The antibody binds KIR2DL2 and KIR2DL3; no single sequence represents the epitope.	
+anti-human-CD158e1-(KIR3DL1,-NKB1)-TotalSeqC	CD158e1	KIR3DL1,-NKB1	False	alias		P43629	KIR3DL1	Killer cell immunoglobulin-like receptor 3DL1	444.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD319-(CRACC)-TotalSeqC	CD319	CRACC	False	protein_name		Q9NQ25	SLAMF7	SLAM family member 7	335.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD99-TotalSeqC	CD99		False	gene_exact		P14209	CD99	CD99 antigen	185.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CLEC12A-TotalSeqC	CLEC12A		False	gene_exact		Q5QGZ9	CLEC12A	C-type lectin domain family 12 member A	265.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD352-(NTB-A)-TotalSeqC	CD352	NTB-A	False	protein_name		Q96DU3	SLAMF6	SLAM family member 6	332.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD94-TotalSeqC	CD94		False	gene_exact		Q13241	KLRD1	Natural killer cells antigen CD94	179.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-Ig-light-chain-kappa-TotalSeqC	Ig-light-chain-kappa		False	curated_alias		P01834	IGKC	Immunoglobulin kappa constant	107.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD85j-(ILT2)-TotalSeqC	CD85j	ILT2	False	protein_name		Q8NHL6	LILRB1	Leukocyte immunoglobulin-like receptor subfamily B member 1	650.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD23-TotalSeqC	CD23		False	protein_name		P06734	FCER2	Low affinity immunoglobulin epsilon Fc receptor	321.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-Ig-light-chain-lambda-TotalSeqC	Ig-light-chain-lambda		False	curated_alias		P0DOY2	IGLC2	Immunoglobulin lambda constant 2	106.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD328-(Siglec-7)-TotalSeqC	CD328	Siglec-7	False	protein_name		Q9Y286	SIGLEC7	Sialic acid-binding Ig-like lectin 7	467.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-GPR56-TotalSeqC	GPR56		False	gene_exact		Q9Y653	ADGRG1	Adhesion G protein-coupled receptor G1	693.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-HLA-E-TotalSeqC	HLA-E		False	gene_exact		P13747	HLA-E	HLA class I histocompatibility antigen, alpha chain E	358.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD82-TotalSeqC	CD82		False	gene_exact		P27701	CD82	CD82 antigen	267.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD101-(BB27)-TotalSeqC	CD101	BB27	False	gene_exact		Q93033	CD101	Immunoglobulin superfamily member 2	1021.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD88-(C5aR)-TotalSeqC	CD88	C5aR	False	protein_name		P21730	C5AR1	C5a anaphylatoxin chemotactic receptor 1	350.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD224-TotalSeqC	CD224		False	protein_name		P19440	GGT1	Glutathione hydrolase 1 proenzyme	569.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD204-TotalSeqC	CD204		False	protein_name		P21757	MSR1	Macrophage scavenger receptor types I and II	451.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD206-TotalSeqC	CD206		False	protein_name		P22897	MRC1	Macrophage mannose receptor 1	1456.0	REVIEWED	ACCEPT_DRAFT		
+anti-human-CD209-TotalSeqC	CD209		False	gene_exact		Q9NNX6	CD209	CD209 antigen	404.0	REVIEWED	ACCEPT_DRAFT		

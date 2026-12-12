@@ -1,0 +1,129 @@
+uniprot	gene	protein	length	n_channels	channels	channel_group	review_decisions
+A0A0B4J238	TRAV1-2	T cell receptor alpha variable 1-2	106.0	1	anti-human-TCR-Valpha7.2-TotalSeqC	single	ACCEPT_DRAFT
+A0JD36	TRDV2	T cell receptor delta variable 2	115.0	1	anti-human-TCR-Vdelta2-TotalSeqC	single	ACCEPT_DRAFT
+O14836	TNFRSF13B	Tumor necrosis factor receptor superfamily member 13B	293.0	1	anti-human-CD267-(TACI)-TotalSeqC	single	ACCEPT_DRAFT
+O76036	NCR1	Natural cytotoxicity triggering receptor 1	304.0	1	anti-human-CD335-(NKp46)-TotalSeqC	single	ACCEPT_DRAFT
+P01589	IL2RA	Interleukin-2 receptor subunit alpha	272.0	1	anti-human-CD25-TotalSeqC	single	ACCEPT_DRAFT
+P01730	CD4	T-cell surface glycoprotein CD4	458.0	1	anti-human-CD4-TotalSeqC	single	ACCEPT_DRAFT
+P01732	CD8A	T-cell surface glycoprotein CD8 alpha chain	235.0	1	anti-human-CD8-TotalSeqC	single	FLAG_PAN
+P01834	IGKC	Immunoglobulin kappa constant	107.0	1	anti-human-Ig-light-chain-kappa-TotalSeqC	single	ACCEPT_DRAFT
+P01848	TRAC	T cell receptor alpha chain constant	140.0	1	anti-human-TCR-alpha/beta-TotalSeqC	single	ACCEPT_DRAFT
+P01871	IGHM	Immunoglobulin heavy constant mu	474.0	1	anti-human-IgM-TotalSeqC	single	ACCEPT_DRAFT
+P01880	IGHD	Immunoglobulin heavy constant delta	430.0	1	anti-human-IgD-TotalSeqC	single	ACCEPT_DRAFT
+P01903	HLA-DRA	HLA class II histocompatibility antigen, DR alpha chain	254.0	1	anti-human-HLA-DR-TotalSeqC	single	FLAG_PAN
+P02786	TFRC	Transferrin receptor protein 1	760.0	1	anti-human-CD71-TotalSeqC	single	ACCEPT_DRAFT
+P04439	HLA-A	HLA class I histocompatibility antigen, A alpha chain	365.0	1	anti-human-HLA-A,B,C-TotalSeqC	single	FLAG_PAN
+P05107	ITGB2	Integrin beta-2	769.0	1	anti-human-CD18-TotalSeqC	single	REMAP
+P05362	ICAM1	Intercellular adhesion molecule 1	532.0	1	anti-human-CD54-TotalSeqC	single	ACCEPT_DRAFT
+P05556	ITGB1	Integrin beta-1	798.0	1	anti-human-CD29-TotalSeqC	single	ACCEPT_DRAFT
+P06127	CD5	T-cell surface glycoprotein CD5	495.0	1	anti-human-CD5-TotalSeqC	single	ACCEPT_DRAFT
+P06729	CD2	T-cell surface antigen CD2	351.0	1	anti-human-CD2-TotalSeqC	single	ACCEPT_DRAFT
+P06734	FCER2	Low affinity immunoglobulin epsilon Fc receptor	321.0	1	anti-human-CD23-TotalSeqC	single	ACCEPT_DRAFT
+P07204	THBD	Thrombomodulin	575.0	1	anti-human-CD141-(Thrombomodulin)-TotalSeqC	single	ACCEPT_DRAFT
+P07359	GP1BA	Platelet glycoprotein Ib alpha chain	652.0	1	anti-human-CD42b-TotalSeqC	single	ACCEPT_DRAFT
+P07766	CD3E	T-cell surface glycoprotein CD3 epsilon chain	207.0	1	anti-human-CD3-TotalSeqC	single	FLAG_PAN
+P08514	ITGA2B	Integrin alpha-IIb	1039.0	1	anti-human-CD41-TotalSeqC	single	ACCEPT_DRAFT
+P08571	CD14	Monocyte differentiation antigen CD14	375.0	1	anti-human-CD14-TotalSeqC	single	ACCEPT_DRAFT
+P08575	PTPRC	Receptor-type tyrosine-protein phosphatase C	1306.0	3	anti-human-CD45-TotalSeqC;anti-human-CD45RA-TotalSeqC;anti-human-CD45RO-TotalSeqC	PTPRC_shared	ISOFORM_GROUP
+P08637	FCGR3A	Low affinity immunoglobulin gamma Fc region receptor III-A	254.0	1	anti-human-CD16-TotalSeqC	single	FLAG_PAN
+P09326	CD48	CD48 antigen	243.0	1	anti-human-CD48-TotalSeqC	single	ACCEPT_DRAFT
+P09564	CD7	T-cell antigen CD7	240.0	1	anti-human-CD7-TotalSeqC	single	ACCEPT_DRAFT
+P0DOY2	IGLC2	Immunoglobulin lambda constant 2	106.0	1	anti-human-Ig-light-chain-lambda-TotalSeqC	single	ACCEPT_DRAFT
+P10747	CD28	T-cell-specific surface glycoprotein CD28	220.0	1	anti-human-CD28-TotalSeqC	single	REMAP
+P11215	ITGAM	Integrin alpha-M	1152.0	1	anti-human-CD11b-TotalSeqC	single	ACCEPT_DRAFT
+P11279	LAMP1	Lysosome-associated membrane glycoprotein 1	417.0	1	anti-human-CD107a-(LAMP-1)-TotalSeqC	single	ACCEPT_DRAFT
+P11836	MS4A1	B-lymphocyte antigen CD20	297.0	1	anti-human-CD20-TotalSeqC	single	ACCEPT_DRAFT
+P12314	FCGR1A	High affinity immunoglobulin gamma Fc receptor I	374.0	1	anti-human-CD64-TotalSeqC	single	ACCEPT_DRAFT
+P12318	FCGR2A	Low affinity immunoglobulin gamma Fc region receptor II-a	317.0	1	anti-human-CD32-TotalSeqC	single	FLAG_PAN
+P12319	FCER1A	High affinity immunoglobulin epsilon receptor subunit alpha	257.0	1	anti-human-FceR1a-TotalSeqC	single	ACCEPT_DRAFT
+P13591	NCAM1	Neural cell adhesion molecule 1	858.0	1	anti-human-CD56-TotalSeqC	single	ACCEPT_DRAFT
+P13612	ITGA4	Integrin alpha-4	1032.0	1	anti-human-CD49d-TotalSeqC	single	ACCEPT_DRAFT
+P13747	HLA-E	HLA class I histocompatibility antigen, alpha chain E	358.0	1	anti-human-HLA-E-TotalSeqC	single	ACCEPT_DRAFT
+P14151	SELL	L-selectin	372.0	1	anti-human-CD62L-TotalSeqC	single	ACCEPT_DRAFT
+P14209	CD99	CD99 antigen	185.0	1	anti-human-CD99-TotalSeqC	single	ACCEPT_DRAFT
+P14784	IL2RB	Interleukin-2 receptor subunit beta	551.0	1	anti-human-CD122-(IL-2Rbeta)-TotalSeqC	single	ACCEPT_DRAFT
+P15144	ANPEP	Aminopeptidase N	967.0	1	anti-human-CD13-TotalSeqC	single	ACCEPT_DRAFT
+P15151	PVR	Poliovirus receptor	417.0	1	anti-human-CD155-(PVR)-TotalSeqC	single	ACCEPT_DRAFT
+P15260	IFNGR1	Interferon gamma receptor 1	489.0	1	anti-human-CD119-(IFN-gamma-R-alpha-chain)-TotalSeqC	single	ACCEPT_DRAFT
+P15391	CD19	B-lymphocyte antigen CD19	556.0	1	anti-human-CD19-TotalSeqC	single	ACCEPT_DRAFT
+P15813	CD1D	Antigen-presenting glycoprotein CD1d	335.0	1	anti-human-CD1d-TotalSeqC	single	ACCEPT_DRAFT
+P16070	CD44	CD44 antigen	742.0	1	anti-mouse/human-CD44-TotalSeqC	single	ACCEPT_DRAFT
+P16109	SELP	P-selectin	830.0	1	anti-human-CD62P-(P-Selectin)-TotalSeqC	single	ACCEPT_DRAFT
+P16284	PECAM1	Platelet endothelial cell adhesion molecule	738.0	1	anti-human-CD31-TotalSeqC	single	ACCEPT_DRAFT
+P16410	CTLA4	Cytotoxic T-lymphocyte protein 4	223.0	1	anti-human-CD152-(CTLA-4)-TotalSeqC	single	ACCEPT_DRAFT
+P16671	CD36	Platelet glycoprotein 4	472.0	1	anti-human-CD36-TotalSeqC	single	ACCEPT_DRAFT
+P16871	IL7R	Interleukin-7 receptor subunit alpha	459.0	1	anti-human-CD127-(IL-7Ralpha)-TotalSeqC	single	ACCEPT_DRAFT
+P17301	ITGA2	Integrin alpha-2	1181.0	1	anti-human-CD49b-TotalSeqC	single	ACCEPT_DRAFT
+P17813	ENG	Endoglin	658.0	1	anti-human-CD105-TotalSeqC	single	ACCEPT_DRAFT
+P17927	CR1	Complement receptor type 1	2039.0	1	anti-human-CD35-TotalSeqC	single	ACCEPT_DRAFT
+P18627	LAG3	Lymphocyte activation gene 3 protein	525.0	1	anti-human-CD223-(LAG-3)-TotalSeqC	single	ACCEPT_DRAFT
+P19256	CD58	Lymphocyte function-associated antigen 3	250.0	1	anti-human-CD58-(LFA-3)-TotalSeqC	single	ACCEPT_DRAFT
+P19440	GGT1	Glutathione hydrolase 1 proenzyme	569.0	1	anti-human-CD224-TotalSeqC	single	ACCEPT_DRAFT
+P20023	CR2	Complement receptor type 2	1033.0	1	anti-human-CD21-TotalSeqC	single	ACCEPT_DRAFT
+P20138	CD33	Myeloid cell surface antigen CD33	364.0	1	anti-human-CD33-TotalSeqC	single	ACCEPT_DRAFT
+P20273	CD22	B-cell receptor CD22	847.0	1	anti-human-CD22-TotalSeqC	single	ACCEPT_DRAFT
+P20701	ITGAL	Integrin alpha-L	1170.0	1	anti-human-CD11a-TotalSeqC	single	ACCEPT_DRAFT
+P20702	ITGAX	Integrin alpha-X	1163.0	1	anti-human-CD11c-TotalSeqC	single	ACCEPT_DRAFT
+P21589	NT5E	5'-nucleotidase	574.0	1	anti-human-CD73-(Ecto-5'-nucleotidase)-TotalSeqC	single	ACCEPT_DRAFT
+P21730	C5AR1	C5a anaphylatoxin chemotactic receptor 1	350.0	1	anti-human-CD88-(C5aR)-TotalSeqC	single	ACCEPT_DRAFT
+P21757	MSR1	Macrophage scavenger receptor types I and II	451.0	1	anti-human-CD204-TotalSeqC	single	ACCEPT_DRAFT
+P22897	MRC1	Macrophage mannose receptor 1	1456.0	1	anti-human-CD206-TotalSeqC	single	ACCEPT_DRAFT
+P23229	ITGA6	Integrin alpha-6	1130.0	1	anti-human/mouse-CD49f-TotalSeqC	single	ACCEPT_DRAFT
+P24394	IL4R	Interleukin-4 receptor subunit alpha	825.0	1	anti-human-CD124-(IL-4Ralpha)-TotalSeqC	single	ACCEPT_DRAFT
+P25063	CD24	Signal transducer CD24	80.0	1	anti-human-CD24-TotalSeqC	single	ACCEPT_DRAFT
+P25445	FAS	Tumor necrosis factor receptor superfamily member 6	335.0	1	anti-human-CD95-(Fas)-TotalSeqC	single	ACCEPT_DRAFT
+P25942	CD40	Tumor necrosis factor receptor superfamily member 5	277.0	1	anti-human-CD40-TotalSeqC	single	ACCEPT_DRAFT
+P26010	ITGB7	Integrin beta-7	798.0	1	anti-human/mouse-integrin-beta7-TotalSeqC	single	ACCEPT_DRAFT
+P26718	KLRK1	NKG2-D type II integral membrane protein	216.0	1	anti-human-CD314-(NKG2D)-TotalSeqC	single	ACCEPT_DRAFT
+P26842	CD27	CD27 antigen	260.0	1	anti-human-CD27-TotalSeqC	single	ACCEPT_DRAFT
+P26951	IL3RA	Interleukin-3 receptor subunit alpha	378.0	1	anti-human-CD123-TotalSeqC	single	ACCEPT_DRAFT
+P27487	DPP4	Dipeptidyl peptidase 4	766.0	1	anti-human-CD26-TotalSeqC	single	ACCEPT_DRAFT
+P27701	CD82	CD82 antigen	267.0	1	anti-human-CD82-TotalSeqC	single	ACCEPT_DRAFT
+P28907	CD38	ADP-ribosyl cyclase/cyclic ADP-ribose hydrolase 1	300.0	1	anti-human-CD38-TotalSeqC	single	REMAP
+P29017	CD1C	T-cell surface glycoprotein CD1c	333.0	1	anti-human-CD1c-TotalSeqC	single	ACCEPT_DRAFT
+P29965	CD40LG	CD40 ligand	261.0	1	anti-human-CD154-TotalSeqC	single	ACCEPT_DRAFT
+P31358	CD52	CAMPATH-1 antigen	61.0	1	anti-human-CD52-TotalSeqC	single	ACCEPT_DRAFT
+P32302	CXCR5	C-X-C chemokine receptor type 5	372.0	1	anti-human-CD185-(CXCR5)-TotalSeqC	single	ACCEPT_DRAFT
+P38570	ITGAE	Integrin alpha-E	1179.0	1	anti-human-CD103-(Integrin-alphaE)-TotalSeqC	single	ACCEPT_DRAFT
+P40259	CD79B	B-cell antigen receptor complex-associated protein beta chain	229.0	1	anti-human-CD79b-(IgBeta)-TotalSeqC	single	ACCEPT_DRAFT
+P42081	CD86	T-lymphocyte activation antigen CD86	329.0	1	anti-human-CD86-TotalSeqC	single	ACCEPT_DRAFT
+P43121	MCAM	Cell surface glycoprotein MUC18	646.0	1	anti-human-CD146-TotalSeqC	single	ACCEPT_DRAFT
+P43489	TNFRSF4	Tumor necrosis factor receptor superfamily member 4	277.0	1	anti-human-CD134-(OX40)-TotalSeqC	single	ACCEPT_DRAFT
+P43629	KIR3DL1	Killer cell immunoglobulin-like receptor 3DL1	444.0	1	anti-human-CD158e1-(KIR3DL1,-NKB1)-TotalSeqC	single	ACCEPT_DRAFT
+P49238	CX3CR1	CX3C chemokine receptor 1	355.0	1	anti-human-CX3CR1-TotalSeqC	single	ACCEPT_DRAFT
+P49682	CXCR3	C-X-C chemokine receptor type 3	368.0	1	anti-human-CD183-(CXCR3)-TotalSeqC	single	ACCEPT_DRAFT
+P49961	ENTPD1	Ectonucleoside triphosphate diphosphohydrolase 1	510.0	1	anti-human-CD39-TotalSeqC	single	ACCEPT_DRAFT
+P51679	CCR4	C-C chemokine receptor type 4	360.0	1	anti-human-CD194-(CCR4)-TotalSeqC	single	ACCEPT_DRAFT
+P51681	CCR5	C-C chemokine receptor type 5	352.0	1	anti-human-CD195-(CCR5)-TotalSeqC	single	ACCEPT_DRAFT
+P51684	CCR6	C-C chemokine receptor type 6	374.0	1	anti-human-CD196-(CCR6)-TotalSeqC	single	ACCEPT_DRAFT
+P56199	ITGA1	Integrin alpha-1	1179.0	1	anti-human-CD49a-TotalSeqC	single	ACCEPT_DRAFT
+P60033	CD81	CD81 antigen	236.0	1	anti-human-CD81-(TAPA-1)-TotalSeqC	single	ACCEPT_DRAFT
+P78380	OLR1	Oxidized low-density lipoprotein receptor 1		1	anti-human-LOX-1-TotalSeqC	single	REMAP
+Q01151	CD83	CD83 antigen	205.0	1	anti-human-CD83-TotalSeqC	single	ACCEPT_DRAFT
+Q07011	TNFRSF9	Tumor necrosis factor receptor superfamily member 9	255.0	1	anti-human-CD137-(4-1BB)-TotalSeqC	single	ACCEPT_DRAFT
+Q07108	CD69	Early activation antigen CD69	199.0	1	anti-human-CD69-TotalSeqC	single	ACCEPT_DRAFT
+Q08722	CD47	Leukocyte surface antigen CD47	323.0	1	anti-human-CD47-TotalSeqC	single	ACCEPT_DRAFT
+Q12918	KLRB1	Killer cell lectin-like receptor subfamily B member 1	225.0	1	anti-human-CD161-TotalSeqC	single	ACCEPT_DRAFT
+Q13241	KLRD1	Natural killer cells antigen CD94	179.0	1	anti-human-CD94-TotalSeqC	single	ACCEPT_DRAFT
+Q15116	PDCD1	Programmed cell death protein 1	288.0	1	anti-human-CD279-TotalSeqC	single	ACCEPT_DRAFT
+Q15762	CD226	CD226 antigen	336.0	1	anti-human-CD226-(DNAM-1)-TotalSeqC	single	ACCEPT_DRAFT
+Q495A1	TIGIT	T-cell immunoreceptor with Ig and ITIM domains	244.0	1	anti-human-TIGIT-(VSTM3)-TotalSeqC	single	ACCEPT_DRAFT
+Q5QGZ9	CLEC12A	C-type lectin domain family 12 member A	265.0	1	anti-human-CLEC12A-TotalSeqC	single	ACCEPT_DRAFT
+Q7Z6A9	BTLA	B- and T-lymphocyte attenuator	289.0	1	anti-human-CD272-(BTLA)-TotalSeqC	single	ACCEPT_DRAFT
+Q86VB7	CD163	Scavenger receptor cysteine-rich type 1 protein M130	1156.0	1	anti-human-CD163-TotalSeqC	single	ACCEPT_DRAFT
+Q8NHL6	LILRB1	Leukocyte immunoglobulin-like receptor subfamily B member 1	650.0	1	anti-human-CD85j-(ILT2)-TotalSeqC	single	ACCEPT_DRAFT
+Q8WTT0	CLEC4C	C-type lectin domain family 4 member C	213.0	1	anti-human-CD303-(BDCA-2)-TotalSeqC	single	ACCEPT_DRAFT
+Q92692	NECTIN2	Nectin-2		1	anti-human-CD112-(Nectin-2)-TotalSeqC	single	REMAP
+Q92956	TNFRSF14	Tumor necrosis factor receptor superfamily member 14	283.0	1	anti-human-CD270-(HVEM,-TR2)-TotalSeqC	single	ACCEPT_DRAFT
+Q93033	CD101	Immunoglobulin superfamily member 2	1021.0	1	anti-human-CD101-(BB27)-TotalSeqC	single	ACCEPT_DRAFT
+Q96DU3	SLAMF6	SLAM family member 6	332.0	1	anti-human-CD352-(NTB-A)-TotalSeqC	single	ACCEPT_DRAFT
+Q96E93	KLRG1	Killer cell lectin-like receptor subfamily G member 1	195.0	1	anti-human-KLRG1-(MAFA)-TotalSeqC	single	ACCEPT_DRAFT
+Q96RJ3	TNFRSF13C	Tumor necrosis factor receptor superfamily member 13C	184.0	1	anti-human-CD268-(BAFF-R)-TotalSeqC	single	ACCEPT_DRAFT
+Q9BZW8	CD244	Natural killer cell receptor 2B4	370.0	1	anti-human-CD244-(2B4)-TotalSeqC	single	ACCEPT_DRAFT
+Q9BZZ2	SIGLEC1	Sialoadhesin	1709.0	1	anti-human-CD169-(Sialoadhesin,-Siglec-1)-TotalSeqC	single	ACCEPT_DRAFT
+Q9NNX6	CD209	CD209 antigen	404.0	1	anti-human-CD209-TotalSeqC	single	ACCEPT_DRAFT
+Q9NQ25	SLAMF7	SLAM family member 7	335.0	1	anti-human-CD319-(CRACC)-TotalSeqC	single	ACCEPT_DRAFT
+Q9NZQ7	CD274	Programmed cell death 1 ligand 1	290.0	1	anti-human-CD274-(B7-H1,-PD-L1)-TotalSeqC	single	ACCEPT_DRAFT
+Q9Y286	SIGLEC7	Sialic acid-binding Ig-like lectin 7	467.0	1	anti-human-CD328-(Siglec-7)-TotalSeqC	single	ACCEPT_DRAFT
+Q9Y653	ADGRG1	Adhesion G protein-coupled receptor G1	693.0	1	anti-human-GPR56-TotalSeqC	single	ACCEPT_DRAFT
+Q9Y6W8	ICOS	Inducible T-cell costimulator	199.0	1	anti-human/mouse/rat-CD278-(ICOS)-TotalSeqC	single	ACCEPT_DRAFT
