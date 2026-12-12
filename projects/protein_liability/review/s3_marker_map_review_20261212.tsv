@@ -1,0 +1,15 @@
+token	decision	gene	reason
+CD28	REMAP	CD28	Matcher failure, not an ambiguity. gene_exact:CD28 resolves to P10747 on retry. CD28 is a primary endpoint of the manuscript.
+CD38	REMAP	CD38	Matcher failure. CD38 is the official HGNC symbol and the second-best imputable marker (gain 0.495).
+CD18	REMAP	ITGB2	Matcher failure. ITGB2 was already in the curated alias table, so the query was throttled rather than unmatched.
+CD57-Recombinant	EXCLUDE	-	CD57 (HNK-1) is a carbohydrate epitope built by a glycosyltransferase, not a protein. It has no sequence, so it cannot carry a sequence feature and must leave the cross-marker test rather than sit in it as missing.
+CD158b	EXCLUDE	-	The antibody binds KIR2DL2 and KIR2DL3; no single sequence represents the epitope.
+CD45	ISOFORM_GROUP	PTPRC	Same protein as CD45RA and CD45RO.
+CD45RA	ISOFORM_GROUP	PTPRC	Same protein as CD45 and CD45RO.
+CD45RO	ISOFORM_GROUP	PTPRC	Same protein as CD45 and CD45RA.
+HLA-A,B,C	FLAG_PAN	HLA-A	Pan-class-I antibody against a conserved epitope; mapping to HLA-A alone is a simplification.
+HLA-DR	FLAG_PAN	HLA-DRA	DRA is invariant, so this is the defensible choice, but the antibody is pan-DR.
+CD16	FLAG_PAN	FCGR3A	FCGR3B also carries CD16; FCGR3A is right for lymphocytes.
+CD32	FLAG_PAN	FCGR2A	FCGR2B and FCGR2C also carry CD32.
+CD3	FLAG_PAN	CD3E	The CD3 complex is CD3D/E/G; anti-CD3 clones bind the epsilon chain.
+CD8	FLAG_PAN	CD8A	The CD8 heterodimer is CD8A/CD8B; clones bind alpha.
