@@ -1,0 +1,78 @@
+MARKER MAP RE-RUN FINDINGS
+==========================
+
+Run status
+----------
+The mapping stage completed cleanly: all 140 channels received an answer from
+UniProt and there were zero QUERY_FAILED rows. The first attempts hit transient
+HTTP 429 rate limits (different channels each time), so the unmodified script was
+run through a small wrapper that paces urllib requests to 1/second. The script
+itself was not changed. It then stopped at `import torch` (torch is not installed
+in this environment), after marker_map_draft.tsv had already been written; the
+embedding stage is not needed for this mapping table.
+
+Mapping counts (script match types)
+-----------------------------------
+Total channels:                 140
+Mapped:                         131
+  gene_exact:                    51
+  protein_name:                  54
+  curated_alias:                 25
+  alias:                          1
+Unmapped (NONE):                  9
+  isotype controls:               7
+  non-isotype:                    2 (CD57-Recombinant, CD158b)
+
+Recovered markers
+-----------------
+CD28: YES -> P10747, gene CD28, match gene_exact
+CD38: YES -> P28907, gene CD38, match gene_exact
+CD18: YES -> P05107, gene ITGB2, match curated_alias
+
+Differences from marker_map_draft_OLD.tsv
+-----------------------------------------
+Only these three channels differ in accession/gene:
+
+CD18: NONE -> P05107 (ITGB2)
+CD28: NONE -> P10747 (CD28)
+CD38: NONE -> P28907 (CD38)
+
+No other channel changed accession or gene. All three old rows were NONE from
+the swallowed-exception bug; none of them was a real absence of protein.
+
+Channels still unmapped
+-----------------------
+Isotype controls (7, all intentionally unmapped):
+  Mouse-IgG1,-kappa-isotype-Ctrl
+  Mouse-IgG2a,-kappa-isotype-Ctrl
+  Mouse-IgG2b,-kappa-isotype-Ctrl
+  Rat-IgG2b,-kappa-Isotype-Ctrl
+  Rat-IgG1,-kappa-isotype-Ctrl
+  Rat-IgG2a,-kappa-Isotype-Ctrl
+  Armenian-Hamster-IgG-Isotype-Ctrl
+
+Non-isotype (2, both already marked EXCLUDE in review_decisions.tsv):
+  CD57-Recombinant: not an isotype control; CD57/HNK-1 is a carbohydrate
+    epitope, so no protein sequence exists.
+  CD158b: not an isotype control; the antibody binds KIR2DL2 and KIR2DL3,
+    so no single sequence represents the epitope.
+
+Suspicious mappings not covered by review_decisions.tsv
+-------------------------------------------------------
+These rows are left as the script produced them; they are flagged, not corrected
+or silently remapped.
+
+  CD112: mapped to Q6DKI7 / PVRIG (Transmembrane protein PVRIG). CD112 is
+    Nectin-2; PVRIG is the CD112 receptor (CD112R), not CD112 itself. This looks
+    like a wrong protein_name hit and should be reviewed.
+
+  LOX-1: mapped to P16050 / ALOX15 (Polyunsaturated fatty acid lipoxygenase
+    ALOX15). LOX-1 is the lectin-like oxidized LDL receptor (OLR1), not a
+    lipoxygenase. This looks like a wrong protein_name hit.
+
+  CD158: mapped to Q8N743 / KIR3DL3. The channel is labelled
+    KIR2DL1/S1/S3/S5, and KIR3DL3 is not one of those genes. The selected hit
+    does not represent the stated antibody target and should be reviewed.
+
+No changes were made to confirmation_adt_features.txt, review_decisions.tsv, or
+s3a_marker_map_draft.py.

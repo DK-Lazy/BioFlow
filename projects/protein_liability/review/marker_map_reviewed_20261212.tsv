@@ -1,0 +1,5 @@
+feature	token	alias	isotype_control	match	query_error	uniprot	gene	protein	length	review_status	review_decision	review_reason	isoform_group
+anti-human-CD86-TotalSeqC	CD86		False	gene_exact		P42081	CD86	T-lymphocyte activation antigen CD86	329.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
+anti-human-CD274-(B7-H1,-PD-L1)-TotalSeqC	CD274	B7-H1,-PD-L1	False	gene_exact		Q9NZQ7	CD274	Programmed cell death 1 ligand 1	290.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
+anti-human-CD270-(HVEM,-TR2)-TotalSeqC	CD270	HVEM,-TR2	False	protein_name		Q92956	TNFRSF14	Tumor necrosis factor receptor superfamily member 14	283.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		
+anti-human-CD155-(PVR)-TotalSeqC	CD155	PVR	False	protein_name		P15151	PVR	Poliovirus receptor	417.0	DRAFT_UNREVIEWED	ACCEPT_DRAFT		

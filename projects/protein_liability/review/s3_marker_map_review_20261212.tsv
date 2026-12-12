@@ -13,3 +13,6 @@ CD16	FLAG_PAN	FCGR3A	FCGR3B also carries CD16; FCGR3A is right for lymphocytes.
 CD32	FLAG_PAN	FCGR2A	FCGR2B and FCGR2C also carry CD32.
 CD3	FLAG_PAN	CD3E	The CD3 complex is CD3D/E/G; anti-CD3 clones bind the epsilon chain.
 CD8	FLAG_PAN	CD8A	The CD8 heterodimer is CD8A/CD8B; clones bind alpha.
+CD112	REMAP	NECTIN2	Script matched Q6DKI7/PVRIG, which is CD112R, the receptor FOR CD112. CD112 is Nectin-2: Q92692, gene NECTIN2. Verified against UniProt.
+LOX-1	REMAP	OLR1	Script matched P16050/ALOX15, a lipoxygenase. LOX-1 is the lectin-like oxidised LDL receptor: P78380, gene OLR1. Verified against UniProt.
+CD158	EXCLUDE	-	The channel is labelled KIR2DL1/S1/S3/S5 but the script matched KIR3DL3, a different gene. As with CD158b, no single sequence represents the stated target.
