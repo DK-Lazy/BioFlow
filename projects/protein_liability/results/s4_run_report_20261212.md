@@ -37,14 +37,30 @@ regenerated one, which is therefore both reproducible and verified against the r
 ## One check not yet done, stated plainly
 
 The embeddings themselves have **not** been inspected for NaN or infinity, and the accession ordering inside the
-`.npz` has not been read back. Those need the array, and the array is on Kaggle: the built-in browser's download
-did not land in a folder reachable from here, and pulling it through the Kaggle CLI would need an API token,
-which this project deliberately does not use.
+`.npz` has not been read back. Those need the array, and the array is on Kaggle: the Kaggle CLI route needs an API
+token, which this project deliberately does not use, and at the point this was attempted **no browser was
+reachable from the session at all** — the built-in browser's tools were no longer present and the Chrome
+extension reported itself not connected. So the check is not refused or deferred for convenience; it simply could
+not be run.
 
 What *is* established: the shape is right, the unit count is right, the input is the verified one, and the code
-path is the unit-tested one. What is not yet established is that no element is NaN. The clean way to close it is a
-small follow-up notebook that attaches this run's output as an input, loads the `.npz`, and prints the checks —
-about a minute of CPU. That is the next step on this line.
+path is the unit-tested one. What is not yet established is that no element is NaN, and that the rows are in
+input order.
+
+The checker now exists and is itself tested: `steps/s4c_verify_embeddings.py` reads the `.npz` back, and was run
+against five synthetic arrays before being committed — one clean, and four with a planted defect each. It passed
+the clean one and caught every planted defect by name:
+
+| planted defect | what it reported |
+|---|---|
+| one NaN at row 7 | `1 NaN and 0 inf, in rows [7]` |
+| accessions reversed | `same accessions as the input but in a different order` |
+| row 11 all zeros | `1 row(s) are all zero` |
+| row 5 copied from row 6 | `two distinct units are near-identical: P01730 and P01732` |
+
+A checker that has never failed on purpose is not evidence of anything, which is why this one was made to fail
+first. Running it on the real array needs only the file: either a one-minute Kaggle notebook that attaches this
+run's output as an input, or the `.npz` downloaded by hand.
 
 ## A wart worth fixing before the next run
 
