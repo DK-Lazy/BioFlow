@@ -34,33 +34,38 @@ file is **10,301 bytes — the same size Kaggle reported** — and its values ma
 rendered, digit for digit on the rows that were visible. The copy committed in this directory is the locally
 regenerated one, which is therefore both reproducible and verified against the remote run.
 
-## One check not yet done, stated plainly
+## The read-back check: done, and it passed
 
-The embeddings themselves have **not** been inspected for NaN or infinity, and the accession ordering inside the
-`.npz` has not been read back. Those need the array, and the array is on Kaggle: the Kaggle CLI route needs an API
-token, which this project deliberately does not use, and at the point this was attempted **no browser was
-reachable from the session at all** — the built-in browser's tools were no longer present and the Chrome
-extension reported itself not connected. So the check is not refused or deferred for convenience; it simply could
-not be run.
+Run on Kaggle as `g112211/bioflow-s4c-verify-embeddings` Version 1 (CPU, internet on), with this run's output
+attached as an input so the array never had to move. It cloned BioFlow into `/tmp`, found the `.npz` under
+`/kaggle/input`, and ran `steps/s4c_verify_embeddings.py` against it.
 
-What *is* established: the shape is right, the unit count is right, the input is the verified one, and the code
-path is the unit-tested one. What is not yet established is that no element is NaN, and that the rows are in
-input order.
-
-The checker now exists and is itself tested: `steps/s4c_verify_embeddings.py` reads the `.npz` back, and was run
-against five synthetic arrays before being committed — one clean, and four with a planted defect each. It passed
-the clean one and caught every planted defect by name:
-
-| planted defect | what it reported |
+| check | result |
 |---|---|
-| one NaN at row 7 | `1 NaN and 0 inf, in rows [7]` |
-| accessions reversed | `same accessions as the input but in a different order` |
-| row 11 all zeros | `1 row(s) are all zero` |
-| row 5 copied from row 6 | `two distinct units are near-identical: P01730 and P01732` |
+| shape and dtype | `(128, 1280)`, `float32` |
+| NaN / inf | **0 / 0** |
+| accession count and order | 128, identical to the input table's order |
+| all-zero rows | none; row norms 4.8734 to 9.3756, median 6.6516 |
+| near-duplicate rows | none; the largest cosine between two different proteins is 0.9979 |
 
-A checker that has never failed on purpose is not evidence of anything, which is why this one was made to fail
-first. Running it on the real array needs only the file: either a one-minute Kaggle notebook that attaches this
-run's output as an input, or the `.npz` downloaded by hand.
+Exit code 0, `all checks passed`. The first and last three accessions it printed
+(`A0A0B4J238, A0JD36, O14836` … `Q9Y286, Q9Y653, Q9Y6W8`) were also compared here against the local input table
+and match; the checker itself compares the full list, so the endpoints are a spot-check of a check that was
+already exhaustive.
+
+The checker had been made to fail before it was trusted: it ran against five synthetic arrays, one clean and four
+with a planted defect, and caught each defect by name (a NaN at row 7, a reversed accession order, an all-zero
+row, and a row copied from its neighbour). A checker that has never failed is not evidence of anything.
+
+### One number from this check that matters for s7
+
+**The mean cosine between two different proteins is 0.8956.** That is not a defect — mean-pooled ESM-2 embeddings
+are well known to sit in a narrow cone — but it has a consequence the scoring step has to respect: raw cosine
+similarity between these vectors is close to uninformative, because almost all of it is the component every
+protein shares. s7 should centre the embeddings (subtract the column mean across the 128 units) before computing
+any similarity, distance or regression, or whatever signal exists will be swamped by that shared direction.
+
+Recorded here rather than left for s7 to rediscover.
 
 ## A wart worth fixing before the next run
 
