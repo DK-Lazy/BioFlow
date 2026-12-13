@@ -1,8 +1,10 @@
-{"source": "Kaggle g112211/notebook2bb1a118d4 v2 (scriptVersionId 377882573), 2026-12-04 01:48-01:50 UTC, CPU; values transcribed from the run log (3 dp). Full-precision rna_atlas.tsv (140 channels) is in the notebook output results_s2/s2/.",
+{"source": "Kaggle g112211/notebook2bb1a118d4 v2 (scriptVersionId 377882573), 2026-12-04 01:48-01:50 UTC, CPU. The full-precision table is now committed as results/rna_atlas.tsv (46,544 bytes, sha256 9a0c2b04d29e422b127256202b28e0b7c325e24c07c95bf52a4852d8afd784b3, retrieved and checked 2026-12-13); every figure below was recomputed from it and reproduced exactly. See review/rna_atlas_committed_20261213.md.",
  "panel_definition": "non_isotype", "dev_readout_max_abs_dev": 8.9e-16,
  "six_endpoint_gains": {"cd27": 0.24985, "cd28": -0.05755, "cd38": 0.49457, "cd45ra": 0.09697, "cd45ro": 0.04377, "cd62l": 0.54011},
  "six_endpoint_max_abs_dev_vs_manuscript_table2": 0.00045,
- "n_channels": 140, "n_reliable": 42, "reliable_rule": "non-isotype and capture-repeat r 95% lower bound > 0.5",
+ "n_channels": 140, "n_isotype": 7, "n_non_isotype": 133,
+ "n_reliable": 42, "reliable_rule": "non-isotype and capture-repeat r 95% lower bound > 0.5",
  "reliable_median_rna_gain": 0.0464, "reliable_median_repeat_gain": 0.7728, "reliable_n_rna_gain_lo_gt_0": 8,
  "spearman_cell_r_vs_donor_gain_reliable": 0.110, "spearman_repeat_r_vs_donor_gain_reliable": 0.077,
- "note": "The reliable-marker table lists 38 of 42 rows (4 lowest rows, including KLRG1 at -0.168, were cut off in the log view)."}
+ "note": "results/rna_atlas_reliable_markers.tsv is a partial transcription: 38 of the 42 reliable markers, rounded to 3 dp, keyed on short marker name. The four it omits are the four lowest by rna_gain - CD44 (-0.6544), CX3CR1 (-0.4157), CD26 (-0.3586), KLRG1/MAFA (-0.1683). It is kept as the historical record; results/rna_atlas.tsv supersedes it and the reliable set is derivable from it with the rule above.",
+ "cd38_caveat": "CD38 is one of the six manuscript endpoints and carries the second-largest rna_gain in the panel (0.49457), but its repeat_r_lo is 0.48352 and so it falls 0.01648 below the >0.5 reliability cut. It is NOT in the 42-marker reliable set. Any claim that reads the six endpoints as reliable markers needs this stated."}

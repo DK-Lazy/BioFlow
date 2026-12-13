@@ -1,5 +1,10 @@
 # Retrieving `rna_atlas.tsv`: the file is pinned, the transfer is not — 13 December 2026
 
+> **Resolved, 13 December 2026.** The download dialog was answered; the file reached `~/Downloads`, its
+> sha256 matched the hash below exactly, and it is now committed as `results/rna_atlas.tsv`. See
+> `review/rna_atlas_committed_20261213.md`. What this note establishes about the file's identity and about
+> which routes do not work is unchanged and still worth keeping.
+
 `review/s5_blocker_corrected_20261213.md` names this as worth doing regardless of the open questions: the
 outcome variable of the whole confirmatory design (`rna_gain`, 140 channels, full precision) exists only as a
 Kaggle notebook output and not in the repository. This run attempted the transfer. It got as far as proving
