@@ -146,7 +146,17 @@ def main(argv=None):
                 sys.exit(str(e))
             led = Path(a.out).parent / "state" / f"exposure_{a.name}.json"
             if (proto.get("slices") or {}):
-                exposure.declare(led, list(proto["slices"]), note="declared by the protocol")
+                sealed_by_assumption = exposure.declare(led, list(proto["slices"]),
+                                                        note="declared by the protocol")
+                if sealed_by_assumption:
+                    # The protocol names its slices but cannot say which have already been read, so this
+                    # registers them all as sealed. That is an assumption, not a finding: a slice whose
+                    # outcomes someone has already looked at is development data, and sealing it here would
+                    # let it carry a confirmatory score it is not entitled to. Say so where it is seen.
+                    print(f"exposure: registered as SEALED by assumption, because the protocol does not "
+                          f"record which slices have been read: {', '.join(sealed_by_assumption)}. "
+                          f"If any of these has already had its outcomes read, record it as exposed before "
+                          f"any score step runs.", file=sys.stderr)
             summ = runner.run_plan(plan, pdir, a.out, only=a.only, dry=a.dry, params=params, resume=a.resume,
                                    exposure_ledger=led if (proto.get("slices") or {}) else None)
             for r in summ:
@@ -180,8 +190,16 @@ def main(argv=None):
         for r in rep["rows"]:
             print(f"{r['slice']:18s} {r['state']:8s} {r['since']:22s} {r['by']:24s} {r['reason']}")
         print(f"\nsealed {len(rep['sealed'])} · exposed {len(rep['exposed'])} · scored {len(rep['scored'])}")
-        print("A confirmatory score can still be taken on: " +
-              (", ".join(rep["sealed"]) if rep["sealed"] else "(nothing — every slice has been read)"))
+        if rep["sealed"]:
+            tail = ", ".join(rep["sealed"])
+        elif rep["rows"]:
+            tail = "(nothing — every slice has been read)"
+        else:
+            # An empty ledger is not a state of the data; it means nothing has been declared yet. Reporting
+            # it as "every slice has been read" reads as a finding about the data and is not one.
+            tail = ("(no slices are declared yet, so this ledger is not protecting anything — "
+                    "declare them before a score step runs)")
+        print("A confirmatory score can still be taken on: " + tail)
     elif a.cmd == "ledger":
         rep = budget.report(Path(a.state) / "gpu_ledger.json")
         for r in rep["rows"]:
