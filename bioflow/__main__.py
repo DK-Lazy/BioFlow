@@ -13,6 +13,28 @@ def _default_projects():
     return str(ROOT / "projects")
 
 
+def _ledger_elsewhere_note(led, name, default_state="runs/state"):
+    """Say where the exposure ledger was written when that is not where it will be read from.
+
+    `bioflow run` derives the ledger path from --out (<out>/../state/), while `bioflow exposure` and
+    `bioflow ledger` read --state, default runs/state. Those agree only while --out sits directly under
+    runs/. Anywhere else the gate the runner enforced and the ledger a reader reports are two different
+    files, and nothing said so. This does not move the ledger -- where it should durably live is an open
+    question -- it only refuses to let the divergence pass in silence. Returns None when they agree.
+    """
+    written = Path(led).parent
+    read_from = Path(default_state)
+    try:
+        same = written.resolve() == read_from.resolve()
+    except OSError:
+        same = str(written) == str(read_from)
+    if same:
+        return None
+    return (f"exposure: the ledger for this run is {led}, not {read_from / ('exposure_' + name + '.json')}. "
+            f"`bioflow exposure {name}` and `bioflow ledger` read --state (default {default_state}), so they "
+            f"will not see this one unless you pass --state {written}.")
+
+
 def _params(pairs):
     out = {}
     for kv in pairs or []:
@@ -146,6 +168,9 @@ def main(argv=None):
                 sys.exit(str(e))
             led = Path(a.out).parent / "state" / f"exposure_{a.name}.json"
             if (proto.get("slices") or {}):
+                note = _ledger_elsewhere_note(led, a.name)
+                if note:
+                    print(note, file=sys.stderr)
                 sealed_by_assumption = exposure.declare(led, list(proto["slices"]),
                                                         note="declared by the protocol")
                 if sealed_by_assumption:

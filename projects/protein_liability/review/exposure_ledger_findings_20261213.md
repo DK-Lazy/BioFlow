@@ -75,12 +75,26 @@ Changed, in `bioflow/__main__.py` only — both non-breaking, nothing refuses th
 - the empty-ledger message says the ledger is empty rather than that the data has been read.
 
 Not changed: `protocol.json` was not touched, no ledger was created, and the runner's refusal semantics are as
-they were. 71 tests pass, 1 skipped, as before. The protocol hash is unchanged at `b9d01327dfaa0b10`.
+they were. 71 tests pass, 1 skipped, as before (74 and 1 after the change in section 4). The protocol hash is unchanged at `b9d01327dfaa0b10`.
 
-## One other thing noticed, not acted on
+## 4. The gate and the reported ledger could silently be two different files (now says so)
 
 `bioflow run` derives the ledger path from `--out` (`<out>/../state/`), while `bioflow exposure` and
 `bioflow ledger` read `--state`, default `runs/state`. These agree only as long as `--out` is a directory
 directly under `runs/`. Run with `--out somewhere_else/r1` and the runner's gate and the reported ledger are two
-different files, with no warning. Worth pinning down when problem 1 is fixed, since both touch where the ledger
-lives.
+different files, with no warning — so `bioflow exposure` could report an empty ledger while the run had in fact
+enforced a populated one elsewhere, or the reverse.
+
+Where the ledger should durably live is problem 1 above and still the user's call, so this was **not** fixed by
+moving the file. What was removed is only the silence. `run` now names both paths whenever they diverge:
+
+```
+exposure: the ledger for this run is /tmp/zz/state/exposure_protein_liability.json, not
+runs/state/exposure_protein_liability.json. `bioflow exposure protein_liability` and `bioflow ledger` read
+--state (default runs/state), so they will not see this one unless you pass --state /tmp/zz/state.
+```
+
+In the ordinary case (`--out runs/<id>`) it stays silent; verified both ways against the real protocol. The check
+is a function, `_ledger_elsewhere_note`, with three tests: silent when the paths agree, naming both paths when
+they do not, and silent again when a non-default `--state` is what they agree on. Unlike the two changes above,
+this one can fail on purpose.

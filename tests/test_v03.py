@@ -4,6 +4,7 @@ import json, os, shutil, sys, tempfile, unittest, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ROOT))
 from bioflow import protocol, runner, batch, budget, exposure, claims, cite
+from bioflow.__main__ import _ledger_elsewhere_note
 
 TB = ROOT / "projects" / "target_b_confirmation"
 RNA = os.environ.get("BIOFLOW_RNA_REPO")
@@ -146,6 +147,26 @@ class TestTargetB(unittest.TestCase):
             self.assertTrue(all(x["status"] == "passed" for x in s), s)
             c = json.loads((Path(d) / "b4_compare/comparison.json").read_text())
             self.assertEqual((c["score_rows"], c["pair_rows"]), (21, 600)); self.assertLessEqual(c["max_abs_diff"], 1e-12)
+
+
+class LedgerPathDivergence(unittest.TestCase):
+    """The run gate and the reported ledger must not be two different files in silence."""
+
+    def test_silent_when_out_is_under_runs(self):
+        led = Path("runs/r1") .parent / "state" / "exposure_p.json"
+        self.assertIsNone(_ledger_elsewhere_note(led, "p"))
+
+    def test_names_both_paths_when_out_is_elsewhere(self):
+        led = Path("somewhere_else/r1").parent / "state" / "exposure_p.json"
+        note = _ledger_elsewhere_note(led, "p")
+        self.assertIsNotNone(note)
+        self.assertIn("somewhere_else/state", note.replace("\\", "/"))
+        self.assertIn("--state", note)
+        self.assertIn("runs/state", note)
+
+    def test_respects_a_non_default_state_dir(self):
+        led = Path("alt/state/exposure_p.json")
+        self.assertIsNone(_ledger_elsewhere_note(led, "p", default_state="alt/state"))
 
 
 if __name__ == "__main__":
