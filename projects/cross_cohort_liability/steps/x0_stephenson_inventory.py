@@ -93,44 +93,91 @@ def mirror_urls(accession: str, path: str) -> list[str]:
     ]
 
 
-def download(url: str, dest: str) -> dict:
-    """Stream to disk, hashing as we go. Never loads the file into memory."""
-    log(f"downloading {url}")
+def download(urls, dest: str, max_attempts: int = 60) -> dict:
+    """Stream to disk, resuming with Range after a dropped connection.
+
+    ftp.ebi.ac.uk refuses a large, random fraction of connections and cuts
+    transfers part-way (run 1 stopped at 821 MB of 7.19 GB). A single stream
+    therefore cannot finish this file. Each attempt appends from the byte we
+    already have, so every attempt makes progress and the retry count is a
+    budget for drops, not for restarts.
+    """
+    if isinstance(urls, str):
+        urls = [urls]
     h = hashlib.sha256()
     total = 0
     t0 = time.time()
     last_report = t0
-    req = urllib.request.Request(url, headers={"User-Agent": "bioflow-x0/1"})
-    with urllib.request.urlopen(req, timeout=300) as r, open(dest, "wb") as fh:
-        declared = r.headers.get("Content-Length")
-        declared = int(declared) if declared else None
-        while True:
-            chunk = r.read(1 << 22)  # 4 MiB
-            if not chunk:
-                break
-            fh.write(chunk)
-            h.update(chunk)
-            total += len(chunk)
-            now = time.time()
-            if now - last_report > 30:
-                mb = total / 1e6
-                rate = mb / max(now - t0, 1e-9)
-                pct = f" ({100 * total / declared:.1f}%)" if declared else ""
-                log(f"  {mb:,.0f} MB{pct} at {rate:.1f} MB/s")
-                last_report = now
+    declared = None
+    attempts = []
+    open(dest, "wb").close()
+
+    for attempt in range(max_attempts):
+        url = urls[attempt % len(urls)]
+        headers = {"User-Agent": "bioflow-x0/1"}
+        if total:
+            headers["Range"] = f"bytes={total}-"
+        req = urllib.request.Request(url, headers=headers)
+        got_this_attempt = 0
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r, open(dest, "ab") as fh:
+                status = r.status
+                if total and status != 206:
+                    # The server ignored our Range. Appending its body would
+                    # corrupt the file, so refuse rather than write garbage.
+                    raise RuntimeError(f"resume refused: expected 206, got {status}")
+                if declared is None:
+                    cr = r.headers.get("Content-Range")
+                    if cr and "/" in cr:
+                        declared = int(cr.rsplit("/", 1)[1])
+                    elif r.headers.get("Content-Length"):
+                        declared = int(r.headers["Content-Length"])
+                while True:
+                    chunk = r.read(1 << 22)  # 4 MiB
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+                    h.update(chunk)
+                    total += len(chunk)
+                    got_this_attempt += len(chunk)
+                    now = time.time()
+                    if now - last_report > 30:
+                        mb = total / 1e6
+                        rate = mb / max(now - t0, 1e-9)
+                        pct = f" ({100 * total / declared:.1f}%)" if declared else ""
+                        log(f"  {mb:,.0f} MB{pct} at {rate:.1f} MB/s overall")
+                        last_report = now
+        except Exception as e:  # noqa: BLE001 - a drop is expected here; record and resume
+            attempts.append({"attempt": attempt, "url": url, "bytes": got_this_attempt,
+                             "error": f"{type(e).__name__}: {e}"})
+            log(f"  attempt {attempt}: +{got_this_attempt/1e6:,.0f} MB then {type(e).__name__}: {e}")
+            time.sleep(min(20, 1.5 ** min(attempt, 8)))
+            continue
+
+        attempts.append({"attempt": attempt, "url": url, "bytes": got_this_attempt})
+        if declared is not None and total >= declared:
+            break
+        if got_this_attempt == 0:
+            # A clean EOF that delivered nothing, short of the declared size.
+            log(f"  attempt {attempt}: clean EOF with 0 bytes at {total:,}")
+            time.sleep(min(20, 1.5 ** min(attempt, 8)))
+        if declared is None:
+            break  # no declared size and a clean end: nothing to resume against
+
     out = {
-        "url": url,
+        "urls": urls,
         "bytes": total,
         "declared_bytes": declared,
         "sha256": h.hexdigest(),
         "seconds": round(time.time() - t0, 1),
+        "attempts": attempts,
+        "n_attempts": len(attempts),
     }
     if declared is not None and declared != total:
-        # Report it rather than raising: a short read is a finding, and the caller
-        # decides. Silently accepting a truncated 7 GB file would be the real failure.
         out["TRUNCATED"] = True
-        log(f"WARNING: expected {declared} bytes, got {total}")
-    log(f"downloaded {total/1e9:.2f} GB in {out['seconds']}s, sha256 {out['sha256'][:16]}...")
+        log(f"WARNING: expected {declared} bytes, got {total} after {len(attempts)} attempts")
+    log(f"downloaded {total/1e9:.2f} GB in {out['seconds']}s over {len(attempts)} attempt(s), "
+        f"sha256 {out['sha256'][:16]}...")
     return out
 
 
@@ -412,6 +459,8 @@ def main() -> int:
     ap.add_argument("--keep-h5ad", action="store_true",
                     help="keep the downloaded matrix (it is ~7 GB; Kaggle output is capped)")
     ap.add_argument("--h5ad", default=None, help="use an already-downloaded file instead of fetching")
+    ap.add_argument("--workdir", default="/tmp",
+                    help="where the ~7 GB matrix is written while it is read")
     ap.add_argument("--remote", action="store_true",
                     help="read the structure over HTTP Range requests instead of downloading")
     args = ap.parse_args()
@@ -452,15 +501,16 @@ def main() -> int:
         log(f"using existing file {local}")
         result["download"] = {"skipped": True, "path": local}
     else:
-        local = os.path.join("/tmp", os.path.basename(target["path"]))
-        url = fire_url(ACCESSION, target["path"])
+        local = os.path.join(args.workdir, os.path.basename(target["path"]))
+        urls = mirror_urls(ACCESSION, target["path"])
+        log(f"download mode: sequential with Range resume, mirrors: {urls}")
         try:
-            result["download"] = download(url, local)
+            result["download"] = download(urls, local)
         except Exception as e:  # noqa: BLE001 - the error text is the finding
             log(f"FAIL: download error: {type(e).__name__}: {e}")
             result["status"] = "DOWNLOAD_FAILED"
             result["download_error"] = f"{type(e).__name__}: {e}"
-            result["attempted_url"] = url
+            result["attempted_url"] = urls
             with open(os.path.join(args.outdir, "x0_inventory.json"), "w") as fh:
                 json.dump(result, fh, indent=1)
             return 3
