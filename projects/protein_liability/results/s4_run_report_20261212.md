@@ -86,3 +86,29 @@ did not.
 Zero GPU hours. Version 1 of this notebook asked for a T4 and sat queued about 58 minutes without starting; it was
 cancelled and the 0.5 h reservation released in full, with the quota meter reading 00:00 / 30 hrs before and
 after. CPU time does not draw on that quota.
+
+## Re-confirmed against the live Kaggle log — 14 December 2026
+
+The read-back check above was written by the session that ran it, so on 14 December the notebook itself was
+reopened and the report was checked against what Kaggle still shows, rather than against the report's own word.
+
+`g112211/bioflow-s4c-verify-embeddings` is there, **Version 1 of 1, 25.0 s, successful**, with
+`bioflow-s4-esm2-protein-liability` attached as its only input and **0 output files** — so the `/tmp` clone did
+keep the repository out of the output, which is the fix the wart section below asks for.
+
+Its cell output, read off the page:
+
+```
+54b8469842ff62aab2d9007a0ccacbb64389c26b1a551e182c6b4df976ec57e5  /tmp/BioFlow/.../s4_sequences_20261212.tsv
+shape (128, 1280)  dtype float32
+NaN 0   inf 0
+accessions 128; first [A0A0B4J238, A0JD36, O14836]; last [Q9Y286, Q9Y653, Q9Y6W8]
+row norms  min 4.8734  max 9.3756  median 6.6516
+cosine between different proteins: mean 0.8956  max 0.9979
+all checks passed
+EXIT=0
+```
+
+Every figure in the table above matches it digit for digit, and that sha256 equals `sha256sum` of the local
+`review/s4_sequences_20261212.tsv` as of commit `4448b3c`. Nothing was re-run and nothing was changed; this
+paragraph only records that the evidence was looked at a second time, from a different session, and holds.
