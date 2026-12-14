@@ -208,19 +208,127 @@ def describe_h5(path) -> dict:
     return report
 
 
-def open_remote(url: str):
-    """Open the deposited file over HTTP without downloading it.
+class RangeFile:
+    """A read-only, seekable file over HTTP Range requests.
 
-    EBI's server answers Range requests (verified: 206 with Content-Range on this
-    exact URL), so h5py can read the superblock, the object headers and the group
-    B-trees -- a few MB -- and leave the ~7 GB of matrix data on the server. The
-    first attempt at this step downloaded the whole file and the transfer was cut
-    off at 0.82 GB, which is the failure this mode removes rather than retries.
+    h5py accepts any object with read/seek/tell, and reading an HDF5 file's
+    structure touches only the superblock, the object headers and the group
+    B-trees -- a few MB out of 7.19 GB. So the structure can be read without
+    moving the matrix.
+
+    Written against urllib on purpose. fsspec's HTTP filesystem goes through
+    aiohttp, which ignores the http_proxy/https_proxy environment variables
+    unless told to trust them; on Kaggle that turns into a bare
+    ConnectionRefusedError against EBI's address while urllib, which does read
+    those variables, reaches the same URL. Using one HTTP stack for the metadata
+    probe and the file read removes that whole class of surprise.
     """
-    import fsspec
 
-    fs = fsspec.filesystem("http", block_size=4 * 1024 * 1024)
-    return fs.open(url, "rb")
+    def __init__(self, url: str, block: int = 4 * 1024 * 1024, max_blocks: int = 256):
+        self.url = url
+        self.block = block
+        self.max_blocks = max_blocks
+        self._cache: dict[int, bytes] = {}
+        self._pos = 0
+        self.requests = 0
+        self.bytes_fetched = 0
+        self.size = self._head_size()
+
+    def _head_size(self) -> int:
+        req = urllib.request.Request(self.url, method="HEAD")
+        with urllib.request.urlopen(req, timeout=120) as r:
+            n = r.headers.get("Content-Length")
+            if n is None:
+                raise RuntimeError("server did not report Content-Length; cannot seek")
+            if r.headers.get("Accept-Ranges", "").lower() != "bytes":
+                # Not fatal on its own -- some servers honour Range without
+                # advertising it -- but it is worth saying out loud.
+                log("WARNING: server does not advertise Accept-Ranges: bytes")
+            return int(n)
+
+    def _fetch(self, idx: int) -> bytes:
+        if idx in self._cache:
+            return self._cache[idx]
+        start = idx * self.block
+        end = min(start + self.block, self.size) - 1
+        if end < start:
+            return b""
+        last = None
+        for attempt in range(5):
+            try:
+                req = urllib.request.Request(self.url, headers={"Range": f"bytes={start}-{end}"})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    status, data = r.status, r.read()
+                break
+            except Exception as e:  # noqa: BLE001 - transient errors are retried, then reported
+                last = e
+                time.sleep(2 ** attempt)
+        else:
+            raise RuntimeError(f"range {start}-{end} failed after 5 tries: {last}")
+
+        if status == 200 and len(data) == self.size:
+            # The server ignored Range and sent the whole file. Honour the request
+            # by slicing, rather than failing: correct, if wasteful.
+            if not getattr(self, "_warned_no_range", False):
+                log("WARNING: server ignored Range and returned the whole file")
+                self._warned_no_range = True
+            data = data[start: end + 1]
+        elif len(data) != end - start + 1:
+            # Not transient: retrying a server that will not serve ranges wastes
+            # time and hides the reason. Say what happened and stop.
+            raise RuntimeError(
+                f"range {start}-{end}: server returned status {status} with "
+                f"{len(data)} bytes, expected {end - start + 1}"
+            )
+        self.requests += 1
+        self.bytes_fetched += len(data)
+        if len(self._cache) >= self.max_blocks:
+            self._cache.pop(next(iter(self._cache)))
+        self._cache[idx] = data
+        return data
+
+    def read(self, n: int = -1) -> bytes:
+        if n is None or n < 0:
+            n = self.size - self._pos
+        n = max(0, min(n, self.size - self._pos))
+        out = bytearray()
+        while n > 0:
+            idx = self._pos // self.block
+            off = self._pos % self.block
+            chunk = self._fetch(idx)[off: off + n]
+            if not chunk:
+                break
+            out += chunk
+            self._pos += len(chunk)
+            n -= len(chunk)
+        return bytes(out)
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        base = {0: 0, 1: self._pos, 2: self.size}[whence]
+        self._pos = max(0, min(base + offset, self.size))
+        return self._pos
+
+    def tell(self) -> int:
+        return self._pos
+
+    def seekable(self) -> bool:
+        return True
+
+    def readable(self) -> bool:
+        return True
+
+    def writable(self) -> bool:
+        return False
+
+    def close(self) -> None:
+        self._cache.clear()
+
+
+def open_remote(url: str) -> "RangeFile":
+    """Open the deposited file over HTTP without downloading it."""
+    fh = RangeFile(url)
+    log(f"remote handle open: {fh.size:,} bytes declared, {fh.block//(1024*1024)} MB blocks")
+    return fh
 
 
 def find_adt_evidence(report: dict) -> dict:
@@ -359,6 +467,10 @@ def main() -> int:
                 log(f"  {vgrp}/{c['name']} categories: {c['categories_sample'][:12]}")
 
     if handle is not None:
+        log(f"range reads: {handle.requests} requests, {handle.bytes_fetched/1e6:.1f} MB "
+            f"of {handle.size/1e9:.2f} GB")
+        result["download"]["range_requests"] = handle.requests
+        result["download"]["bytes_fetched"] = handle.bytes_fetched
         handle.close()
     if local and not args.keep_h5ad and not args.h5ad:
         os.remove(local)
