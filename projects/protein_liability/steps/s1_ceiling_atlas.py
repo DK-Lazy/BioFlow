@@ -30,7 +30,9 @@ for k, nm in name_of.items():
     j = [i for i, s in enumerate(S) if s == nm or s.startswith(nm + "-(")]
     assert len(j) == 1, (nm, [S[i] for i in j]); assert (X[:, j[0]].toarray().ravel() == C[k].to_numpy()).all(), nm
 Y = np.log1p(1000.0 * X.toarray() / psum[:, None])
-iso = np.array([bool(re.search(r"isotype|IgG|IgM|Ctrl", f, re.I)) for f in feats])
+# Isotype controls are named by the literal token "Isotype-Ctrl". Matching IgG/IgM/Ctrl as well was wrong:
+# it caught anti-human-IgM, an antibody *against* IgM and a real B-cell marker. Same predicate as s2/atlas_common.
+iso = np.array([bool(re.search(r"isotype", f, re.I)) for f in feats])
 
 G = ["pool", "donor", "well_role", "rna_label"]
 df = pd.concat([L[G].reset_index(drop=True), pd.DataFrame(Y, columns=feats)], axis=1)
