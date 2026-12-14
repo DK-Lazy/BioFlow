@@ -15,7 +15,8 @@ Run anywhere with ~20 GB of free disk and outbound HTTPS to EBI. On Kaggle, CPU 
 this step reads the file's structure, never its full contents, so a GPU would idle.
 
 Usage:
-    python x0_stephenson_inventory.py --outdir /kaggle/working [--keep-h5ad]
+    python x0_stephenson_inventory.py --remote --outdir /kaggle/working   # reads ~MB, not 7 GB
+    python x0_stephenson_inventory.py --outdir /kaggle/working [--keep-h5ad]  # full download
 """
 
 from __future__ import annotations
@@ -115,8 +116,14 @@ def download(url: str, dest: str) -> dict:
     return out
 
 
-def describe_h5(path: str) -> dict:
-    """Walk the HDF5 tree without materialising any matrix."""
+def describe_h5(path) -> dict:
+    """Walk the HDF5 tree without materialising any matrix.
+
+    `path` may be a local filename or an open file-like object. h5py accepts both,
+    which is what lets the remote mode work: an fsspec HTTP file serves the handful
+    of metadata blocks h5py asks for as Range requests, so the structure can be read
+    without transferring the matrix.
+    """
     import h5py
 
     report: dict[str, Any] = {"groups": [], "datasets": [], "attrs": {}}
@@ -163,6 +170,31 @@ def describe_h5(path: str) -> dict:
                 cols.append(entry)
             report["obs_columns"] = cols
 
+        # var columns. In a 10x CITE-seq h5ad the decisive field is usually
+        # var/feature_types, whose categories separate "Gene Expression" from
+        # "Antibody Capture". A name scan alone would miss it.
+        for vgrp in ("var", "raw/var"):
+            if vgrp in f and isinstance(f[vgrp], h5py.Group):
+                vcols = []
+                for k in list(f[vgrp].keys()):
+                    node = f[vgrp][k]
+                    entry: dict[str, Any] = {"name": k}
+                    if isinstance(node, h5py.Dataset):
+                        entry["shape"] = list(node.shape)
+                        entry["dtype"] = str(node.dtype)
+                    elif isinstance(node, h5py.Group):
+                        entry["kind"] = "categorical"
+                        entry["subkeys"] = list(node.keys())
+                        if "categories" in node:
+                            cats = node["categories"]
+                            entry["n_categories"] = int(cats.shape[0])
+                            vals = cats[: min(60, cats.shape[0])]
+                            entry["categories_sample"] = [
+                                v.decode() if isinstance(v, bytes) else str(v) for v in vals
+                            ]
+                    vcols.append(entry)
+                report.setdefault("var_columns", {})[vgrp] = vcols
+
         # var names: the decisive question is whether antibody names appear anywhere.
         for vpath in ("var/_index", "var/index", "raw/var/_index"):
             if vpath in f:
@@ -174,6 +206,21 @@ def describe_h5(path: str) -> dict:
                 }
 
     return report
+
+
+def open_remote(url: str):
+    """Open the deposited file over HTTP without downloading it.
+
+    EBI's server answers Range requests (verified: 206 with Content-Range on this
+    exact URL), so h5py can read the superblock, the object headers and the group
+    B-trees -- a few MB -- and leave the ~7 GB of matrix data on the server. The
+    first attempt at this step downloaded the whole file and the transfer was cut
+    off at 0.82 GB, which is the failure this mode removes rather than retries.
+    """
+    import fsspec
+
+    fs = fsspec.filesystem("http", block_size=4 * 1024 * 1024)
+    return fs.open(url, "rb")
 
 
 def find_adt_evidence(report: dict) -> dict:
@@ -197,6 +244,11 @@ def find_adt_evidence(report: dict) -> dict:
         note("obs_column", c["name"])
         for cat in c.get("categories_sample", []):
             note(f"obs_category:{c['name']}", cat)
+    for vgrp, vcols in report.get("var_columns", {}).items():
+        for c in vcols:
+            note(f"var_column:{vgrp}", c["name"])
+            for cat in c.get("categories_sample", []):
+                note(f"var_category:{vgrp}/{c['name']}", cat)
     for vpath, v in report.get("var_index", {}).items():
         for n in v.get("first_60", []):
             note(f"var:{vpath}", n)
@@ -210,6 +262,8 @@ def main() -> int:
     ap.add_argument("--keep-h5ad", action="store_true",
                     help="keep the downloaded matrix (it is ~7 GB; Kaggle output is capped)")
     ap.add_argument("--h5ad", default=None, help="use an already-downloaded file instead of fetching")
+    ap.add_argument("--remote", action="store_true",
+                    help="read the structure over HTTP Range requests instead of downloading")
     args = ap.parse_args()
 
     os.makedirs(args.outdir, exist_ok=True)
@@ -236,7 +290,14 @@ def main() -> int:
     result["target_file"] = target
     log(f"target: {target['path']} ({int(target['size'])/1e9:.2f} GB)")
 
-    if args.h5ad:
+    handle = None
+    if args.remote:
+        url = fire_url(ACCESSION, target["path"])
+        log(f"remote mode: reading structure over Range requests from {url}")
+        result["download"] = {"mode": "remote_range", "url": url}
+        local = None
+        handle = open_remote(url)
+    elif args.h5ad:
         local = args.h5ad
         log(f"using existing file {local}")
         result["download"] = {"skipped": True, "path": local}
@@ -254,8 +315,17 @@ def main() -> int:
                 json.dump(result, fh, indent=1)
             return 3
 
+    # A truncated download is not a file to describe. The first run of this step
+    # went on to h5py anyway and died inside it; the status below says what happened.
+    if not args.remote and result.get("download", {}).get("TRUNCATED"):
+        log("FAIL: the transfer was short. Not describing a truncated file.")
+        result["status"] = "DOWNLOAD_TRUNCATED"
+        with open(os.path.join(args.outdir, "x0_inventory.json"), "w") as fh:
+            json.dump(result, fh, indent=1)
+        return 4
+
     log("describing HDF5 structure")
-    report = describe_h5(local)
+    report = describe_h5(handle if handle is not None else local)
     result["h5"] = report
     result["adt_evidence"] = find_adt_evidence(report)
     log(f"ADT-looking names found: {result['adt_evidence']['n_hits']}")
@@ -272,12 +342,25 @@ def main() -> int:
     # A compact human-readable summary, so the log alone answers the question.
     log("--- SUMMARY ---")
     log(f"root keys: {report.get('root_keys')}")
+    for vgrp, vcols in report.get("var_columns", {}).items():
+        for c in vcols:
+            note(f"var_column:{vgrp}", c["name"])
+            for cat in c.get("categories_sample", []):
+                note(f"var_category:{vgrp}/{c['name']}", cat)
     for vpath, v in report.get("var_index", {}).items():
         log(f"{vpath}: n={v['n']} first={v['first_60'][:12]}")
     log(f"obs columns: {[c['name'] for c in report.get('obs_columns', [])]}")
     log(f"datasets: {len(report.get('datasets', []))}, groups: {len(report.get('groups', []))}")
 
-    if not args.keep_h5ad and not args.h5ad:
+    for vgrp, vcols in report.get("var_columns", {}).items():
+        log(f"{vgrp} columns: {[c['name'] for c in vcols]}")
+        for c in vcols:
+            if c.get("categories_sample"):
+                log(f"  {vgrp}/{c['name']} categories: {c['categories_sample'][:12]}")
+
+    if handle is not None:
+        handle.close()
+    if local and not args.keep_h5ad and not args.h5ad:
         os.remove(local)
         log("removed the downloaded matrix (pass --keep-h5ad to keep it)")
     return 0
