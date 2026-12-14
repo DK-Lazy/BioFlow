@@ -1,0 +1,36 @@
+{
+ "n_channels_in_atlas": 140,
+ "n_isotype_excluded": 7,
+ "reliable_only": true,
+ "n_fitted": 42,
+ "outcome": "rna_gain",
+ "covariates_declared": [
+  "mean_count",
+  "detection",
+  "repeat_r",
+  "cognate_detection"
+ ],
+ "covariates_used": [
+  "mean_count",
+  "detection",
+  "repeat_r"
+ ],
+ "covariates_omitted": [
+  "cognate_detection"
+ ],
+ "omission_is_a_hypothesis_change": true,
+ "intercept": 0.8722153595825846,
+ "coefficients": {
+  "log10_mean_count": 0.07880858397337703,
+  "detection": -1.7305205129624674,
+  "repeat_r": 0.8628793920296105
+ },
+ "r2": 0.21480941972469747,
+ "resid_sd": 0.19312376558449995,
+ "marginal_spearman_vs_outcome": {
+  "log10_mean_count": -0.0822461712989223,
+  "detection": -0.1723872467205018,
+  "repeat_r": 0.07706020581800502
+ },
+ "dropped_by_ceiling_normalisation": []
+}
