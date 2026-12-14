@@ -75,6 +75,24 @@ def fire_url(accession: str, path: str) -> str:
     return f"https://ftp.ebi.ac.uk/biostudies/fire/E-MTAB-/{num[-3:]}/{accession}/Files/{path}"
 
 
+def mirror_urls(accession: str, path: str) -> list[str]:
+    """Every address the same deposited file is served from.
+
+    ftp.ebi.ac.uk refuses connections intermittently -- seen as an instant
+    ECONNREFUSED from two independent clients on two different networks within
+    the same hour, while other requests to the same URL succeeded. A second host
+    serving the same bytes is cheaper than guessing how long the first one will
+    be unwell.
+    """
+    # The www host 302-redirects to the ftp host, so this is not a second copy
+    # of the bytes -- it is a second way in, kept because it costs one line and
+    # the redirect target may be resolved differently from a given network.
+    return [
+        fire_url(accession, path),
+        f"https://www.ebi.ac.uk/biostudies/files/{accession}/{path}",
+    ]
+
+
 def download(url: str, dest: str) -> dict:
     """Stream to disk, hashing as we go. Never loads the file into memory."""
     log(f"downloading {url}")
@@ -224,8 +242,9 @@ class RangeFile:
     probe and the file read removes that whole class of surprise.
     """
 
-    def __init__(self, url: str, block: int = 4 * 1024 * 1024, max_blocks: int = 256):
-        self.url = url
+    def __init__(self, url, block: int = 4 * 1024 * 1024, max_blocks: int = 256):
+        self.urls = [url] if isinstance(url, str) else list(url)
+        self.url = self.urls[0]
         self.block = block
         self.max_blocks = max_blocks
         self._cache: dict[int, bytes] = {}
@@ -235,16 +254,23 @@ class RangeFile:
         self.size = self._head_size()
 
     def _head_size(self) -> int:
-        req = urllib.request.Request(self.url, method="HEAD")
-        with urllib.request.urlopen(req, timeout=120) as r:
-            n = r.headers.get("Content-Length")
-            if n is None:
-                raise RuntimeError("server did not report Content-Length; cannot seek")
-            if r.headers.get("Accept-Ranges", "").lower() != "bytes":
-                # Not fatal on its own -- some servers honour Range without
-                # advertising it -- but it is worth saying out loud.
-                log("WARNING: server does not advertise Accept-Ranges: bytes")
-            return int(n)
+        errors = []
+        for u in list(self.urls):
+            try:
+                req = urllib.request.Request(u, method="HEAD")
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    n = r.headers.get("Content-Length")
+                    if n is None:
+                        raise RuntimeError("no Content-Length; cannot seek")
+                    if r.headers.get("Accept-Ranges", "").lower() != "bytes":
+                        log(f"WARNING: {u} does not advertise Accept-Ranges: bytes")
+                self.url = u
+                if u != self.urls[0]:
+                    log(f"using mirror {u}")
+                return int(n)
+            except Exception as e:  # noqa: BLE001 - try the next mirror, report all
+                errors.append(f"{u}: {type(e).__name__}: {e}")
+        raise RuntimeError("no mirror answered HEAD:\n  " + "\n  ".join(errors))
 
     def _fetch(self, idx: int) -> bytes:
         if idx in self._cache:
@@ -254,17 +280,33 @@ class RangeFile:
         if end < start:
             return b""
         last = None
-        for attempt in range(5):
+        # ftp.ebi.ac.uk refuses roughly four connections in ten, instantly and at
+        # random: 6 of 10 identical range requests succeeded in a back-to-back
+        # test, the failures all ECONNREFUSED within ~100 ms. Five tries left a
+        # one-in-a-hundred chance of losing a block, and a run did lose one.
+        # Twelve tries makes that about one in sixty thousand per block, and
+        # costs nothing when the refusals are instant.
+        attempts = 12
+        for attempt in range(attempts):
+            # Rotate through the mirrors rather than hammering one host that is
+            # refusing connections: the refusal is per-host and comes back instantly.
+            url = self.urls[attempt % len(self.urls)]
             try:
-                req = urllib.request.Request(self.url, headers={"Range": f"bytes={start}-{end}"})
+                req = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end}"})
                 with urllib.request.urlopen(req, timeout=120) as r:
                     status, data = r.status, r.read()
+                if url != self.url:
+                    log(f"switched to mirror {url}")
+                    self.url = url
                 break
             except Exception as e:  # noqa: BLE001 - transient errors are retried, then reported
                 last = e
-                time.sleep(2 ** attempt)
+                time.sleep(min(15, 1.5 ** attempt))
         else:
-            raise RuntimeError(f"range {start}-{end} failed after 5 tries: {last}")
+            raise RuntimeError(
+                f"range {start}-{end} failed after {attempts} tries across "
+                f"{len(self.urls)} mirrors: {last}"
+            )
 
         if status == 200 and len(data) == self.size:
             # The server ignored Range and sent the whole file. Honour the request
@@ -324,7 +366,7 @@ class RangeFile:
         self._cache.clear()
 
 
-def open_remote(url: str) -> "RangeFile":
+def open_remote(url) -> "RangeFile":
     """Open the deposited file over HTTP without downloading it."""
     fh = RangeFile(url)
     log(f"remote handle open: {fh.size:,} bytes declared, {fh.block//(1024*1024)} MB blocks")
@@ -400,11 +442,11 @@ def main() -> int:
 
     handle = None
     if args.remote:
-        url = fire_url(ACCESSION, target["path"])
-        log(f"remote mode: reading structure over Range requests from {url}")
-        result["download"] = {"mode": "remote_range", "url": url}
+        urls = mirror_urls(ACCESSION, target["path"])
+        log(f"remote mode: reading structure over Range requests, mirrors: {urls}")
+        result["download"] = {"mode": "remote_range", "urls": urls}
         local = None
-        handle = open_remote(url)
+        handle = open_remote(urls)
     elif args.h5ad:
         local = args.h5ad
         log(f"using existing file {local}")
@@ -469,6 +511,7 @@ def main() -> int:
     if handle is not None:
         log(f"range reads: {handle.requests} requests, {handle.bytes_fetched/1e6:.1f} MB "
             f"of {handle.size/1e9:.2f} GB")
+        result["download"]["served_by"] = handle.url
         result["download"]["range_requests"] = handle.requests
         result["download"]["bytes_fetched"] = handle.bytes_fetched
         handle.close()
