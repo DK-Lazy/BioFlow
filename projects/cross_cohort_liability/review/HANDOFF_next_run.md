@@ -18,7 +18,7 @@ The question: is a surface protein's RNA-readability a property of the **gene** 
 | x4b | does it still reproduce at 18 donors a side? | **YES, median +0.931 (0.903–0.947)** |
 | x5a | cohort 2 built into x1's gene space | done: 169,222 cells, 52 reference genes absent |
 | **x5** | **does readability travel to cohort 2?** | **NO. yardstick +0.953, cross-cohort +0.747, gap +0.206 → `cohort_effect`** |
-| **x6** | **is that gap donor state, or the assay?** | **written, not yet launched** |
+| **x6** | **is that gap donor state, or the assay?** | **written and LAUNCHED ~15:20 UTC, queued for GPU — read its Logs first** |
 
 Verdicts: `review/x4_verdict_20261215.md`, `review/x4_seed_replicate_20261215.md`,
 `review/x4b_verdict_20261215.md`, **`review/x5_verdict_20261215.md`**. Cohort-2 inventory:
@@ -57,9 +57,14 @@ these two datasets"*, not *"readability is cohort biology"*.
 
 ## Next, in order
 
-0. **x6 — is x5's gap donor state, or the assay? THIS IS THE NEXT RUN.**
-   `steps/x6_disease_state_transfer.py`, written and syntax-checked this round,
-   **never run, not even `--dry-run`**. It repeats x5's geometry entirely inside
+0. **x6 — is x5's gap donor state, or the assay? LAUNCHED, READ ITS LOGS FIRST.**
+   Kaggle **`g112211/x6-disease-state-transfer` v1** ("x6 v1 disease state transfer"),
+   GPU T4 x2, saved ~15:20 UTC and still **Queued** when this handoff was written — the
+   GPU queue, not a failure. `steps/x6_disease_state_transfer.py` had never been run at
+   launch time, not even `--dry-run`, so **the first two minutes of its log are the real
+   gate**: the dry run settles the state partition and the five disjoint subsets before
+   anything is fitted, and a failure there is a wiring problem to fix and relaunch, not a
+   result. It repeats x5's geometry entirely inside
    Stephenson, so reagent lot, protocol, site, chemistry and annotation are held fixed by
    construction and only the donor changes:
 
@@ -89,10 +94,12 @@ these two datasets"*, not *"readability is cohort biology"*.
    state **plus composition** together, not biology alone; and there is no second disjoint
    healthy set, so the state arm cannot be replicated within the run.
 
-   To launch: fork `g112211/x5-cross-cohort` (GPU setting and both inputs come with it),
-   `git clone` BioFlow at HEAD, `--dry-run` first — it settles the state partition and the
-   five disjoint subsets in seconds, so any failure in the first ~2 minutes is a wiring
-   problem, not a modelling one — then the real run. **Check `git log origin/main` for the
+   How it was launched, for the next one: forked `g112211/x5-cross-cohort` via the
+   notebook's overflow menu (GPU T4 x2 and all three inputs came with the fork), replaced
+   the single cell, renamed, Save Version → Save & Run All. **Two editor facts worth
+   keeping: the browser runs on a Mac, so select-all in the cell is `Meta+a`, not
+   `Control+a` — `Control+a` silently does nothing and your text lands mid-cell; and the
+   title field ignores `Meta+a`, so select it with a triple click instead.** **Check `git log origin/main` for the
    last half hour and Kaggle's Event badge before touching the editor: more than one
    session has driven this notebook on the same day, and git merges, the shared editor
    does not.**
