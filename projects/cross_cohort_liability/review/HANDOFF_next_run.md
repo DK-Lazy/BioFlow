@@ -16,11 +16,16 @@ The question: is a surface protein's RNA-readability a property of the **gene** 
 | x3 | RNA-only, leak removed | **arm B accepted** (+0.191); arm A void |
 | x4 | does r reproduce across disjoint donors? | **YES, ρ=+0.9725**; seed 1 replicate **+0.977** |
 | **x4b** | **does it still reproduce at 18 donors a side?** | **YES, median +0.931 (0.903–0.947)** |
+| x5a | cohort 2 built into x1's gene space | done: 169,222 cells, 52 reference genes absent |
+| **x5** | **does readability travel to cohort 2?** | **launched 2026-12-15 ~14:05 UTC, result not yet read** |
 
 Verdicts: `review/x4_verdict_20261215.md`, `review/x4_seed_replicate_20261215.md`,
 `review/x4b_verdict_20261215.md`. Cohort-2 inventory: `review/cohort2_inventory_verdict_20261215.md`.
 
-**The gate is cleared. x5 — the cross-cohort step — is released.**
+**The gate is cleared, x5 is written and running. The first job of the next run is to read
+its Logs** (Kaggle `g112211/x5-cross-cohort` v1) and write the verdict. Item 2 below has
+the decision rule, which was fixed before the run and must not be renegotiated after
+seeing the number.
 
 ## The three numbers that now govern x5
 
@@ -83,19 +88,72 @@ Verdicts: `review/x4_verdict_20261215.md`, `review/x4_seed_replicate_20261215.md
    frozen crosswalk's `our_name`; **all 107 markers are reachable**; 7 isotype controls.
    Donor ids come from free-text `!Sample_description` "Pool of ..." lines — 18 is an
    evidenced lower bound, not a census (see the inventory verdict).
-2. **x5 — the cross-cohort estimator.** Same path x4 proved: fit the reference on Stephenson,
+2. ~~x5 — the cross-cohort estimator~~ **WRITTEN AND LAUNCHED, 2026-12-15 ~14:05 UTC.**
+   `steps/x5_cross_cohort.py` (BioFlow `03185fb`), running as Kaggle
+   `g112211/x5-cross-cohort` v1, GPU T4 x2, forked from x4b so the GPU setting and x1's
+   input came with it; x5a's notebook added as a third input. **Read its Logs before doing
+   anything else.** The cell distinguishes the two input dirs by grepping each
+   `gene_subset_features.tsv` header for `present_in_cohort2` (only x5a's has it), and
+   echoes `C1DIR=` / `C2DIR=` so the pairing is auditable in the log. It dry-runs first,
+   then runs for real; the dry run settles the annotation partition and the donor split
+   and costs seconds, so a failure in the first ~2 minutes is a wiring problem, not a
+   modelling one.
+
+   **What the script does, and the one design change made this round.** The obvious
+   design -- fit S_A -> score S_B for the within number, fit S_B -> score cohort 2 for
+   the cross number -- makes the two correlated r-vectors share S_B's cells, and shared
+   data inflates a correlation. x4b's 0.931 has its own sharing structure (r_1to2 and
+   r_2to1 share BOTH halves), so a cross-cohort number built with a different amount of
+   sharing is not strictly comparable to it. x5 therefore uses **four disjoint 18-donor
+   Stephenson subsets** (72 of the 130 donors):
+
+       fit S_A -> surgery onto S_B      = y1
+       fit S_C -> surgery onto S_D      = y2        in-run yardstick = rho(y1, y2)
+       fit S_C -> surgery onto cohort 2 = r_cross   HEADLINE         = rho(y1, r_cross)
+
+   Neither correlation shares a cell; they differ in exactly one respect, whether the
+   second vector came from 18 more Stephenson donors or from cohort 2. r_cross reuses the
+   S_C fit, so the arm costs two reference fits and three surgeries. A secondary `full`
+   arm (all 130 donors -> cohort 2) is best-powered but shares cells with y1 and is
+   **not** comparable to any yardstick; it is labelled descriptive in the output.
+
+   **How to read it, fixed before the run (do not renegotiate after seeing the number):**
+   headline materially below 0.90 = cohort effect; 0.90-0.93 = indistinguishable from
+   same-cohort reproducibility at the same donor count, which is a NULL and not a weak
+   positive; above 0.93 = readability travels. **And: if the in-run yardstick rho(y1, y2)
+   is itself below 0.90, x5 is UNINTERPRETABLE, not a cohort effect** -- a low headline
+   only means something when the same-geometry yardstick is high. The script prints the
+   verdict string itself (`prereg_verdict_matched`).
+
+   **The annotation gate is in and it matters.** Every marker's cognate genes are checked
+   against `present_in_cohort2` BEFORE any fitting; markers are partitioned clean /
+   partial / absent / no-ADT-in-cohort-2, and the headline Spearman uses **clean only**.
+   The all-marker figure is printed beside it on purpose: the gap between them is the size
+   of the annotation artifact and belongs in the paper. Without this, the 52 genes missing
+   from cohort 2 would have manufactured the cohort effect the paper is testing for.
+
+   Smoke-tested end to end on synthetic cohorts with scvi stubbed (partition, four-way
+   split, both arms, the verdict ladder, the JSON). Never run against real data before
+   this launch.
+
+   **If the run failed**, the three things to check in order: `C1DIR`/`C2DIR` echoed the
+   right two directories; the gene-space equality assertion (x5 exits if cohort 2's gene
+   list is not cohort 1's, in order); memory, since both matrices are resident at once
+   (647k x 2061 plus 169k x 2061).
+
+   (The original description of this step, kept: same path x4 proved: fit the reference on Stephenson,
    **scArches surgery onto cohort 2 with RNA only**, score cohort-2 cells, correlate that
    r-vector against Stephenson's, compare to the K=18 yardstick above. The donor-blocked path
    and the cross-cohort path must be the SAME path — that was x4's first failure and the whole
-   reason the surgery exists.
-3. **Disease status.** Cohort 2 is all healthy. Stephenson's 130 donors are
+   reason the surgery exists.)
+4. **Disease status.** Cohort 2 is all healthy. Stephenson's 130 donors are
    `Moderate 30, Healthy 23, Mild 23, Critical 15, Severe 13, Asymptomatic 9,
    LPS_90mins 6, LPS_10hours 6, Non_covid 5`. So Stephenson has only **23** healthy controls
    (not the paper's 28), plus 12 LPS-stimulated donors and 5 non-COVID that are not controls
    and must be explicitly kept or dropped, never silently pooled. The status-controlled
    comparison is 23 vs 18 donors — both inside the K≈18 regime x4b just measured, which is why
    x4b governs that comparison too.
-4. **Optional, and it must be labelled post-hoc if done**: a 4th K=18 replicate. The pass was
+5. **Optional, and it must be labelled post-hoc if done**: a 4th K=18 replicate. The pass was
    by 0.003 on n=3. Adding a replicate after seeing the result is a post-hoc check, not part
    of the pre-registration, and has to be reported as such.
 
@@ -117,7 +175,15 @@ Verdicts: `review/x4_verdict_20261215.md`, `review/x4_seed_replicate_20261215.md
   mid-run**, so polling a running job tells you only elapsed seconds. Poll the status line.
 - Do not use or store a Kaggle API token. The user goes through the browser deliberately.
 - The private RNA_Research repo is not accessible. Stop trying.
+- **`git push origin main` can be rejected as "non-fast-forward" when it is nothing of the
+  kind.** It happened this round with origin/main at exactly the commit HEAD sits on top of
+  (`git ls-remote` confirmed it). `git push origin HEAD:refs/heads/main` went through at
+  once and printed `remote: This repository moved. Please use the new location`. The remote
+  URL was the lower-case `DK-Lazy/bioflow`; it is now set to `DK-Lazy/BioFlow.git`. If a
+  push is rejected, check `git ls-remote origin main` before rebasing anything -- there may
+  be nothing to rebase onto.
 - Kaggle GPU: ~30 h/week. Kaggle reports **03:45 / 30 hrs** used as of 2026-12-15 13:40 (x3, x4, x4 seed1, x4b).
+  x5 v1 is running on T4 x2 on top of that and will add roughly an hour.
   x5a cost none of it: it ran with Accelerator None, which is right for any download/reshape job. Do not invent work to spend it; do not economise on a run that answers something.
 
 ## Paused — do not touch unless asked
