@@ -1,101 +1,88 @@
-# Handoff -- written 2026-12-15 ~18:30 UTC (supersedes the 17:10 version)
+# Handoff -- written 2026-12-15 ~18:55 UTC (supersedes the 18:30 version)
 
-## Status change since 17:10
+## Status change since 18:30
 
-- **x7 is STILL RUNNING** at 3,588 s (~60 min) as of 18:28 UTC, GPU T4 x2, no error.
-  Kaggle streams nothing from this notebook until it finishes -- after an hour the log held
-  only the 8 startup debugger warnings, and `Output` was 0 B. That is normal for this
-  notebook, NOT a hang: x6b behaved the same way. Do not relaunch it. Read it when it ends
-  (expect ~18:40-18:55 UTC) exactly as section 1 below says.
-- **The AB_ITGAM debt is CLOSED** -- see `x5c_itgam_sensitivity_verdict_20261215.md`.
-  Pre-registered, then run: dropping it moves the x5 headline by 0.0037 and the gap by
-  0.0028, and the gap gets slightly *larger* without it. Verdict `immaterial`; the
-  107-marker numbers stay the reported ones. No GPU was used -- it is a recompute over
-  `results/x5_per_marker_107.tsv`, a frozen extract of the x5 v2 output JSON whose
-  107-marker Spearmans reproduce the run's own controls block to 1e-6.
-- **Scouting fact for whatever follows x7:** Stephenson's per-cell obs carries a **`Site`**
-  column (x1 receipt `obs_columns`: Age_interval, Collection_Day, Days_from_onset, Outcome,
-  Resample, Sex, **Site**, Smoker, Status, Status_on_day_collection,
-  Status_on_day_collection_summary, Swab_result, Worst_Clinical_Status, covid_index,
-  full_clustering, initial_clustering, patient_id, sample_id, time_after_LPS, ...).
-  That makes a within-cohort **site/protocol transfer arm** possible with the same geometry
-  as x6/x7 -- which is now the top remaining candidate for x5's 0.206 gap, since the clone
-  explanation is closed. Not written, not launched: x7 decides first whether this geometry
-  has the power to answer anything at K=18.
+- **x7 FINISHED and is read.** `Successfully ran in 3,819 s`, GPU T4 x2, 15 output files.
+  Full reading in `x7_verdict_20261215.md`. Headline: **`underpowered`** --
+  mean(gap) +0.130, SD 0.124, CI [+0.046, +0.229], spanning both pre-registered bounds.
+  Two things matter more than the verdict:
+  1. **Matching the query cell counts did not shrink the spread** (SD 0.124 vs x6b's
+     0.123). Cell count was never the variance source; the donor draw is. By the rule
+     written down before the run, that means **the design changes, not the seed count**.
+     ~96 draws (~19 h of T4) is the brute-force price and it is not worth paying.
+  2. **x6b's Spearman(yardstick, gap) = -1.000 was an artefact of three points.** With six
+     draws it is **-0.086**. x6's difference-in-differences premise stands after all. The
+     reversal is reported with the same weight as the original finding.
+- **x8 is RUNNING.** Kaggle `g112211/x8-pooled-marker` v1 "x8 v1 pooled marker over x7 six
+  draws (CPU)", **Accelerator = None** (no GPU quota spent), internet on, launched
+  ~18:51 UTC. It reads x7's own output JSONs (added as a notebook input) and pools each
+  marker's r across the six draws before correlating. Expect a few minutes, not an hour.
+  Pre-registration: `x8_pooled_marker_prereg.md`, written and pushed before the run.
 
-## Read this first
-Two things are in flight. Neither needs restarting; both need reading.
+## Read this first: x8
 
-### 1. Kaggle `g112211/x7-state-transfer-cellmatched` v1 "x7 v1 cellmatched 6 draws + seed0 repeat"
-GPU T4 x2, internet on, submitted 17:03 UTC, queued at the time of writing.
-7 runs of ~12 min => expect **80-100 minutes**. Quota before launch: 05:07 / 30 hrs.
+Order is fixed in the pre-registration and must be honoured:
+1. **GUARD.** Same 107 markers in the same order in all seven files; seed 0 vs its repeat
+   agreeing to 1e-9 (x7 set `scvi.settings.seed`, so a disagreement means x7 was not
+   deterministic and every x7 number is softer than reported); each draw's gap recomputed
+   from its own per-marker r matching its own `controls` block to 1e-6. A guard failure
+   stops x8 and nothing is reported.
+2. **PRIMARY.** Marker-level bootstrap CI on POOLED_GAP. Below 0.05 / above 0.10 / spanning
+   -> `state_does_not_account` / `state_substantial` / `inconclusive_after_pooling`.
+   **This CI bounds marker sampling only.** It is not a donor-level CI and must never be
+   written up as if it replaced x7's [+0.046, +0.229].
+3. **SECONDARY.** Leave-one-draw-out jackknife. Range > 0.10 -> `draw_fragile`, and the
+   PRIMARY CI is then explicitly not the operative uncertainty.
+4. **TERTIARY.** Descriptive only; no verdict attached.
 
-**First thing to read: the DRY RUN section, in the first ~2 minutes of the log.** It runs all
-seven draws' dry runs before a single epoch of training. It settles, per seed: the state
-partition, the five disjoint 18-donor subsets, the drawn healthy side, and the cell cut.
-A failure there is a wiring problem -- fix and relaunch; it is not a result.
+If x8 comes back `inconclusive_after_pooling` or `draw_fragile`, the honest conclusion is
+that the K=18 five-disjoint-subset geometry cannot answer the disease-state question with
+the data bought so far, and the next move is a **different design**, not more draws. The
+candidate worth thinking about first: the geometry needs five disjoint 18-donor sets, which
+is what caps K at 18. A design that needs fewer disjoint sets buys a larger K from the same
+90 COVID / 23 healthy donors, and K is what the per-marker noise scales with.
 
-Then read `x7_replicates.json` and the three pre-registered reads in this order:
-  - **TERTIARY first.** Seed 0 is run twice and the two runs share every draw, so their gap
-    difference is pure run-to-run training noise. If it exceeds half the across-seed SD, the
-    script says VOID and **the primary read does not stand** -- the statistics would be
-    measuring the trainer. Honour that.
-  - **PRIMARY.** 10,000-resample percentile bootstrap CI on mean(gap). CI wholly below 0.05
-    -> state does not explain x5's gap. CI wholly above 0.10 -> state is substantial and x5
-    downgrades to cohort-or-case-mix. Anything spanning a bound -> `underpowered`, reported
-    as such with the seed count a 0.05-wide CI would need.
-  - **SECONDARY.** Spearman(yardstick, gap) across draws. x6b's three gave **-1.000**: the
-    worse the draw, the bigger the gap. If |rho| > 0.8 again, x6's premise that the yardstick
-    "carries the noise floor and divides out of it" is **false in this geometry**, and more
-    seeds will not rescue it. That is a methods finding and is reported whatever the primary
-    says.
-
-**Expect `underpowered`.** At x6b's gap SD of 0.123 a 0.05-wide CI needs ~93 draws (~19 h of
-T4). The real question x7 asks is whether equalising query cell counts collapses that spread.
-If the SD drops a lot, add seeds and finish it. If it does not, this geometry cannot answer
-the question at K=18 and the design has to change, not the seed count.
-
-### 2. DeepSeek Harness `~/DeepSeek-Harness-Tasks/clone_crosswalk/` -- DONE, accepted
-Nothing running. Outputs verified; see `clone_confounder_resolved_20261215.md`. The TSVs are
-on the Mac only and are **not** in the repo: they must arrive byte-exact against the sha256
-values recorded there, not by retyping. Transfer them in small pieces (the way
-`cohort2/PROVENANCE.md` describes) before anything in a manuscript cites them.
+## Owed, small, cheap, not yet done
+- **A real run-to-run noise probe.** x7's repeat used the same `scvi.settings.seed`, so it
+  measured determinism, not noise. One extra run of a single draw with the same donors and
+  a *different* `scvi.settings.seed` bounds trainer noise properly. Fold it into whatever
+  GPU job goes out next; it is ~12 min of T4.
 
 ## Where the paper stands
 
-`x5` measured it: within Stephenson, a marker's RNA readability reproduces across disjoint
-donors (+0.953); across to GSE314416 it drops to +0.747. Gap **+0.206**.
-"Cohort" bundled four things. One is now gone:
+`x5`: within Stephenson, a marker's RNA readability reproduces across disjoint donors
+(+0.953); across to GSE314416 it drops to +0.747. Gap **+0.206**. "Cohort" bundled four
+things:
 
-1. ~~**Antibody clone.**~~ **CLOSED.** 106 of the 107 analysed markers share the antibody
-   clone AND the exact 15-nt ADT barcode. The single exception is `AB_ITGAM` (CD11b):
-   ICRF44 vs M1/70, different barcodes -- the pair x0 had already flagged. Clone is not the
-   explanation. This was the biggest open threat to the paper and it is settled.
-2. **Protocol / chemistry / depth / site / pooling.** Untouched. Now the leading candidate.
-3. **Donor disease state.** x6b returned `partial_or_ambiguous`; x7 is the retry.
-4. **Cell-type composition.** Untouched, downstream of 3 and of pooling.
+1. ~~**Antibody clone.**~~ **CLOSED.** 106 of 107 markers share clone and the exact 15-nt
+   ADT barcode; the one exception (`AB_ITGAM`) is `immaterial` (x5c).
+2. **Protocol / chemistry / depth / site / pooling.** Untouched; leading candidate. A
+   within-cohort `Site` arm is possible (Stephenson's obs carries `Site`) but must not be
+   run on the x6/x7 geometry until the power problem is solved, or it returns
+   `underpowered` too.
+3. **Donor disease state.** Point estimate **+0.130** of x5's +0.206, CI [+0.046, +0.229],
+   `underpowered`. If this survives, most of what x5 called "cohort" is case mix -- which
+   is the paper's sharpest available claim and the reason it is worth getting right.
+4. **Cell-type composition.** Untouched, downstream of 2 and 3.
 
-## Owed, small, not yet done
-- **x5 sensitivity re-run excluding `AB_ITGAM`**, reported beside the 107-marker number.
-  Its reagent genuinely differs, so it does not belong in a cross-cohort readability
-  comparison. Do NOT just drop it from the marker list: every frozen x2-x6 result uses the
-  107, and a quiet edit would desynchronise them. Declare it as a sensitivity analysis.
-
-## Environment facts, re-confirmed this run
+## Environment facts (unchanged unless noted)
+- **Kaggle logs do not stream from these notebooks**; stdout lands only when the run ends.
+  An hour of "no output" is normal, not a hang. Do not relaunch on that basis.
+- Kaggle prints 3 decimals. Read the JSON for anything reproducibility depends on.
+- **NEW: adding a notebook's output as an input.** Editor -> `Add Input` -> paste the
+  notebook's full URL in "Search keyword or URL" (keyword search returns public notebooks,
+  not yours) -> the result card's **right-edge circular button** adds it. Clicking the
+  card's *title* navigates away and loses the editor.
+- Fork via the notebook page's `more_vert` -> "Copy & edit notebook";
+  `https://www.kaggle.com/kernels/fork/<versionId>` is 404.
+- Kaggle editor on a Mac: `Meta+a` selects all inside a cell; the title box needs a
+  triple-click. `Save Version` sits at the right edge and may be off-pane for locators --
+  click it by coordinate.
 - `deepseek_run` / `deepseek_check` with `wait_seconds > 60` times out at the bridge **and
-  can take the job with it**: a 240 s call killed the running job and lost its job_id
-  ("Jobs are forgotten when the Claude app restarts"). **Keep every wait at <= 55 s.** The
-  job's downloaded files survived on disk, so a relaunch that says "reuse what is already in
-  the folder" costs little.
-- BioLegend is **HTTP 403 (Cloudflare) from the Harness**, all 14 direct requests. Internet
-  Archive served the files instead. UniProt answered 200 this time, unlike earlier runs.
-- Kaggle editor, on a Mac: `Meta+a` selects all inside a cell (`Control+a` silently does
-  nothing); the title box needs a **triple-click**, not `Meta+a`.
-- `https://www.kaggle.com/kernels/fork/<versionId>` is **404**. Fork via the notebook page's
-  `more_vert` -> "Copy & edit notebook"; inputs and accelerator carry over.
-- Kaggle prints log numbers to 3 decimals. **Do not conclude reproducibility from them** --
-  read the output JSON. On the 3-decimal prints x6b seed 0 looked like it reproduced v2's
-  yardstick exactly; the JSONs show both arms drifted.
+  can take the job with it**. Keep every wait <= 55 s.
+- Cloud container and the Mac VM cannot reach Ensembl/NCBI/EBI/CELLxGENE/Kaggle; only the
+  DeepSeek Harness and Kaggle itself can. BioLegend is 403 from the Harness (Cloudflare).
+- No Kaggle API token, by the user's standing instruction. Browser only.
 
 ## Still parked, do not raise unless the user does
 protein_liability / the Atlas paper, CD38 Table 2, cognate covariates, isotype re-runs,
