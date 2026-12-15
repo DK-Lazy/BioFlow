@@ -10,21 +10,22 @@ The scheduled task's own prompt is stale by three days. Read this file and `git 
   the score is largely protein autoencoding. Full argument and the three diagnostics:
   `review/x2_verdict_leakage_20261215.md`. Numbers kept as evidence in
   `results/x2_imputability.tsv`. **Do not cite any imputability figure from x2.**
-- **`steps/x3_rna_only_imputability.py` is written and has never been run.** It is the
-  corrected measurement, two arms (A: totalVI with protein zeroed; B: scVI RNA-only latent →
-  ridge). It imports its helpers from x2, so both files must be present.
+- **`steps/x3_rna_only_imputability.py` is the corrected measurement** — two arms (A: totalVI
+  with the held-out protein zeroed; B: scVI RNA-only latent → ridge). It imports its helpers
+  from x2, so both files must stay present. It is running now; see below.
 
-## The next thing to do
+## The live thing
 
-Run x3 on Kaggle GPU. Same input as x2: `notebook4a7660383a` output attached as `/kaggle/input/...`.
+**x3 is RUNNING on Kaggle GPU T4 x2**, started 2026-12-15 ~08:20 UTC, in its own notebook
+`g112211/x3-rna-only-imputability-leak-removed` (a fork of the x2 notebook, so the x1 output
+is attached the same way). It runs `--dry-run` then both arms. Two arms plus a ridge is
+longer than x2's 25 min; budget ~an hour. **Read its Logs first; do not launch another.**
 
-    python x3_rna_only_imputability.py \
-      --indir <x1 output dir> \
-      --crosswalk projects/cross_cohort_liability/crosswalk/our_panel_to_file.tsv \
-      --atlas    projects/protein_liability/results/rna_atlas_reliable_markers.tsv \
-      --arms A,B
+A separate firing also has `notebook7f192fac9f` **v4** running — that is x2 with only the
+Spearman-Brown ceiling fixed. It is still leaked and its numbers are still not usable. Let it
+finish, but do not build on it.
 
-Read the two CONTROL lines before anything else:
+Read the two CONTROL lines in the x3 log before anything else:
 
 1. `CONTROL depth`  — Spearman(r, mean counts). x2 leaked at **+0.791**. If it is still
    above ~+0.5 the leak is not fixed and the run is rejected again.
