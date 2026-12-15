@@ -1,4 +1,27 @@
-# Handoff -- written 2026-12-15 ~17:10 UTC
+# Handoff -- written 2026-12-15 ~18:30 UTC (supersedes the 17:10 version)
+
+## Status change since 17:10
+
+- **x7 is STILL RUNNING** at 3,588 s (~60 min) as of 18:28 UTC, GPU T4 x2, no error.
+  Kaggle streams nothing from this notebook until it finishes -- after an hour the log held
+  only the 8 startup debugger warnings, and `Output` was 0 B. That is normal for this
+  notebook, NOT a hang: x6b behaved the same way. Do not relaunch it. Read it when it ends
+  (expect ~18:40-18:55 UTC) exactly as section 1 below says.
+- **The AB_ITGAM debt is CLOSED** -- see `x5c_itgam_sensitivity_verdict_20261215.md`.
+  Pre-registered, then run: dropping it moves the x5 headline by 0.0037 and the gap by
+  0.0028, and the gap gets slightly *larger* without it. Verdict `immaterial`; the
+  107-marker numbers stay the reported ones. No GPU was used -- it is a recompute over
+  `results/x5_per_marker_107.tsv`, a frozen extract of the x5 v2 output JSON whose
+  107-marker Spearmans reproduce the run's own controls block to 1e-6.
+- **Scouting fact for whatever follows x7:** Stephenson's per-cell obs carries a **`Site`**
+  column (x1 receipt `obs_columns`: Age_interval, Collection_Day, Days_from_onset, Outcome,
+  Resample, Sex, **Site**, Smoker, Status, Status_on_day_collection,
+  Status_on_day_collection_summary, Swab_result, Worst_Clinical_Status, covid_index,
+  full_clustering, initial_clustering, patient_id, sample_id, time_after_LPS, ...).
+  That makes a within-cohort **site/protocol transfer arm** possible with the same geometry
+  as x6/x7 -- which is now the top remaining candidate for x5's 0.206 gap, since the clone
+  explanation is closed. Not written, not launched: x7 decides first whether this geometry
+  has the power to answer anything at K=18.
 
 ## Read this first
 Two things are in flight. Neither needs restarting; both need reading.
