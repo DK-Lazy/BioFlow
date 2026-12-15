@@ -25,6 +25,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -36,8 +37,13 @@ ACCESSION = "E-MTAB-10026"
 # Tokens that, in a column name or a var name, suggest antibody-derived tags rather than RNA.
 ADT_HINTS = (
     "adt", "protein", "citeseq", "cite_seq", "cite-seq", "totalseq", "total_seq",
-    "antibody", "ab_", "surface", "prot",
+    "antibody", "surface", "prot",
 )
+
+# "ab_" was in the list above until run 5. It matched nothing but "Swab_result",
+# five times, and those five hits were the whole of that run's "ADT evidence".
+# A token that short needs a boundary in front of it or it is noise.
+ADT_HINT_RE = re.compile(r"(?:^|[^a-z])ab_", re.I)
 
 
 def log(msg: str) -> None:
@@ -181,6 +187,67 @@ def download(urls, dest: str, max_attempts: int = 60) -> dict:
     return out
 
 
+
+def _decode(v) -> str:
+    return v.decode() if isinstance(v, bytes) else str(v)
+
+
+def read_legacy_categories(f, max_values: int = 200) -> dict:
+    """Read <grp>/__categories/<col> -- the pre-0.8 AnnData place for category labels.
+
+    Every one of these is tiny (the largest here is 130 patient ids), so all of them
+    are read in full up to max_values. Reading them is what turns a column of int8
+    codes into something a human can check.
+    """
+    out: dict[str, dict] = {}
+    for grp in ("obs", "var", "raw/var"):
+        node = f"{grp}/__categories"
+        if node not in f:
+            continue
+        cats: dict[str, dict] = {}
+        for col in list(f[node].keys()):
+            d = f[node][col]
+            n = int(d.shape[0])
+            cats[col] = {
+                "n": n,
+                "values": [_decode(v) for v in d[: min(max_values, n)]],
+                "truncated": n > max_values,
+            }
+        out[grp] = cats
+    return out
+
+
+def count_feature_types(f) -> dict:
+    """How many features carry each feature_types label.
+
+    Returns {} when the field is absent -- which is itself an answer: a file with no
+    feature_types column and no antibody names is an RNA-only matrix.
+    """
+    for col, catpath in (
+        ("var/feature_types", "var/__categories/feature_types"),
+        ("raw/var/feature_types", "raw/var/__categories/feature_types"),
+    ):
+        if col not in f:
+            continue
+        codes = f[col][:]
+        if catpath in f:
+            labels = [_decode(v) for v in f[catpath][:]]
+        else:
+            # New layout: the labels sit beside the codes.
+            grp = col.rsplit("/", 1)[0] + "/feature_types"
+            labels = (
+                [_decode(v) for v in f[grp]["categories"][:]]
+                if grp in f and "categories" in f[grp]
+                else []
+            )
+        counts: dict[str, int] = {}
+        for i, lab in enumerate(labels):
+            counts[lab] = int((codes == i).sum())
+        return {"column": col, "labels": labels, "counts": counts,
+                "n_features": int(codes.shape[0])}
+    return {}
+
+
 def describe_h5(path) -> dict:
     """Walk the HDF5 tree without materialising any matrix.
 
@@ -235,9 +302,20 @@ def describe_h5(path) -> dict:
                 cols.append(entry)
             report["obs_columns"] = cols
 
-        # var columns. In a 10x CITE-seq h5ad the decisive field is usually
-        # var/feature_types, whose categories separate "Gene Expression" from
-        # "Antibody Capture". A name scan alone would miss it.
+        # The decisive field. In a 10x CITE-seq h5ad var/feature_types separates
+        # "Gene Expression" from "Antibody Capture", and that -- not a name scan --
+        # settles whether ADT counts are in the file.
+        #
+        # Run 5 read the schema of this field and never read its values, because the
+        # code below only looked for a per-column "categories" dataset. This file is
+        # written in the OLD AnnData layout, where the labels live one level up, in
+        # <grp>/__categories/<col>, and the column itself holds int8 codes. So the
+        # one question the step exists to answer came back unanswered. Read both
+        # layouts, and read the codes too: a label with zero features under it is
+        # not evidence of anything.
+        report["categories"] = read_legacy_categories(f)
+        report["feature_type_counts"] = count_feature_types(f)
+
         for vgrp in ("var", "raw/var"):
             if vgrp in f and isinstance(f[vgrp], h5py.Group):
                 vcols = []
@@ -265,9 +343,15 @@ def describe_h5(path) -> dict:
             if vpath in f:
                 d = f[vpath]
                 names = [v.decode() if isinstance(v, bytes) else str(v) for v in d[: min(400, d.shape[0])]]
+                n = int(d.shape[0])
+                tail = [v.decode() if isinstance(v, bytes) else str(v)
+                        for v in d[max(0, n - 120):]]
                 report.setdefault("var_index", {})[vpath] = {
-                    "n": int(d.shape[0]),
+                    "n": n,
                     "first_60": names[:60],
+                    # In a 10x multi-feature matrix the antibody features are appended
+                    # after the genes. Run 5 read the head only, where they cannot be.
+                    "last_120": tail,
                 }
 
     return report
@@ -430,6 +514,8 @@ def find_adt_evidence(report: dict) -> dict:
             if t in low:
                 hits.append({"where": where, "match": what, "token": t})
                 return
+        if ADT_HINT_RE.search(low):
+            hits.append({"where": where, "match": what, "token": "ab_"})
 
     for g in report.get("groups", []):
         note("group", g["name"])
@@ -447,10 +533,35 @@ def find_adt_evidence(report: dict) -> dict:
             for cat in c.get("categories_sample", []):
                 note(f"var_category:{vgrp}/{c['name']}", cat)
     for vpath, v in report.get("var_index", {}).items():
-        for n in v.get("first_60", []):
+        for n in v.get("first_60", []) + v.get("last_120", []):
             note(f"var:{vpath}", n)
+    for grp, cats in report.get("categories", {}).items():
+        for col, c in cats.items():
+            for val in c.get("values", []):
+                note(f"category:{grp}/{col}", val)
 
     return {"n_hits": len(hits), "hits": hits[:200]}
+
+
+def verdict(report: dict) -> dict:
+    """Decide the one question, on the feature_types labels and nothing else.
+
+    A name scan can only ever raise a suspicion. The labels, with a non-zero count
+    under them, are the evidence. "unreadable" is a real outcome and is not the same
+    as "no": it means the field was never read, and nothing follows from it.
+    """
+    ft = report.get("feature_type_counts") or {}
+    if not ft:
+        return {"has_adt": False, "basis": "no feature_types column in the file",
+                "confident": bool(report.get("var_index"))}
+    adt = {lab: n for lab, n in ft.get("counts", {}).items()
+           if any(t in lab.lower() for t in ("antibody", "protein", "adt", "capture"))
+           and n > 0}
+    if adt:
+        return {"has_adt": True, "basis": "feature_types labels", "adt_labels": adt,
+                "all_counts": ft["counts"], "column": ft["column"], "confident": True}
+    return {"has_adt": False, "basis": "feature_types labels",
+            "all_counts": ft["counts"], "column": ft["column"], "confident": True}
 
 
 def main() -> int:
@@ -528,6 +639,10 @@ def main() -> int:
     report = describe_h5(handle if handle is not None else local)
     result["h5"] = report
     result["adt_evidence"] = find_adt_evidence(report)
+    result["verdict"] = verdict(report)
+    log(f"feature_types: {json.dumps(result['verdict'].get('all_counts', {}))}")
+    log(f"VERDICT has_adt={result['verdict']['has_adt']} "
+        f"basis={result['verdict']['basis']}")
     log(f"ADT-looking names found: {result['adt_evidence']['n_hits']}")
     for h in result["adt_evidence"]["hits"][:40]:
         log(f"  {h['where']}: {h['match']}")

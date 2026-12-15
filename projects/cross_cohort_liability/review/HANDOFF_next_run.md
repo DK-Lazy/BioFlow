@@ -1,48 +1,68 @@
-# Handoff for the next hourly run (written 2026-12-14 17:45 EST)
+# Handoff for the next hourly run (written 2026-12-15 03:5x UTC)
 
-The scheduled task's own prompt could not be updated this round -- auto mode
-refused the change -- so it still describes three jobs as "in flight" and
-still names an old repository head. All three are finished. Read this file
-first and do not redo them.
+The scheduled task's own prompt is stale: it still describes three jobs as "in
+flight" and names an old repository head. Read this file, not that prompt.
 
 ## Settled, do not repeat
 
-**DeepSeek `nt_fetch_20261214`** -- finished, accepted. 128/128 `OK`, no
-`FETCH_FAILED`, all three validation columns present. Verdict and the
-explanation of the 7 zero-count rows and the 13 UniProt mismatches:
-`nt_fetch_acceptance_20261214.md` beside this file.
+- **DeepSeek `nt_fetch_20261214`** -- finished, accepted. See
+  `nt_fetch_acceptance_20261214.md`.
+- **DeepSeek `citeseq_census`** -- finished, accepted. 124 confirmed rows,
+  69 unconfirmed. COMBAT came out of it.
+- **Kaggle x0 v1-v4** -- failed. `x0_run_log_20261214.md`. Never use
+  `--remote` with `visititems` against EBI again.
+- **Kaggle x0 v5** -- **succeeded**, 3h 03m, one attempt, sha256 recorded.
+  The file is fine; our reader was not. `x0_v5_verdict_20261215.md`.
 
-**DeepSeek `citeseq_census`** -- finished, accepted. 124 confirmed rows, each
-with an `adt_evidence` quote from the metadata; 69 unconfirmed. The discipline
-is clean: records mentioning only hashtags or HTOs were demoted rather than
-counted. COMBAT came out of this census.
+## The one open question, unchanged since run 1
 
-**Kaggle v1-v4** -- all failed. The history and the diagnosis are in
-`x0_run_log_20261214.md`. Do not run `--remote` again: `ftp.ebi.ac.uk` refuses
-roughly four connections in ten and throttles under many small Range requests,
-and the two "mirrors" resolve to the same host.
+Does `covid_portal_210320_with_raw.h5ad` carry per-cell ADT counts?
 
-## The one live thing
+Decide it on the two labels in `var/__categories/feature_types` and the count
+of features under each. Nothing else decides it. Name scans have now produced
+five false positives and zero real hits.
 
-Kaggle **Version 5** of `notebook4a7660383a`, named "x0 v5 resumable
-download", submitted 2026-12-14 22:39 UTC, CPU only, Internet on. It runs
-BioFlow at the head that carries the Range-resume fix.
+## The live thing
 
-It answers one question: does `covid_portal_210320_with_raw.h5ad` contain
-per-cell ADT counts, and under which key. Decide it on whether
-`var/feature_types` carries an "Antibody Capture" category, not on key names.
+A DeepSeek Harness job was dispatched 2026-12-15 ~03:4x UTC to do a targeted
+remote Range read of exactly that field. The bridge call timed out before
+returning a job id, and the Mac went offline right after, so:
 
-- yes -> record key and shape, then totalVI on Kaggle GPU.
-- no -> this cohort is out. Do not force it. Go to COMBAT: Ahern et al. 2022,
-  CXG collection `8f126edf-5405-4731-8374-b5ce11f53e82`, 836,148 cells,
-  **124 donors**, blood. The CXG copy has ADT stripped, but Zenodo record
-  6120249 is open and holds `COMBAT-CITESeq-DATA.h5ad` (6,409,089,483 bytes).
-  Zenodo serves normally; it is not the hostile host EBI is.
-- failed -> read the log, and read `x0_run_log_20261214.md` before changing
-  anything.
+- the job may have started, may have finished, or may never have run
+- its job id is lost; `deepseek_check` is not available for it
+- it writes `~/DeepSeek-Harness-Tasks/x0_feature_types/feature_types.json`
+  and `run_log.txt` in the same folder
 
-## One trap worth knowing
+**First thing to do:** if the Mac is back, send DeepSeek a read-only job that
+lists that folder and prints those two files. Do not re-dispatch the probe
+before looking -- it hits a rate-limiting host, and two probes at once is how
+run 4 died.
 
-The built-in browser drives a Mac. In the Kaggle editor, select-all is
-`Meta+a`. `Control+a` is beginning-of-line there and will quietly corrupt the
-cell instead of replacing it.
+If the folder is absent, re-dispatch the probe. Keep the request count small:
+8 MB blocks, cached, retry with a pause, read only
+`var/__categories/feature_types`, `var/feature_types`, the tail of
+`var/_index`, and `obs/__categories/{Status,Site,patient_id}`. Never
+`visititems`, never `X`, never `layers/raw`.
+
+If the Mac stays offline, Kaggle v6 is the fallback: same notebook, CPU,
+Internet on, no `--remote`, BioFlow at the head that carries the legacy-layout
+fix. ~3 h, no GPU quota. Worth adding to that run: if the answer is yes, write
+the ADT submatrix and the obs table to `/kaggle/working`, so the 7 GB never
+has to move again.
+
+## If the answer is no
+
+Stephenson is out. Go to COMBAT: Ahern et al. 2022, CXG collection
+`8f126edf-5405-4731-8374-b5ce11f53e82`, 836,148 cells, 124 donors, blood. The
+CXG copy has ADT stripped; Zenodo record 6120249 is open and holds
+`COMBAT-CITESeq-DATA.h5ad` (6,409,089,483 bytes). Zenodo serves normally. The
+panel overlap would have to be recomputed from scratch against that panel.
+
+## Carried forward
+
+- The 115-marker overlap is a **name** match, not a clone match. No cohort
+  swap fixes that; it is a limitation to state, not to engineer away.
+- Kaggle editor runs on a Mac: select-all is `Meta+a`. `Control+a` is
+  beginning-of-line and will corrupt the cell.
+- `deepseek_run` with `wait_seconds` of 45 still timed out at the bridge.
+  Use 10 and poll with `deepseek_check`.
