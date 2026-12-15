@@ -17,10 +17,20 @@ The question: is a surface protein's RNA-readability a property of the **gene** 
 | x4 | does r reproduce across disjoint donors? | **YES, ρ=+0.9725**; seed 1 replicate **+0.977** |
 | **x4b** | **does it still reproduce at 18 donors a side?** | **YES, median +0.931 (0.903–0.947)** |
 | x5a | cohort 2 built into x1's gene space | done: 169,222 cells, 52 reference genes absent |
-| **x5** | **does readability travel to cohort 2?** | **launched 2026-12-15 ~14:05 UTC, result not yet read** |
+| **x5** | **does readability travel to cohort 2?** | **v1 died in its dry run (ADT naming); v2 running since ~14:30 UTC** |
 
 Verdicts: `review/x4_verdict_20261215.md`, `review/x4_seed_replicate_20261215.md`,
 `review/x4b_verdict_20261215.md`. Cohort-2 inventory: `review/cohort2_inventory_verdict_20261215.md`.
+
+**x5 v1 failed in its dry run after 105 s** with "no annotation-clean marker survives" --
+the guard working, not a modelling result. Stephenson's block names antibodies with the
+crosswalk's `file_name` (AB_CD86), GSE314416 deposits its `our_name`
+(anti-human-CD86-TotalSeqC), and x5 was matching by string identity, so all 107 lookups
+missed. `resolve_c2_adt()` (BioFlow `8817828`) maps through the crosswalk and nothing else,
+logs which rule matched each marker, and writes the resolved cohort-2 name into the JSON.
+**x5 v2 was relaunched at ~14:30 UTC and was past 366 s and into the real run at 14:48**,
+i.e. past the dry-run gate that killed v1. The notebook clones BioFlow at HEAD, so a code
+fix needs no editor work: push, then Save Version again.
 
 **The gate is cleared, x5 is written and running. The first job of the next run is to read
 its Logs** (Kaggle `g112211/x5-cross-cohort` v1) and write the verdict. Item 2 below has
@@ -171,8 +181,12 @@ seeing the number.
   clones BioFlow from GitHub, so changing the run usually means changing the committed script
   and clicking Save Version. Read a run's result from the **Logs tab via `innerText`**, filtering
   for `-->`, `HEADLINE`, `markers:` — far cheaper than screenshots.
-- A finished Kaggle run shows all of the bash cell's output at once; **there is no streaming
-  mid-run**, so polling a running job tells you only elapsed seconds. Poll the status line.
+- Kaggle's Logs tab **does** update mid-run, but in bursts tied to the bash cell's output
+  flushes, not line by line: x5 v1 showed nothing until 98 s and then printed everything at
+  once. So a quiet log is not a stalled run. What a poll reliably tells you is elapsed
+  seconds and whether the status has turned to Failed -- and because the x5 scripts dry-run
+  first, a failure in the first couple of minutes is a wiring problem worth fixing in the
+  same session. x5 v1 cost 105 s of the GPU week to catch one.
 - Do not use or store a Kaggle API token. The user goes through the browser deliberately.
 - The private RNA_Research repo is not accessible. Stop trying.
 - **`git push origin main` can be rejected as "non-fast-forward" when it is nothing of the
