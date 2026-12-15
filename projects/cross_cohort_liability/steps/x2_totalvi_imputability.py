@@ -65,23 +65,49 @@ def col(header, rows, name):
     return [r[i] for r in rows]
 
 
-def load_inputs(d):
+def read_feature_names(d):
+    """Just the two feature tables. Cheap: this is all the marker table needs."""
+    gh, gr = read_tsv(os.path.join(d, "gene_subset_features.tsv"))
+    ah, ar = read_tsv(os.path.join(d, "adt_features.tsv"))
+    return col(ah, ar, "name"), col(gh, gr, "name")
+
+
+def scan_meta(path, keys):
+    """Stream cell_meta.tsv once and count distinct values of `keys`.
+
+    647k x 28 is ~150 MB on disk; holding it as Python lists costs over a GB for no
+    reason when all the dry run needs is the header and the cardinalities. Settling the
+    donor count is one of this step's jobs (the x0 inventory said 130 patient_id / 143
+    sample_id against the paper's 120), so it happens before any GPU is touched.
+    """
+    with open(path) as fh:
+        header = fh.readline().rstrip("\n").split("\t")
+        missing = [k for k in keys if k not in header]
+        if missing:
+            raise SystemExit(f"cell_meta.tsv has no column(s) {missing}; it has {header}")
+        idx = {k: header.index(k) for k in keys}
+        seen = {k: set() for k in keys}
+        n = 0
+        for ln in fh:
+            f = ln.rstrip("\n").split("\t")
+            for k, i in idx.items():
+                seen[k].add(f[i])
+            n += 1
+    return header, n, {k: sorted(v) for k, v in seen.items()}
+
+
+def load_matrices(d, n_meta, adt_names, gene_names):
     import scipy.sparse as sp
     adt = np.load(os.path.join(d, "adt_counts.npy"))
     z = np.load(os.path.join(d, "gene_subset_csr.npz"), allow_pickle=True)
     shape = tuple(z["shape"])
     genes = sp.csr_matrix((z["data"], z["indices"], z["indptr"]), shape=shape)
-    gh, gr = read_tsv(os.path.join(d, "gene_subset_features.tsv"))
-    gene_names = col(gh, gr, "name")
-    ah, ar = read_tsv(os.path.join(d, "adt_features.tsv"))
-    adt_names = col(ah, ar, "name")
-    mh, mr = read_tsv(os.path.join(d, "cell_meta.tsv"))
-    if adt.shape[0] != shape[0] or len(mr) != shape[0]:
-        raise SystemExit(f"row mismatch: adt {adt.shape[0]}, genes {shape[0]}, meta {len(mr)}")
+    if adt.shape[0] != shape[0] or n_meta != shape[0]:
+        raise SystemExit(f"row mismatch: adt {adt.shape[0]}, genes {shape[0]}, meta {n_meta}")
     if adt.shape[1] != len(adt_names) or shape[1] != len(gene_names):
         raise SystemExit("feature-count mismatch between matrix and feature table")
-    log(f"adt {adt.shape}  genes {shape}  meta {len(mr)} x {len(mh)}")
-    return adt, genes, adt_names, gene_names, mh, mr
+    log(f"adt {adt.shape}  genes {shape}  meta {n_meta} rows")
+    return adt, genes
 
 
 def build_marker_table(crosswalk_tsv, adt_names, gene_names):
@@ -142,7 +168,9 @@ def main():
     ap.add_argument("--outdir", default="/kaggle/working")
     ap.add_argument("--batch-key", default="sample_id")
     ap.add_argument("--donor-key", default="patient_id")
-    ap.add_argument("--max-epochs", type=int, default=200)
+    ap.add_argument("--max-epochs", type=int, default=0,
+                    help="0 = scvi's own n-cell heuristic (~12 epochs at 647k cells); "
+                         "a fixed 200 would be hours of GPU for no gain")
     ap.add_argument("--holdout-frac", type=float, default=0.1)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true",
@@ -151,7 +179,7 @@ def main():
     rng = np.random.default_rng(a.seed)
     os.makedirs(a.outdir, exist_ok=True)
 
-    adt, genes, adt_names, gene_names, mh, mr = load_inputs(a.indir)
+    adt_names, gene_names = read_feature_names(a.indir)
     table = build_marker_table(a.crosswalk, adt_names, gene_names)
     inc = [t for t in table if t["status"] == "included"]
     exc = [t for t in table if t["status"] == "excluded"]
@@ -159,18 +187,30 @@ def main():
     for t in exc:
         log(f"  excluded {t['marker']}: {t['reason']}")
 
+    # the two markers the decision table let in are the two whose genes were never
+    # requested, so say plainly whether they survived the dispersion cut
+    for m, g in (("AB_IgM", "IGHM"), ("AB_IgD", "IGHD")):
+        log(f"  decision check: {g} in extract = {g in set(gene_names)} (marker {m})")
+
+    mh, n_meta, levels = scan_meta(os.path.join(a.indir, "cell_meta.tsv"),
+                                   [a.batch_key, a.donor_key])
+    log(f"cell_meta: {n_meta} rows x {len(mh)} cols; "
+        f"{len(levels[a.batch_key])} {a.batch_key}, {len(levels[a.donor_key])} {a.donor_key}")
+
     with open(os.path.join(a.outdir, "x2_marker_table.json"), "w") as fh:
-        json.dump(table, fh, indent=2)
+        json.dump({"markers": table,
+                   "meta": {"n_cells": n_meta, "columns": mh,
+                            "n_" + a.batch_key: len(levels[a.batch_key]),
+                            "n_" + a.donor_key: len(levels[a.donor_key])}},
+                  fh, indent=2)
     if a.dry_run:
         log("dry run: marker table written, stopping before training")
         return 0
 
-    for k in (a.batch_key, a.donor_key):
-        if k not in mh:
-            raise SystemExit(f"cell_meta.tsv has no column {k}; it has {mh}")
+    adt, genes = load_matrices(a.indir, n_meta, adt_names, gene_names)
+    mh, mr = read_tsv(os.path.join(a.indir, "cell_meta.tsv"))
     batch = np.array(col(mh, mr, a.batch_key))
     donor = np.array(col(mh, mr, a.donor_key))
-    log(f"{len(set(batch))} {a.batch_key}, {len(set(donor))} {a.donor_key}")
 
     import anndata as ad, pandas as pd, scvi
     import scipy.sparse as sp
@@ -189,11 +229,14 @@ def main():
     mask = np.zeros(n, bool); mask[ho] = True
     log(f"holdout {mask.sum():,} of {n:,} cells")
 
-    scvi.model.TOTALVI.setup_anndata(adata[~mask].copy(), batch_key=a.batch_key,
+    # one object: setup_anndata registers on the AnnData instance it is handed, so a
+    # second .copy() would hand the model an unregistered object and fail at construction
+    train_adata = adata[~mask].copy()
+    scvi.model.TOTALVI.setup_anndata(train_adata, batch_key=a.batch_key,
                                      protein_expression_obsm_key="protein_expression")
-    model = scvi.model.TOTALVI(adata[~mask].copy())
-    model.train(max_epochs=a.max_epochs)
-    log("trained")
+    model = scvi.model.TOTALVI(train_adata)
+    model.train(max_epochs=(a.max_epochs or None), early_stopping=True)
+    log(f"trained: {len(model.history['elbo_train'])} epochs")
 
     _, den_prot = model.get_normalized_expression(adata[mask].copy(), n_samples=10,
                                                   return_mean=True)
