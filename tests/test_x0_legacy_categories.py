@@ -91,3 +91,49 @@ def test_the_tail_of_var_index_is_read(tmp_path):
     rep = x0.describe_h5(str(p))
     assert "CD8-TotalSeq" in rep["var_index"]["var/_index"]["last_120"]
     assert x0.find_adt_evidence(rep)["n_hits"] >= 2
+
+
+# --- two ways the hint scan can still report evidence that is not there ------
+
+
+def test_one_name_reachable_five_ways_counts_once():
+    """Run 5's `n_hits: 5` was one obs column counted once per path to it.
+
+    Anchoring `ab_` removes that particular false positive but not the
+    inflation: a real antibody name reachable from a group, two datasets and a
+    column would still be counted four times, and a count inflated that way
+    reads like corroboration.
+    """
+    report = {
+        "groups": [{"name": "obs", "keys": ["AB_CD4"]}],
+        "datasets": [{"name": "AB_CD4"}, {"name": "obs/AB_CD4"}],
+        "obs_columns": [{"name": "AB_CD4"}],
+    }
+    ev = x0.find_adt_evidence(report)
+    assert [h["match"] for h in ev["hits"]].count("AB_CD4") == 1
+    assert ev["n_hits"] == 2  # AB_CD4 and the distinct name obs/AB_CD4
+
+
+def test_protein_coding_is_a_gene_biotype_not_antibody_evidence():
+    """`protein` is an unanchored token, so the biotype everyone annotates with
+    would be the next `Swab_result` if it were left to match."""
+    report = {"var_columns": {"var": [{"name": "gene_biotype",
+                                       "categories": ["protein_coding", "lincRNA"]}]}}
+    assert x0.find_adt_evidence(report)["n_hits"] == 0
+
+
+def test_verdict_does_not_call_a_biotype_label_adt():
+    report = {"feature_type_counts": {"column": "var/feature_types",
+                                      "counts": {"protein_coding": 24929}}}
+    v = x0.verdict(report)
+    assert v["has_adt"] is False
+    assert v["confident"] is True
+
+
+def test_verdict_still_fires_on_a_real_antibody_label():
+    report = {"feature_type_counts": {"column": "var/feature_types",
+                                      "counts": {"Gene Expression": 24737,
+                                                 "Antibody Capture": 192}}}
+    v = x0.verdict(report)
+    assert v["has_adt"] is True
+    assert v["adt_labels"] == {"Antibody Capture": 192}

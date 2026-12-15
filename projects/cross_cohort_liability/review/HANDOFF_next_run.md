@@ -33,10 +33,30 @@ returning a job id, and the Mac went offline right after, so:
 - it writes `~/DeepSeek-Harness-Tasks/x0_feature_types/feature_types.json`
   and `run_log.txt` in the same folder
 
-**First thing to do:** if the Mac is back, send DeepSeek a read-only job that
-lists that folder and prints those two files. Do not re-dispatch the probe
-before looking -- it hits a rate-limiting host, and two probes at once is how
-run 4 died.
+**There is a second probe.** This scheduled task fired twice at 03:30 UTC and
+two sessions worked the same hour without seeing each other. The other one
+reached the same diagnosis and dispatched its own probe a few minutes later:
+
+```
+~/DeepSeek-Harness-Tasks/x0_feature_types_probe/
+    probe_result.json
+    probe_summary.md
+job     job-f3508bcc
+session session-55b7df0a-7e21-4017-a1eb-9be90b2cf434
+```
+
+That one additionally asked for `E-MTAB-10026.sdrf.txt` (155 KB) and its
+library/assay columns, as corroboration for whether ADT libraries were
+deposited at all. Its job id survived, so `deepseek_check` can be tried on it.
+
+So two probes were aimed at the same rate-limited host within minutes --
+exactly what the paragraph below warns against. If both came back empty, that
+contention is the first thing to suspect, not the method.
+
+**First thing to do:** if the Mac is back, send DeepSeek one read-only job that
+lists **both** folders and prints whatever is in them. Do not re-dispatch any
+probe before looking -- it hits a rate-limiting host, and two probes at once is
+how run 4 died, and is what just happened again.
 
 If the folder is absent, re-dispatch the probe. Keep the request count small:
 8 MB blocks, cached, retry with a pause, read only
@@ -66,3 +86,23 @@ panel overlap would have to be recomputed from scratch against that panel.
   beginning-of-line and will corrupt the cell.
 - `deepseek_run` with `wait_seconds` of 45 still timed out at the bridge.
   Use 10 and poll with `deepseek_check`.
+
+## One more guard on the hint scan
+
+Anchoring `ab_` removes the token that misfired in run 5. Two things it does
+not remove, both now fixed and tested:
+
+- **`protein` is still unanchored**, and `protein_coding` is a gene biotype
+  that appears all over ordinary var annotation. It would have been the next
+  `Swab_result`. `ADT_BENIGN` excludes it, in the hint scan and in `verdict()`.
+- **One name reachable five ways still counted five times.** That is the other
+  half of why run 5's `n_hits: 5` read like corroboration. Hits are now
+  de-duplicated by the name matched, so the count means distinct names.
+
+## About this task firing twice
+
+Both 03:30 UTC sessions did the same diagnosis, the same fix and the same
+dispatch, in parallel, and neither could see the other. The work was wasted
+once and the probe was dispatched twice against a host that rate-limits. Worth
+checking whether two scheduled tasks exist with the same prompt, and deleting
+one, before the next hour repeats it.

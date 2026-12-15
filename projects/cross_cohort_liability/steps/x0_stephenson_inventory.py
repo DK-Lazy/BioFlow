@@ -45,6 +45,13 @@ ADT_HINTS = (
 # A token that short needs a boundary in front of it or it is noise.
 ADT_HINT_RE = re.compile(r"(?:^|[^a-z])ab_", re.I)
 
+# Phrases that contain a hint token but are ordinary RNA annotation. Anchoring
+# "ab_" fixed the token that misfired in run 5; "protein" is the one that would
+# misfire next, because "protein_coding" is a gene biotype and appears all over
+# ordinary var annotation. Trading one false positive for a more convincing one
+# is not a fix.
+ADT_BENIGN = ("protein_coding", "protein-coding", "protein coding")
+
 
 def log(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
@@ -508,14 +515,29 @@ def find_adt_evidence(report: dict) -> dict:
     """Collect every place in the file that looks like it carries ADT, with the evidence."""
     hits: list[dict] = []
 
+    seen: set = set()
+
     def note(where: str, what: str) -> None:
         low = what.lower()
+        if any(b in low for b in ADT_BENIGN):
+            return
+
+        def record(token: str) -> None:
+            # One name is one piece of evidence however many places in the file
+            # it is reachable from. Run 5's "five hits" were one obs column
+            # counted once per path that led to it, and a count inflated that
+            # way reads like corroboration when there is none.
+            if (what, token) in seen:
+                return
+            seen.add((what, token))
+            hits.append({"where": where, "match": what, "token": token})
+
         for t in ADT_HINTS:
             if t in low:
-                hits.append({"where": where, "match": what, "token": t})
+                record(t)
                 return
         if ADT_HINT_RE.search(low):
-            hits.append({"where": where, "match": what, "token": "ab_"})
+            record("ab_")
 
     for g in report.get("groups", []):
         note("group", g["name"])
@@ -556,6 +578,7 @@ def verdict(report: dict) -> dict:
                 "confident": bool(report.get("var_index"))}
     adt = {lab: n for lab, n in ft.get("counts", {}).items()
            if any(t in lab.lower() for t in ("antibody", "protein", "adt", "capture"))
+           and not any(b in lab.lower() for b in ADT_BENIGN)
            and n > 0}
     if adt:
         return {"has_adt": True, "basis": "feature_types labels", "adt_labels": adt,
