@@ -1,0 +1,141 @@
+our_name	our_token	our_accession	file_name	file_token	file_accession	cd_antigen_evidence	match_rule	confidence	reason
+anti-human-CD86-TotalSeqC	CD86	P42081	AB_CD86	CD86	P42081	P42081 (CD86) cdAntigenName=CD86	exact_token	high	
+anti-human-CD274-(B7-H1,-PD-L1)-TotalSeqC	CD274	Q9NZQ7	AB_CD274	CD274	Q9NZQ7	Q9NZQ7 (CD274) cdAntigenName=CD274	exact_token	high	
+anti-human-CD270-(HVEM,-TR2)-TotalSeqC	CD270						none	needs_review	no_file_match
+anti-human-CD155-(PVR)-TotalSeqC	PVR	P15151	AB_PVR	PVR	P15151	P15151 (PVR) cdAntigenName=CD155	exact_token	high	
+anti-human-CD112-(Nectin-2)-TotalSeqC	Nectin-2	Q92692	AB_NECTIN2	NECTIN2	Q92692	Q92692 (NECTIN2) cdAntigenName=CD112	exact_token	high	
+anti-human-CD47-TotalSeqC	CD47	Q08722	AB_CD47	CD47	Q08722	Q08722 (CD47) cdAntigenName=CD47	exact_token	high	
+anti-human-CD48-TotalSeqC	CD48						none	needs_review	no_file_match
+anti-human-CD40-TotalSeqC	CD40	P25942	AB_CD40	CD40	P25942	P25942 (CD40) cdAntigenName=CD40	exact_token	high	
+anti-human-CD154-TotalSeqC	CD154						none	needs_review	no_file_match
+anti-human-CD52-TotalSeqC	CD52	P31358	AB_CD52	CD52	P31358	P31358 (CD52) cdAntigenName=CD52	exact_token	high	
+anti-human-CD3-TotalSeqC	CD3	P04234;P07766;P09693	AB_CD3	CD3	P04234;P07766;P09693	P04234 (CD3D) cdAntigenName=CD3d | P07766 (CD3E) cdAntigenName=CD3e | P09693 (CD3G) cdAntigenName=CD3g	exact_token	needs_review	ambiguous_token
+anti-human-CD8-TotalSeqC	CD8	P01732;P10966	AB_CD8	CD8	P01732;P10966	P01732 (CD8A) cdAntigenName=CD8a | P10966 (CD8B) cdAntigenName=CD8b	exact_token	needs_review	ambiguous_token
+anti-human-CD56-TotalSeqC	CD56	P13591	AB_CD56	CD56	P13591	P13591 (NCAM1) cdAntigenName=CD56	exact_token	high	
+anti-human-CD19-TotalSeqC	CD19	P15391	AB_CD19	CD19	P15391	P15391 (CD19) cdAntigenName=CD19	exact_token	high	
+anti-human-CD33-TotalSeqC	CD33	P20138	AB_CD33	CD33	P20138	P20138 (CD33) cdAntigenName=CD33	exact_token	high	
+anti-human-CD11c-TotalSeqC	CD11c	P20702	AB_ITGAX	ITGAX	P20702	P20702 (ITGAX) cdAntigenName=CD11c	accession	high	
+anti-human-HLA-A,B,C-TotalSeqC	HLA-A,B,C		AB_HLA-ABC	HLA-ABC			exact_token	high	
+anti-human-CD45RA-TotalSeqC	CD45RA		AB_CD45RA	CD45RA			exact_token	high	
+anti-human-CD123-TotalSeqC	CD123	P26951	AB_CD123	CD123	P26951	P26951 (IL3RA) cdAntigenName=CD123	exact_token	high	
+anti-human-CD7-TotalSeqC	CD7	P09564	AB_CD7	CD7	P09564	P09564 (CD7) cdAntigenName=CD7	exact_token	high	
+anti-human-CD105-TotalSeqC	CD105						none	needs_review	no_file_match
+anti-human/mouse-CD49f-TotalSeqC	CD49f	P23229	AB_ITGA6	ITGA6	P23229	P23229 (ITGA6) cdAntigenName=CD49f	accession	high	
+anti-human-CD194-(CCR4)-TotalSeqC	CCR4	P51679;Q9UK39;Q9ULM6	AB_CCR4	CCR4	P51679;Q9UK39;Q9ULM6	P51679 (CCR4) cdAntigenName=CD194 | Q9UK39 (NOCT) cdAntigenName=<absent> | Q9ULM6 (CNOT6) cdAntigenName=<absent>	exact_token	needs_review	ambiguous_token
+anti-human-CD4-TotalSeqC	CD4	P01730	AB_CD4	CD4	P01730	P01730 (CD4) cdAntigenName=CD4	exact_token	high	
+anti-mouse/human-CD44-TotalSeqC	CD44	P16070	AB_CD44	CD44	P16070	P16070 (CD44) cdAntigenName=CD44	exact_token	high	
+anti-human-CD14-TotalSeqC	CD14	P08571	AB_CD14	CD14	P08571	P08571 (CD14) cdAntigenName=CD14	exact_token	high	
+anti-human-CD16-TotalSeqC	CD16	O75015;P08637	AB_CD16	CD16	O75015;P08637	O75015 (FCGR3B) cdAntigenName=CD16b | P08637 (FCGR3A) cdAntigenName=CD16a	exact_token	needs_review	ambiguous_token
+anti-human-CD25-TotalSeqC	CD25	P01589	AB_CD25	CD25	P01589	P01589 (IL2RA) cdAntigenName=CD25	exact_token	high	
+anti-human-CD45RO-TotalSeqC	CD45RO		AB_CD45RO	CD45RO			exact_token	high	
+anti-human-CD279-TotalSeqC	CD279	Q15116	AB_PD1	PD1	Q15116;Q9UM82	Q15116 (PDCD1) cdAntigenName=CD279	accession	needs_review	ambiguous_token
+anti-human-TIGIT-(VSTM3)-TotalSeqC	TIGIT	Q495A1	AB_TIGIT	TIGIT	Q495A1	Q495A1 (TIGIT) cdAntigenName=<absent>	exact_token	high	
+Mouse-IgG1,-kappa-isotype-Ctrl-TotalSeqC	Mouse-IgG1,-kappa-isotype-Ctrl						none	needs_review	isotype_control
+Mouse-IgG2a,-kappa-isotype-Ctrl-TotalSeqC	Mouse-IgG2a,-kappa-isotype-Ctrl						none	needs_review	isotype_control
+Mouse-IgG2b,-kappa-isotype-Ctrl-TotalSeqC	Mouse-IgG2b,-kappa-isotype-Ctrl						none	needs_review	isotype_control
+Rat-IgG2b,-kappa-Isotype-Ctrl-TotalSeqC	Rat-IgG2b,-kappa-Isotype-Ctrl						none	needs_review	isotype_control
+anti-human-CD20-TotalSeqC	CD20	P11836	AB_CD20	CD20	P11836	P11836 (MS4A1) cdAntigenName=CD20	exact_token	high	
+anti-human-CD335-(NKp46)-TotalSeqC	CD335	O76036	AB_NCR1	NCR1	O76036	O76036 (NCR1) cdAntigenName=CD335	accession	high	
+anti-human-CD31-TotalSeqC	CD31	P16284	AB_PECAM1	PECAM1	P16284	P16284 (PECAM1) cdAntigenName=CD31	accession	high	
+anti-human-CD146-TotalSeqC	CD146	P43121	AB_MCAM	MCAM	P43121	P43121 (MCAM) cdAntigenName=CD146	accession	high	
+anti-human-IgM-TotalSeqC	IgM		AB_IgM	IgM			exact_token	high	
+anti-human-CD5-TotalSeqC	CD5	P06127	AB_CD5	CD5	P06127	P06127 (CD5) cdAntigenName=CD5	exact_token	high	
+anti-human-CD183-(CXCR3)-TotalSeqC	CXCR3	P49682	AB_CXCR3	CXCR3	P49682	P49682 (CXCR3) cdAntigenName=CD183	exact_token	high	
+anti-human-CD195-(CCR5)-TotalSeqC	CCR5	P51681	AB_CCR5	CCR5	P51681	P51681 (CCR5) cdAntigenName=CD195	exact_token	high	
+anti-human-CD32-TotalSeqC	CD32	P12318;P31994;P31995	AB_FCGR2A	FCGR2A	P12318	P12318 (FCGR2A) cdAntigenName=CD32	accession	needs_review	ambiguous_token
+anti-human-CD196-(CCR6)-TotalSeqC	CCR6	O00421;P51684	AB_CCR6	CCR6	O00421;P51684	O00421 (CCRL2) cdAntigenName=<absent> | P51684 (CCR6) cdAntigenName=CD196	exact_token	needs_review	ambiguous_token
+anti-human-CD185-(CXCR5)-TotalSeqC	CXCR5	P32302	AB_CXCR5	CXCR5	P32302	P32302 (CXCR5) cdAntigenName=CD185	exact_token	high	
+anti-human-CD103-(Integrin-alphaE)-TotalSeqC	CD103	P38570	AB_ITGAE	ITGAE	P38570	P38570 (ITGAE) cdAntigenName=CD103	accession	high	
+anti-human-CD69-TotalSeqC	CD69	Q07108	AB_CD69	CD69	Q07108	Q07108 (CD69) cdAntigenName=CD69	exact_token	high	
+anti-human-CD62L-TotalSeqC	CD62L	P14151	AB_CD62L	CD62L	P14151	P14151 (SELL) cdAntigenName=CD62L	exact_token	high	
+anti-human-CD161-TotalSeqC	CD161	Q12918	AB_CD161	CD161	Q12918	Q12918 (KLRB1) cdAntigenName=CD161	exact_token	high	
+anti-human-CD152-(CTLA-4)-TotalSeqC	CTLA-4	P16410	AB_CTLA4	CTLA4	P16410	P16410 (CTLA4) cdAntigenName=CD152	exact_token	high	
+anti-human-CD223-(LAG-3)-TotalSeqC	LAG-3	P18627	AB_LAG3	LAG3	P18627	P18627 (LAG3) cdAntigenName=CD223	exact_token	high	
+anti-human-KLRG1-(MAFA)-TotalSeqC	KLRG1	Q96E93	AB_KLRG1	KLRG1	Q96E93	Q96E93 (KLRG1) cdAntigenName=<absent>	exact_token	high	
+anti-human-CD27-TotalSeqC	CD27	P26842	AB_CD27	CD27	P26842	P26842 (CD27) cdAntigenName=CD27	exact_token	high	
+anti-human-CD107a-(LAMP-1)-TotalSeqC	LAMP-1	P11279	AB_LAMP1	LAMP1	P11279	P11279 (LAMP1) cdAntigenName=CD107a	exact_token	high	
+anti-human-CD95-(Fas)-TotalSeqC	Fas	P25445;P49327	AB_FAS	FAS	P25445;P49327	P25445 (FAS) cdAntigenName=CD95 | P49327 (FASN) cdAntigenName=<absent>	exact_token	needs_review	ambiguous_token
+anti-human-CD134-(OX40)-TotalSeqC	CD134						none	needs_review	no_file_match
+anti-human-HLA-DR-TotalSeqC	HLA-DR		AB_HLA-DR	HLA-DR			exact_token	high	
+anti-human-CD1c-TotalSeqC	CD1c	P29017	AB_CD1C	CD1C	P29017	P29017 (CD1C) cdAntigenName=CD1c	exact_token	high	
+anti-human-CD11b-TotalSeqC	CD11b	P11215	AB_ITGAM	ITGAM	P11215	P11215 (ITGAM) cdAntigenName=CD11b	accession	high	
+anti-human-CD64-TotalSeqC	CD64	P12314	AB_CD64	CD64	P12314	P12314 (FCGR1A) cdAntigenName=CD64	exact_token	high	
+anti-human-CD141-(Thrombomodulin)-TotalSeqC	CD141	P07204	AB_CD141	CD141	P07204	P07204 (THBD) cdAntigenName=CD141	exact_token	high	
+anti-human-CD1d-TotalSeqC	CD1d	P15813	AB_CD1d	CD1d	P15813	P15813 (CD1D) cdAntigenName=CD1d	exact_token	high	
+anti-human-CD314-(NKG2D)-TotalSeqC	CD314	P26718	AB_KLRK1	KLRK1	P26718	P26718 (KLRK1) cdAntigenName=CD314	accession	high	
+anti-human-CD35-TotalSeqC	CD35	P17927	AB_CR1	CR1	P17927	P17927 (CR1) cdAntigenName=CD35	accession	high	
+anti-human-CD57-Recombinant-TotalSeqC	CD57						none	needs_review	no_reviewed_entry
+anti-human-CD272-(BTLA)-TotalSeqC	BTLA	Q7Z6A9	AB_BTLA	BTLA	Q7Z6A9	Q7Z6A9 (BTLA) cdAntigenName=CD272	exact_token	high	
+anti-human/mouse/rat-CD278-(ICOS)-TotalSeqC	ICOS	Q9Y6W8	AB_ICOS	ICOS	Q9Y6W8	Q9Y6W8 (ICOS) cdAntigenName=CD278	exact_token	high	
+anti-human-CD58-(LFA-3)-TotalSeqC	CD58	P19256	AB_CD58	CD58	P19256	P19256 (CD58) cdAntigenName=CD58	exact_token	high	
+anti-human-CD39-TotalSeqC	CD39	P49961	AB_ENTPD1	ENTPD1	P49961	P49961 (ENTPD1) cdAntigenName=CD39	accession	high	
+anti-human-CX3CR1-TotalSeqC	CX3CR1	P49238	AB_CX3CR1	CX3CR1	P49238	P49238 (CX3CR1) cdAntigenName=<absent>	exact_token	high	
+anti-human-CD24-TotalSeqC	CD24	P25063	AB_CD24	CD24	P25063	P25063 (CD24) cdAntigenName=CD24	exact_token	high	
+anti-human-CD21-TotalSeqC	CD21	P20023	AB_CD21	CD21	P20023	P20023 (CR2) cdAntigenName=CD21	exact_token	high	
+anti-human-CD11a-TotalSeqC	CD11a	P20701	AB_ITGAL	ITGAL	P20701	P20701 (ITGAL) cdAntigenName=CD11a	accession	high	
+anti-human-CD79b-(IgBeta)-TotalSeqC	CD79b	P40259	AB_CD79b	CD79b	P40259	P40259 (CD79B) cdAntigenName=CD79b	exact_token	high	
+anti-human-CD244-(2B4)-TotalSeqC	CD244	Q9BZW8	AB_CD244	CD244	Q9BZW8	Q9BZW8 (CD244) cdAntigenName=CD244	exact_token	high	
+anti-human-CD169-(Sialoadhesin,-Siglec-1)-TotalSeqC	Siglec-1	Q9BZZ2	AB_SIGLEC1	SIGLEC1	Q9BZZ2	Q9BZZ2 (SIGLEC1) cdAntigenName=CD169	exact_token	high	
+anti-human/mouse-integrin-beta7-TotalSeqC	integrin-beta7						none	needs_review	no_reviewed_entry
+anti-human-CD268-(BAFF-R)-TotalSeqC	BAFF-R	Q96RJ3	AB_BAFFR	BAFFR	Q96RJ3	Q96RJ3 (TNFRSF13C) cdAntigenName=CD268	exact_token	high	
+anti-human-CD42b-TotalSeqC	CD42b						none	needs_review	no_file_match
+anti-human-CD54-TotalSeqC	CD54	P05362	AB_ICAM1	ICAM1	P05362	P05362 (ICAM1) cdAntigenName=CD54	accession	high	
+anti-human-CD62P-(P-Selectin)-TotalSeqC	CD62P	P16109	AB_SELP	SELP	P16109;P49908	P16109 (SELP) cdAntigenName=CD62P	accession	needs_review	ambiguous_token
+anti-human-CD119-(IFN-gamma-R-alpha-chain)-TotalSeqC	CD119						none	needs_review	no_file_match
+anti-human-TCR-alpha/beta-TotalSeqC	TCR-alpha/beta					TCR chain/heterodimer token, not a single gene product; unresolvable by design	none	needs_review	unresolvable_by_design
+Rat-IgG1,-kappa-isotype-Ctrl-TotalSeqC	Rat-IgG1,-kappa-isotype-Ctrl						none	needs_review	isotype_control
+Rat-IgG2a,-kappa-Isotype-Ctrl-TotalSeqC	Rat-IgG2a,-kappa-Isotype-Ctrl						none	needs_review	isotype_control
+Armenian-Hamster-IgG-Isotype-Ctrl-TotalSeqC	Armenian-Hamster-IgG-Isotype-Ctrl						none	needs_review	isotype_control
+anti-human-CD122-(IL-2Rbeta)-TotalSeqC	CD122	P14784	AB_IL2RB	IL2RB	P14784	P14784 (IL2RB) cdAntigenName=CD122	accession	high	
+anti-human-CD267-(TACI)-TotalSeqC	TACI	O14836	AB_TACI	TACI	O14836	O14836 (TNFRSF13B) cdAntigenName=CD267	exact_token	high	
+anti-human-FceR1a-TotalSeqC	FceR1a						none	needs_review	no_file_match
+anti-human-CD41-TotalSeqC	CD41	P08514	AB_ITGA2B	ITGA2B	P08514	P08514 (ITGA2B) cdAntigenName=CD41	accession	high	
+anti-human-CD137-(4-1BB)-TotalSeqC	CD137	Q07011	AB_TNFRSF9	TNFRSF9	Q07011	Q07011 (TNFRSF9) cdAntigenName=CD137	accession	high	
+anti-human-CD163-TotalSeqC	CD163	Q86VB7;Q9NR16	AB_CD163	CD163	Q86VB7;Q9NR16	Q86VB7 (CD163) cdAntigenName=CD163 | Q9NR16 (CD163L1) cdAntigenName=CD163b	exact_token	needs_review	ambiguous_token
+anti-human-CD83-TotalSeqC	CD83	Q01151	AB_CD83	CD83	Q01151	Q01151 (CD83) cdAntigenName=CD83	exact_token	high	
+anti-human-CD124-(IL-4Ralpha)-TotalSeqC	CD124	P24394	AB_IL4R	IL4R	P24394	P24394 (IL4R) cdAntigenName=CD124	accession	high	
+anti-human-CD13-TotalSeqC	CD13						none	needs_review	no_file_match
+anti-human-CD2-TotalSeqC	CD2	P06729	AB_CD2	CD2	P06729	P06729 (CD2) cdAntigenName=CD2	exact_token	high	
+anti-human-CD226-(DNAM-1)-TotalSeqC	CD226	Q15762	AB_CD226	CD226	Q15762	Q15762 (CD226) cdAntigenName=CD226	exact_token	high	
+anti-human-CD29-TotalSeqC	CD29	P05556	AB_ITGB1	ITGB1	P05556	P05556 (ITGB1) cdAntigenName=CD29	accession	high	
+anti-human-CD303-(BDCA-2)-TotalSeqC	CD303	Q8WTT0	AB_CD303	CD303	Q8WTT0	Q8WTT0 (CLEC4C) cdAntigenName=CD303	exact_token	high	
+anti-human-CD49b-TotalSeqC	CD49b	P17301	AB_ITGA2	ITGA2	P17301	P17301 (ITGA2) cdAntigenName=CD49b	accession	high	
+anti-human-CD81-(TAPA-1)-TotalSeqC	CD81	P60033	AB_CD81	CD81	P60033	P60033 (CD81) cdAntigenName=CD81	exact_token	high	
+anti-human-IgD-TotalSeqC	IgD		AB_IgD	IgD			exact_token	high	
+anti-human-CD18-TotalSeqC	CD18	P05107	AB_ITGB2	ITGB2	P05107	P05107 (ITGB2) cdAntigenName=CD18	accession	high	
+anti-human-CD28-TotalSeqC	CD28	P10747	AB_CD28	CD28	P10747	P10747 (CD28) cdAntigenName=CD28	exact_token	high	
+anti-human-CD38-TotalSeqC	CD38	P28907	AB_CD38	CD38	P28907	P28907 (CD38) cdAntigenName=CD38	exact_token	high	
+anti-human-CD127-(IL-7Ralpha)-TotalSeqC	CD127	P16871	AB_IL7R	IL7R	P16871	P16871 (IL7R) cdAntigenName=CD127	accession	high	
+anti-human-CD45-TotalSeqC	CD45	P08575	AB_CD45	CD45	P08575	P08575 (PTPRC) cdAntigenName=CD45	exact_token	high	
+anti-human-CD22-TotalSeqC	CD22	P20273	AB_CD22	CD22	P20273	P20273 (CD22) cdAntigenName=CD22	exact_token	high	
+anti-human-CD71-TotalSeqC	CD71	P02786	AB_CD71	CD71	P02786	P02786 (TFRC) cdAntigenName=CD71	exact_token	high	
+anti-human-CD26-TotalSeqC	CD26	P27487	AB_DPP4	DPP4	P27487	P27487 (DPP4) cdAntigenName=CD26	accession	high	
+anti-human-CD36-TotalSeqC	CD36	P16671;Q14108;Q8WTV0	AB_CD36	CD36	P16671;Q14108;Q8WTV0	P16671 (CD36) cdAntigenName=CD36 | Q14108 (SCARB2) cdAntigenName=CD36 | Q8WTV0 (SCARB1) cdAntigenName=CD36	exact_token	needs_review	ambiguous_token
+anti-human-CD158-(KIR2DL1/S1/S3/S5)-TotalSeqC	CD158					CD158 family token spans multiple KIR genes, not a single gene product; unresolvable by design	none	needs_review	unresolvable_by_design
+anti-human-CD49a-TotalSeqC	CD49a						none	needs_review	no_file_match
+anti-human-CD49d-TotalSeqC	CD49d	P13612	AB_ITGA4	ITGA4	P13612	P13612 (ITGA4) cdAntigenName=CD49d	accession	high	
+anti-human-CD73-(Ecto-5'-nucleotidase)-TotalSeqC	CD73	P21589	AB_NT5E	NT5E	P21589	P21589 (NT5E) cdAntigenName=CD73	accession	high	
+anti-human-TCR-Valpha7.2-TotalSeqC	TCR-Valpha7.2					TCR chain/heterodimer token, not a single gene product; unresolvable by design	none	needs_review	unresolvable_by_design
+anti-human-TCR-Vdelta2-TotalSeqC	TCR-Vdelta2					TCR chain/heterodimer token, not a single gene product; unresolvable by design	none	needs_review	unresolvable_by_design
+anti-human-LOX-1-TotalSeqC	LOX-1	P78380	AB_OLR1	OLR1	P78380	P78380 (OLR1) cdAntigenName=<absent>	accession	high	
+anti-human-CD158b-(KIR2DL2/L3,-NKAT2)-TotalSeqC	CD158b		AB_CD158b	CD158b			exact_token	high	
+anti-human-CD158e1-(KIR3DL1,-NKB1)-TotalSeqC	KIR3DL1	P43629	AB_KIR3DL1	KIR3DL1	P43629	P43629 (KIR3DL1) cdAntigenName=CD158e	exact_token	high	
+anti-human-CD319-(CRACC)-TotalSeqC	CD319	Q9NQ25	AB_SLAMF7	SLAMF7	Q9NQ25	Q9NQ25 (SLAMF7) cdAntigenName=CD319	accession	high	
+anti-human-CD99-TotalSeqC	CD99	P14209;Q8TCZ2	AB_CD99	CD99	P14209;Q8TCZ2	P14209 (CD99) cdAntigenName=CD99 | Q8TCZ2 (CD99L2) cdAntigenName=CD99	exact_token	needs_review	ambiguous_token
+anti-human-CLEC12A-TotalSeqC	CLEC12A	Q5QGZ9	AB_CLEC12A	CLEC12A	Q5QGZ9	Q5QGZ9 (CLEC12A) cdAntigenName=CD371	exact_token	high	
+anti-human-CD352-(NTB-A)-TotalSeqC	CD352						none	needs_review	no_file_match
+anti-human-CD94-TotalSeqC	CD94	Q13241	AB_KLRD1	KLRD1	Q13241	Q13241 (KLRD1) cdAntigenName=CD94	accession	high	
+anti-human-Ig-light-chain-kappa-TotalSeqC	Ig-light-chain-kappa					immunoglobulin light-chain token, not a single gene product; unresolvable by design	none	needs_review	unresolvable_by_design
+anti-human-CD85j-(ILT2)-TotalSeqC	CD85j	Q8NHL6	AB_LILRB1	LILRB1	Q8NHL6	Q8NHL6 (LILRB1) cdAntigenName=CD85j	accession	high	
+anti-human-CD23-TotalSeqC	CD23	P06734	AB_FCER2	FCER2	P06734	P06734 (FCER2) cdAntigenName=CD23	accession	high	
+anti-human-Ig-light-chain-lambda-TotalSeqC	Ig-light-chain-lambda					immunoglobulin light-chain token, not a single gene product; unresolvable by design	none	needs_review	unresolvable_by_design
+anti-human-CD328-(Siglec-7)-TotalSeqC	Siglec-7	Q9Y286	AB_SIGLEC7	SIGLEC7	Q9Y286	Q9Y286 (SIGLEC7) cdAntigenName=CD328	exact_token	high	
+anti-human-GPR56-TotalSeqC	GPR56						none	needs_review	no_file_match
+anti-human-HLA-E-TotalSeqC	HLA-E						none	needs_review	no_file_match
+anti-human-CD82-TotalSeqC	CD82	P27701	AB_CD82	CD82	P27701	P27701 (CD82) cdAntigenName=CD82	exact_token	high	
+anti-human-CD101-(BB27)-TotalSeqC	CD101	Q93033	AB_CD101	CD101	Q93033	Q93033 (CD101) cdAntigenName=CD101	exact_token	high	
+anti-human-CD88-(C5aR)-TotalSeqC	CD88	P21730	AB_C5AR1	C5AR1	P21730	P21730 (C5AR1) cdAntigenName=CD88	accession	high	
+anti-human-CD224-TotalSeqC	CD224	P19440	AB_GGT1	GGT1	P19440	P19440 (GGT1) cdAntigenName=CD224	accession	high	
+anti-human-CD204-TotalSeqC	CD204	P21757	AB_MSR1	MSR1	P21757	P21757 (MSR1) cdAntigenName=CD204	accession	high	
+anti-human-CD206-TotalSeqC	CD206	P22897	AB_MMR	MMR	P22897	P22897 (MRC1) cdAntigenName=CD206	accession	high	
+anti-human-CD209-TotalSeqC	CD209	Q9NNX6	AB_CD209	CD209	Q9NNX6	Q9NNX6 (CD209) cdAntigenName=CD209	exact_token	high	
