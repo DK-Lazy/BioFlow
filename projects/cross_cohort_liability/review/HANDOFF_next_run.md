@@ -1,52 +1,49 @@
-# Handoff -- written 2026-12-15 ~18:55 UTC (supersedes the 18:30 version)
+# Handoff -- written 2026-12-15 ~19:00 UTC (supersedes the 18:55 version)
 
-## Status change since 18:30
+## Nothing is running. Both x7 and x8 are finished, read and written up.
 
-- **x7 FINISHED and is read.** `Successfully ran in 3,819 s`, GPU T4 x2, 15 output files.
-  Full reading in `x7_verdict_20261215.md`. Headline: **`underpowered`** --
-  mean(gap) +0.130, SD 0.124, CI [+0.046, +0.229], spanning both pre-registered bounds.
-  Two things matter more than the verdict:
-  1. **Matching the query cell counts did not shrink the spread** (SD 0.124 vs x6b's
-     0.123). Cell count was never the variance source; the donor draw is. By the rule
-     written down before the run, that means **the design changes, not the seed count**.
-     ~96 draws (~19 h of T4) is the brute-force price and it is not worth paying.
-  2. **x6b's Spearman(yardstick, gap) = -1.000 was an artefact of three points.** With six
-     draws it is **-0.086**. x6's difference-in-differences premise stands after all. The
-     reversal is reported with the same weight as the original finding.
-- **x8 is RUNNING.** Kaggle `g112211/x8-pooled-marker` v1 "x8 v1 pooled marker over x7 six
-  draws (CPU)", **Accelerator = None** (no GPU quota spent), internet on, launched
-  ~18:51 UTC. It reads x7's own output JSONs (added as a notebook input) and pools each
-  marker's r across the six draws before correlating. Expect a few minutes, not an hour.
-  Pre-registration: `x8_pooled_marker_prereg.md`, written and pushed before the run.
+- **x7** -> `x7_verdict_20261215.md`. `underpowered`: mean(gap) +0.130, SD 0.124, donor-level
+  CI [+0.046, +0.229]. Matching query cell counts did **not** shrink the spread (0.124 vs
+  x6b's 0.123), so the variance is the donor draw. x6b's Spearman(yardstick, gap) = -1.000
+  was a three-point artefact; with six draws it is -0.086 and x6's difference-in-differences
+  premise stands.
+- **x8** -> `x8_verdict_20261215.md`. 37.6 s of **CPU**, no GPU quota. Pooling x7's
+  per-marker r across the six draws before correlating gives **POOLED_GAP +0.1799**,
+  marker-level CI [+0.1131, +0.2672] -> **`state_substantial`**, jackknife `draw_stable`.
+  Its pooled yardstick is **+0.9535 against x5's +0.9528** -- an agreement nobody designed,
+  from disjoint subsets, which is the strongest evidence so far that the pooled estimator is
+  measuring the same quantity x5 did.
 
-## Read this first: x8
+**The result in one line: within a single cohort, case mix alone opens a gap of +0.180
+against the +0.206 that x5 measured across to a different cohort.** Roughly seven-eighths
+of the "cohort effect" is not the cohort.
 
-Order is fixed in the pre-registration and must be honoured:
-1. **GUARD.** Same 107 markers in the same order in all seven files; seed 0 vs its repeat
-   agreeing to 1e-9 (x7 set `scvi.settings.seed`, so a disagreement means x7 was not
-   deterministic and every x7 number is softer than reported); each draw's gap recomputed
-   from its own per-marker r matching its own `controls` block to 1e-6. A guard failure
-   stops x8 and nothing is reported.
-2. **PRIMARY.** Marker-level bootstrap CI on POOLED_GAP. Below 0.05 / above 0.10 / spanning
-   -> `state_does_not_account` / `state_substantial` / `inconclusive_after_pooling`.
-   **This CI bounds marker sampling only.** It is not a donor-level CI and must never be
-   written up as if it replaced x7's [+0.046, +0.229].
-3. **SECONDARY.** Leave-one-draw-out jackknife. Range > 0.10 -> `draw_fragile`, and the
-   PRIMARY CI is then explicitly not the operative uncertainty.
-4. **TERTIARY.** Descriptive only; no verdict attached.
+## The next experiment, and why it is the right one
 
-If x8 comes back `inconclusive_after_pooling` or `draw_fragile`, the honest conclusion is
-that the K=18 five-disjoint-subset geometry cannot answer the disease-state question with
-the data bought so far, and the next move is a **different design**, not more draws. The
-candidate worth thinking about first: the geometry needs five disjoint 18-donor sets, which
-is what caps K at 18. A design that needs fewer disjoint sets buys a larger K from the same
-90 COVID / 23 healthy donors, and K is what the per-marker noise scales with.
+The reading above makes two falsifiable predictions. Run the cheaper one first.
+
+1. **Cell-type composition (was item 4, now the priority).** Disease state and composition
+   are confounded *inside* each other here: COVID and healthy query sets differ in which
+   cell types they contain, and x8 cannot separate the two. Until this is separated, "case
+   mix" is an honest description and "disease state" is not. The arm to build: the same
+   geometry, but with the healthy query set reweighted or subsampled to the COVID query's
+   cell-type composition (`initial_clustering` / `full_clustering` are in Stephenson's obs).
+   If the gap survives composition matching, it is state. If it collapses, it is composition.
+2. **Within-cohort `Site` arm (item 2) as a falsification test, not a fishing trip.** This
+   reading predicts it comes back **small**. If a `Site` arm returns another +0.18, then the
+   geometry manufactures a gap whenever the query set changes at all, and x8's result means
+   nothing. This must be run before any of this is written up.
+
+**Do not run either on the raw x6/x7 per-draw geometry and then read the mean of per-draw
+gaps.** That estimator is noise-attenuated and returned `underpowered` twice. Use the x8
+pooling step as the read: six draws, pool per marker, correlate once, marker bootstrap plus
+leave-one-draw-out. Six draws of T4 is ~70 min and the pooled read is 40 s of CPU on top.
 
 ## Owed, small, cheap, not yet done
-- **A real run-to-run noise probe.** x7's repeat used the same `scvi.settings.seed`, so it
-  measured determinism, not noise. One extra run of a single draw with the same donors and
-  a *different* `scvi.settings.seed` bounds trainer noise properly. Fold it into whatever
-  GPU job goes out next; it is ~12 min of T4.
+- **A real run-to-run noise probe.** x7's repeat shared `scvi.settings.seed` and came back
+  bit-identical, so it measured determinism. One run of a single draw with the same donors
+  and a *different* scvi seed bounds trainer noise properly. ~12 min of T4; fold it into the
+  next GPU job.
 
 ## Where the paper stands
 
@@ -56,14 +53,14 @@ things:
 
 1. ~~**Antibody clone.**~~ **CLOSED.** 106 of 107 markers share clone and the exact 15-nt
    ADT barcode; the one exception (`AB_ITGAM`) is `immaterial` (x5c).
-2. **Protocol / chemistry / depth / site / pooling.** Untouched; leading candidate. A
-   within-cohort `Site` arm is possible (Stephenson's obs carries `Site`) but must not be
-   run on the x6/x7 geometry until the power problem is solved, or it returns
-   `underpowered` too.
-3. **Donor disease state.** Point estimate **+0.130** of x5's +0.206, CI [+0.046, +0.229],
-   `underpowered`. If this survives, most of what x5 called "cohort" is case mix -- which
-   is the paper's sharpest available claim and the reason it is worth getting right.
-4. **Cell-type composition.** Untouched, downstream of 2 and 3.
+2. **Protocol / chemistry / depth / site / pooling.** Untouched. Now a **falsification
+   test**: the x8 reading predicts a within-cohort `Site` arm comes back small. Stephenson's
+   obs carries `Site`. Read it with the x8 pooling step, not the per-draw mean.
+3. **Donor disease state / case mix.** **Pooled +0.1799, marker CI [+0.113, +0.267],
+   `state_substantial`** (x8); donor-level CI [+0.046, +0.229], `underpowered` (x7). Both
+   are reported; they bound different things and neither replaces the other.
+4. **Cell-type composition.** **Promoted to the top of the queue** -- it is confounded
+   *inside* item 3, not downstream of it.
 
 ## Environment facts (unchanged unless noted)
 - **Kaggle logs do not stream from these notebooks**; stdout lands only when the run ends.
