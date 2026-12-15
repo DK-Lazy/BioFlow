@@ -61,7 +61,36 @@ def log(m): print(f"[{time.time()-T0:7.1f}s] {m}", flush=True)
 from x2_totalvi_imputability import (read_tsv, col, scan_meta, read_feature_names,
                                      build_marker_table, load_matrices)
 from x3_rna_only_imputability import ceiling_full_depth
-from x4_donor_split_reproducibility import balanced_donor_split, fit_predict_armB
+from x4_donor_split_reproducibility import fit_predict_armB
+
+
+def equal_size_donor_split(donors, counts, rng, K):
+    """x4's greedy cell-count balancing, with the halves pinned to exactly K donors each.
+
+    x4's `balanced_donor_split` assigns each donor (largest cell count first) to whichever
+    side is currently lighter in CELLS. It makes no promise about how many donors land on
+    each side -- at 130 donors it happened to come out 65/65, but at K=18 it does not, and
+    the run died on the assertion that checks it.
+
+    Here the donor count is the independent variable, so it cannot be allowed to drift: a
+    side that already holds K donors is closed, and the rest go to the other side. Within
+    that constraint the rule is x4's, same largest-first order, same seeded tie-break, so
+    the cell-count balance is as good as the cardinality constraint permits.
+    """
+    order = list(rng.permutation(len(donors)))
+    order.sort(key=lambda i: -counts[i])
+    h1, h2, n1, n2 = [], [], 0, 0
+    for i in order:
+        to1 = (n1 <= n2)
+        if to1 and len(h1) >= K:
+            to1 = False
+        elif (not to1) and len(h2) >= K:
+            to1 = True
+        if to1:
+            h1.append(donors[i]); n1 += counts[i]
+        else:
+            h2.append(donors[i]); n2 += counts[i]
+    return set(h1), set(h2), n1, n2
 
 
 def main():
@@ -128,7 +157,7 @@ def main():
         # a fresh, reproducible rng per (K, rep): the subsample AND the ceiling draws
         rng = np.random.default_rng([a.seed, K, rep])
         sub = list(rng.choice(np.array(donors), size=2 * K, replace=False))
-        h1, h2, _, _ = balanced_donor_split(sub, [cnt[d] for d in sub], rng)
+        h1, h2, _, _ = equal_size_donor_split(sub, [cnt[d] for d in sub], rng, K)
         assert not (h1 & h2) and len(h1) == len(h2) == K
         m1 = np.fromiter((d in h1 for d in donor), bool, len(donor))
         m2 = np.fromiter((d in h2 for d in donor), bool, len(donor))
