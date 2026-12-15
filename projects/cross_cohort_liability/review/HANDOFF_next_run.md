@@ -36,7 +36,25 @@ Verdicts: `review/x4_verdict_20261215.md`, `review/x4_seed_replicate_20261215.md
 
 ## Next, in order
 
-1. **x5a — build the cohort-2 matrices.** GSE314416, pools DB8–DB14 only: 26 ADT `.h5` +
+1. **x5a — build the cohort-2 matrices. The script now exists: `steps/x5a_build_cohort2.py`.**
+   Written and syntax-checked this round, **never run, not even `--dry-run`**. It needs
+   internet, so it runs on Kaggle (CPU — set the accelerator to None, it is a download job and
+   should not burn GPU quota) with x1's notebook attached as an input, because x1's
+   `gene_subset_features.tsv` is what fixes the gene space. Cell, same pattern as x4b:
+   `git clone` BioFlow, `IN=$(dirname "$(find /kaggle/input -name gene_subset_features.tsv | head -1)")`,
+   then `--dry-run` (metadata + pairing only, no downloads) and then the real run with
+   `--x1-dir "$IN"`. Read its `HEADLINE`: cells assembled, libraries dropped, and
+   **reference genes absent from cohort 2** — that last number is a pre-registered tripwire
+   (`--max-missing-genes`, default 100) and the script exits non-zero above it, because a
+   cross-cohort correlation computed on a matrix with poor gene coverage is partly a
+   gene-coverage comparison, not a cohort comparison.
+   What it deliberately does not do: invent a per-cell donor column (the libraries are
+   multiplexed pools and the deposit carries no per-cell donor assignment), drop genes to make
+   the query fit, or touch the empty DB1–DB7 deposits. Pairing of each ADT GSM to its GEX GSM
+   is by `!Sample_title` stem and then checked by barcode overlap; a pair that fails is dropped
+   and reported, never patched.
+
+   The underlying deposit facts: GSE314416, pools DB8–DB14, GSE314416, pools DB8–DB14 only: 26 ADT `.h5` +
    their matching GEX `.h5`, all open, all HTTP 200 (`cohort2/PROVENANCE.md` has the file list
    and three sha256-verified samples). Needs to run on Kaggle (internet) or DeepSeek Harness;
    the cloud container and the Mac cannot reach GEO. Output in x1's shape:
@@ -97,3 +115,12 @@ Kaggle 编辑器跑在用户的 Mac 上，所以在 cell 里全选是 **`Meta+A`
 用 Control+A 只会把光标移到行首，`insertText` 的新内容会插进旧 cell 中间，产出一个
 语法上仍然合法、语义上完全错误的脚本。标题栏用三击选中再 insertText。
 用 more_vert → "Copy & edit notebook" fork 已有 notebook，可以继承输入和加速器设置。
+
+## One more hazard, learned the hard way today
+
+**Two sessions of this routine ran in parallel on 2026-12-15 and both drove Kaggle.** One of
+them mangled a notebook cell; the other had a push rejected and had to rebase. Before touching
+the Kaggle editor, check `git log origin/main` for a commit from the last ~30 minutes by another
+session, and check Kaggle's "Event running" badge. Git merges fine; a shared notebook editor
+does not. If another session looks active, do the work that is safe to do in parallel (write
+scripts, commit, push) and leave the launch to the next run rather than racing for the editor.
