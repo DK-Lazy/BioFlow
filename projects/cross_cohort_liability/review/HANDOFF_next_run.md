@@ -36,7 +36,27 @@ Verdicts: `review/x4_verdict_20261215.md`, `review/x4_seed_replicate_20261215.md
 
 ## Next, in order
 
-1. **x5a — build the cohort-2 matrices. The script now exists: `steps/x5a_build_cohort2.py`.**
+1. ~~x5a~~ **DONE, 2026-12-15 13:50 UTC.** Kaggle `g112211/x5a-build-cohort2-gse314416` v1,
+   321.8 s, Accelerator None, first try: 26/26 pairs, 0 dropped, **169,222 cells**, 140 ADT
+   features, in x1's 2,061-gene space. Verdict and the two things it changes about x5:
+   `review/x5a_acceptance_20261215.md`. Attach that notebook as x5's input.
+
+   **The one finding that must be acted on before x5 models anything:** 52 of the 2,061
+   reference genes are absent from cohort 2, identically in all 26 libraries — a CellRanger
+   annotation-version difference, not sampling. The coverage tripwire (100) passed, but it is a
+   whole-matrix gate. **x5 must check each of the 107 markers' cognate genes against
+   `gene_subset_features.tsv`'s `present_in_cohort2` column.** A marker whose cognate gene is
+   among the 52 will lose correlation in cohort 2 for an annotation reason that looks exactly
+   like a cohort effect; such markers must be reported separately and kept out of the headline
+   Spearman, not averaged in.
+
+   Also: `cell_meta.tsv` has no `patient_id` — cohort 2's libraries are multiplexed pools and
+   the deposit carries no per-cell donor assignment. Use `sample_id` (26 levels) as the scVI
+   batch. 18 donors is the sample size, not a cell label; per-donor stratification is impossible
+   in cohort 2 without genotype demultiplexing.
+
+<!-- superseded, kept for the record -->
+   **The original plan for x5a: `steps/x5a_build_cohort2.py`.**
    Written and syntax-checked this round, **never run, not even `--dry-run`**. It needs
    internet, so it runs on Kaggle (CPU — set the accelerator to None, it is a download job and
    should not burn GPU quota) with x1's notebook attached as an input, because x1's
@@ -97,8 +117,8 @@ Verdicts: `review/x4_verdict_20261215.md`, `review/x4_seed_replicate_20261215.md
   mid-run**, so polling a running job tells you only elapsed seconds. Poll the status line.
 - Do not use or store a Kaggle API token. The user goes through the browser deliberately.
 - The private RNA_Research repo is not accessible. Stop trying.
-- Kaggle GPU: ~30 h/week. Spent so far ≈ 2.9 h (x3 2400 s + x4 2174 s + x4 seed1 1832 s +
-  x4b 3884 s). Do not invent work to spend it; do not economise on a run that answers something.
+- Kaggle GPU: ~30 h/week. Kaggle reports **03:45 / 30 hrs** used as of 2026-12-15 13:40 (x3, x4, x4 seed1, x4b).
+  x5a cost none of it: it ran with Accelerator None, which is right for any download/reshape job. Do not invent work to spend it; do not economise on a run that answers something.
 
 ## Paused — do not touch unless asked
 
