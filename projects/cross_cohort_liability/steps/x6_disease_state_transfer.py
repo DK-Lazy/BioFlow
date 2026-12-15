@@ -64,7 +64,9 @@ Two things this run cannot do, which belong in the limitations and not in a draw
    from an acute-COVID donor's, and that difference is part of what is being measured.
    That is the right bound for the question "could cohort 2 being all-healthy explain
    x5?", and it is not a measurement of biology alone.
-2. Healthy = 23 donors is the whole supply, so H is 18 of 23 and there is no second,
+2. Healthy = 23 donors is the whole supply, so H is 18 of 23 -- the 18 whose total
+   cell count best matches the mean of the four COVID sides, so that query-set size is
+   not free to masquerade as a state effect -- and there is no second,
    disjoint healthy set. The state arm therefore has one query where the within-state arm
    has two, and cannot be replicated inside this run.
 
@@ -113,14 +115,50 @@ def donor_status(donor1, status1):
     return {d: next(iter(v)) for d, v in seen.items()}
 
 
-def pick_side(donors, counts_by_donor, rng, K):
-    """The K-donor side of x4b's cell-balanced split; used when the pool is barely > K."""
+def pick_control_side(donors, counts_by_donor, K, target_cells):
+    """Choose K of the N control donors; which K is fixed by matching CELL COUNT.
+
+    v1 tried to reuse x4b's `equal_size_donor_split`, which caps BOTH sides at K. Out of a
+    pool of 23 with K=18 that can only ever return about 11/12, so no side of 18 exists and
+    the dry run stopped. The bug was in the choice of tool, not in the pool.
+
+    The replacement is not an arbitrary 18-of-23. The whole point of x6 is that the ONLY
+    thing separating r_state from the in-run yardstick is the donors' disease state, so
+    every other property of the query set has to be held as fixed as the supply allows.
+    Cell count is the one that is both free to drift and able to move a per-marker
+    correlation on its own: a cell-poorer query set gives noisier per-marker readability
+    and would depress r_state for reasons that have nothing to do with being healthy --
+    i.e. it would manufacture exactly the effect x6 is testing for.
+
+    So: enumerate every way of dropping N-K donors (C(23,5) = 33,649 -- exhaustive, no
+    search heuristic, no seed) and keep the subset whose total cell count is closest to
+    `target_cells`, the mean cell count of the four COVID sides. Ties break on the sorted
+    donor list so the choice is deterministic and reproducible from the JSON.
+
+    Fixed here, before any x6 number exists. If the healthy supply cannot reach the target
+    the caller logs the shortfall rather than hiding it; a large residual gap is a
+    limitation to report, not a result.
+    """
+    from itertools import combinations
     dl = sorted(donors)
-    h1, h2, _, _ = equal_size_donor_split(dl, [counts_by_donor[d] for d in dl], rng, K)
-    for h in (h1, h2):
-        if len(h) == K:
-            return h
-    raise SystemExit(f"no side of exactly {K} donors came out of a pool of {len(dl)}")
+    N = len(dl)
+    if N < K:
+        raise SystemExit(f"{N} control donors, need {K}")
+    n_drop = N - K
+    if n_drop == 0:
+        return set(dl), sum(counts_by_donor[d] for d in dl)
+    if n_drop > 6:
+        raise SystemExit(f"{n_drop} donors to drop from {N}; exhaustive matching is only "
+                         f"written for a pool barely larger than K")
+    total = sum(counts_by_donor[d] for d in dl)
+    best, best_gap = None, None
+    for drop in combinations(range(N), n_drop):
+        cells = total - sum(counts_by_donor[dl[i]] for i in drop)
+        gap = abs(cells - target_cells)
+        if best_gap is None or gap < best_gap:
+            best, best_gap = drop, gap
+    keep = {dl[i] for i in range(N) if i not in set(best)}
+    return keep, total - sum(counts_by_donor[dl[i]] for i in best)
 
 
 def main():
@@ -212,7 +250,18 @@ def main():
     hL, hR = sorted(hL), sorted(hR)
     sA, sB, _, _ = equal_size_donor_split(hL, [cnt[d] for d in hL], rng, K)
     sC, sD, _, _ = equal_size_donor_split(hR, [cnt[d] for d in hR], rng, K)
-    sH = pick_side(controls, cnt, rng, K)
+    covid_cells = [sum(cnt[d] for d in sorted(x)) for x in (sA, sB, sC, sD)]
+    target_cells = sum(covid_cells) / 4.0
+    sH, h_cells = pick_control_side(controls, cnt, K, target_cells)
+    log(f"H chosen as {K} of {len(controls)} healthy donors by cell-count match: "
+        f"{h_cells:,} cells vs target {target_cells:,.0f} "
+        f"(mean of the four COVID sides; sides were {covid_cells})")
+    rel = abs(h_cells - target_cells) / target_cells
+    if rel > 0.20:
+        log(f"WARNING: H is {rel:.0%} off the COVID-side cell count even at the best of "
+            f"C({len(controls)},{len(controls)-K}) subsets. The healthy supply cannot "
+            f"match it; r_state is then confounded with query-set size and this must be "
+            f"stated as a limitation, not read as a state effect.")
     subsets = {"S_A": sA, "S_B": sB, "S_C": sC, "S_D": sD, "H": sH}
     for k, v in subsets.items():
         assert len(v) == K, f"{k} has {len(v)} donors, not K={K}"
@@ -230,6 +279,8 @@ def main():
 
     if a.dry_run:
         json.dump({"K": K, "n_cells_c1": int(n1_meta),
+                   "h_cells": int(h_cells), "target_cells": float(target_cells),
+                   "covid_side_cells": [int(x) for x in covid_cells],
                    "by_state": {s: len(v) for s, v in by_state.items()},
                    "n_cases": len(cases), "n_controls": len(controls),
                    "subsets": {k: sorted(v) for k, v in subsets.items()},
@@ -257,6 +308,8 @@ def main():
            "donors_by_state": {s: len(v) for s, v in by_state.items()},
            "subsets": {k: sorted(v) for k, v in subsets.items()},
            "cells": {k: int(m.sum()) for k, m in masks.items()},
+           "h_cell_match": {"h_cells": int(h_cells), "target": float(target_cells),
+                            "covid_side_cells": [int(x) for x in covid_cells]},
            "x5_reference": {"inrun_yardstick": 0.953, "cross_cohort": 0.747,
                             "gap": 0.206, "verdict": "cohort_effect"},
            "controls": {}, "results": {}}
