@@ -1,4 +1,4 @@
-# Handoff — written 2026-12-15 ~13:15 UTC
+# Handoff — written 2026-12-15 ~15:05 UTC
 
 Every run starts with no context. This is everything.
 
@@ -15,41 +15,88 @@ The question: is a surface protein's RNA-readability a property of the **gene** 
 | x2 | first imputability pass | **rejected — depth leakage** (ρ(r,counts)=+0.791) |
 | x3 | RNA-only, leak removed | **arm B accepted** (+0.191); arm A void |
 | x4 | does r reproduce across disjoint donors? | **YES, ρ=+0.9725**; seed 1 replicate **+0.977** |
-| **x4b** | **does it still reproduce at 18 donors a side?** | **YES, median +0.931 (0.903–0.947)** |
+| x4b | does it still reproduce at 18 donors a side? | **YES, median +0.931 (0.903–0.947)** |
 | x5a | cohort 2 built into x1's gene space | done: 169,222 cells, 52 reference genes absent |
-| **x5** | **does readability travel to cohort 2?** | **v1 died in its dry run (ADT naming); v2 running since ~14:30 UTC** |
+| **x5** | **does readability travel to cohort 2?** | **NO. yardstick +0.953, cross-cohort +0.747, gap +0.206 → `cohort_effect`** |
+| **x6** | **is that gap donor state, or the assay?** | **written, not yet launched** |
 
 Verdicts: `review/x4_verdict_20261215.md`, `review/x4_seed_replicate_20261215.md`,
-`review/x4b_verdict_20261215.md`. Cohort-2 inventory: `review/cohort2_inventory_verdict_20261215.md`.
+`review/x4b_verdict_20261215.md`, **`review/x5_verdict_20261215.md`**. Cohort-2 inventory:
+`review/cohort2_inventory_verdict_20261215.md`.
 
-**x5 v1 failed in its dry run after 105 s** with "no annotation-clean marker survives" --
-the guard working, not a modelling result. Stephenson's block names antibodies with the
-crosswalk's `file_name` (AB_CD86), GSE314416 deposits its `our_name`
-(anti-human-CD86-TotalSeqC), and x5 was matching by string identity, so all 107 lookups
-missed. `resolve_c2_adt()` (BioFlow `8817828`) maps through the crosswalk and nothing else,
-logs which rule matched each marker, and writes the resolved cohort-2 name into the JSON.
-**x5 v2 was relaunched at ~14:30 UTC and was past 366 s and into the real run at 14:48**,
-i.e. past the dry-run gate that killed v1. The notebook clones BioFlow at HEAD, so a code
-fix needs no editor work: push, then Save Version again.
+## x5 is answered. Do not re-run it, and do not renegotiate its rule.
 
-**The gate is cleared, x5 is written and running. The first job of the next run is to read
-its Logs** (Kaggle `g112211/x5-cross-cohort` v1) and write the verdict. Item 2 below has
-the decision rule, which was fixed before the run and must not be renegotiated after
-seeing the number.
+Kaggle `g112211/x5-cross-cohort` v2, 1857 s, completed. On the 107 annotation-clean
+markers: in-run yardstick ρ(y1,y2) = **+0.953**, headline ρ(y1,r_cross) = **+0.747**,
+secondary full-reference arm +0.721. The pre-registered band was: below 0.90 = cohort
+effect. +0.747 is 0.15 below it and 0.21 below the yardstick measured on the same cells
+with the same estimator and no shared data. **Verdict `cohort_effect`, not borderline.**
 
-## The three numbers that now govern x5
+**The annotation gate removed nothing**: clean 107, partial 0, absent 0. None of the 52
+genes missing from cohort 2 is a cognate gene of any included marker, so clean-only and
+all-marker Spearmans are identical and the CellRanger artifact contributes zero. The most
+obvious technical explanation for the collapse was measured and is not available.
+
+**What the gap is not yet.** "Cohort" bundles antibody clone (the panel overlap is matched
+by target name, not clone), protocol/chemistry/site/pooling, donor disease state
+(Stephenson is mostly acute COVID, GSE314416 all healthy) and cell-type composition. x5
+cannot separate them. The honest claim today is *"readability does not transfer between
+these two datasets"*, not *"readability is cohort biology"*.
+
+## The numbers that now govern everything downstream
 
 1. **The yardstick scales with donor count**: 0.93 (K=18) → 0.96 (K=35) → 0.975 (K=65).
-   x5 has 18 donors a side, so it is benchmarked against **0.93, floor 0.90** — NOT against
-   x4's 0.973. Benchmarking against 0.973 would read pure sample-size loss as a cohort effect.
-2. **x5's decision rule, fixed here before the run**: cross-cohort ρ **materially below 0.90**
-   → cohort effect. **0.90–0.93** → indistinguishable from same-cohort reproducibility at the
-   same donor count; that is a null, not a weak positive. Above 0.93 → readability travels.
-3. **The discriminating band is narrow and that is a real design cost.** A moderate cohort
-   effect (one that only pushes ρ to ~0.92) is not detectable by this design. That sentence
-   belongs in the limitations section, not in a drawer.
+   Anything run at 18 donors a side is benchmarked against **0.93, floor 0.90** — never
+   against x4's 0.973, which would read pure sample-size loss as a cohort effect.
+2. **x5's in-run yardstick was +0.953**, above x4b's median, so the 18-donor geometry had
+   discriminating power on these cells. A future arm that comes in with a yardstick below
+   0.90 is uninterpretable, not positive.
+3. **The discriminating band is narrow and that is a real design cost.** A moderate effect
+   (one that only pushes ρ to ~0.92) is not detectable here. That belongs in the
+   limitations section, not in a drawer.
 
 ## Next, in order
+
+0. **x6 — is x5's gap donor state, or the assay? THIS IS THE NEXT RUN.**
+   `steps/x6_disease_state_transfer.py`, written and syntax-checked this round,
+   **never run, not even `--dry-run`**. It repeats x5's geometry entirely inside
+   Stephenson, so reagent lot, protocol, site, chemistry and annotation are held fixed by
+   construction and only the donor changes:
+
+       fit S_A (18 COVID) -> surgery onto S_B (18 COVID)  = y1
+       fit S_C (18 COVID) -> surgery onto S_D (18 COVID)  = y2     in-run yardstick ρ(y1,y2)
+       fit S_C (18 COVID) -> surgery onto H  (18 Healthy) = r_state   headline ρ(y1,r_state)
+
+   Two reference fits, three surgeries, no cohort-2 matrix loaded — on x5's timings that
+   is roughly 12 minutes of T4. Status comes from `Status_on_day_collection_summary`;
+   cases are Asymptomatic/Mild/Moderate/Severe/Critical (90 donors), controls are Healthy
+   (23, so H is 18 of 23 and cannot be replicated), and LPS_90mins/LPS_10hours/Non_covid
+   are **excluded outright** as neither. The script fails rather than guessing if a donor
+   carries two status values or a status value it has never been told how to classify.
+
+   It reads x5a's `gene_subset_features.tsv` purely to reproduce **x5's marker partition
+   and marker order**, so x6's vectors cover x5's 107 clean markers in x5's order and the
+   two runs' numbers sit on the same axis. It warns if that set is not 107.
+
+   **The decision rule, fixed before the run, in the docstring, and not to be renegotiated
+   after seeing the number:** r_state materially below 0.90 → donor state breaks transfer,
+   and x5's claim downgrades from "cohort effect" to **"cohort-or-case-mix"**. 0.90–0.93 →
+   indistinguishable null. Above 0.93 → state does not explain x5's gap, so that gap is
+   clone + protocol + site, i.e. **the assay**, which is the sharper and more publishable
+   claim. And, as in x5, a yardstick below 0.90 makes the run uninterpretable, not positive.
+
+   Limitations already written into the script, to be carried into the paper: it bounds
+   state **plus composition** together, not biology alone; and there is no second disjoint
+   healthy set, so the state arm cannot be replicated within the run.
+
+   To launch: fork `g112211/x5-cross-cohort` (GPU setting and both inputs come with it),
+   `git clone` BioFlow at HEAD, `--dry-run` first — it settles the state partition and the
+   five disjoint subsets in seconds, so any failure in the first ~2 minutes is a wiring
+   problem, not a modelling one — then the real run. **Check `git log origin/main` for the
+   last half hour and Kaggle's Event badge before touching the editor: more than one
+   session has driven this notebook on the same day, and git merges, the shared editor
+   does not.**
+
 
 1. ~~x5a~~ **DONE, 2026-12-15 13:50 UTC.** Kaggle `g112211/x5a-build-cohort2-gse314416` v1,
    321.8 s, Accelerator None, first try: 26/26 pairs, 0 dropped, **169,222 cells**, 140 ADT
