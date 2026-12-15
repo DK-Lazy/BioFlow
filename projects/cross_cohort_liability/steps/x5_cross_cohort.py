@@ -120,15 +120,37 @@ from x3_rna_only_imputability import ceiling_full_depth
 from x4b_donor_count_power import equal_size_donor_split
 
 
-def annotation_partition(inc, c2_gene_present, c2_adt_names):
+def resolve_c2_adt(marker, c2_adt_set, file_to_our):
+    """Find this marker's column name in cohort 2's ADT table.
+
+    The two cohorts name the same antibody differently, and x5's first run died on it:
+    Stephenson's extracted block uses the crosswalk's `file_name` (AB_CD86), while
+    GSE314416 deposits the crosswalk's `our_name` (anti-human-CD86-TotalSeqC) in
+    /matrix/features/name. cohort2/feature_check.md establishes set equality and
+    order-identity between the deposited names and the 140 `our_name` values, so the
+    crosswalk IS the mapping -- no fuzzy matching, no stripping of prefixes, no guessing.
+    Returns the cohort-2 name and which rule found it, or (None, None).
+    """
+    if marker in c2_adt_set:
+        return marker, "same_name"
+    on = file_to_our.get(marker)
+    if on and on in c2_adt_set:
+        return on, "crosswalk_our_name"
+    return None, None
+
+
+def annotation_partition(inc, c2_gene_present, c2_adt_names, file_to_our):
     """Split the included markers by whether cohort 2 can even see their cognate RNA.
 
     Done before any model is fitted, so the partition cannot be influenced by a result.
     """
     clean, partial, absent, no_adt = [], [], [], []
     for t in inc:
-        if t["marker"] not in c2_adt_names:
+        nm, rule = resolve_c2_adt(t["marker"], c2_adt_names, file_to_our)
+        if nm is None:
             no_adt.append(t); continue
+        t["c2_adt_name"] = nm
+        t["c2_adt_match_rule"] = rule
         have = [g for g in t["genes"] if c2_gene_present.get(g, False)]
         t["genes_present_c2"] = have
         t["genes_absent_c2"] = [g for g in t["genes"] if g not in have]
@@ -243,7 +265,19 @@ def main():
     log(f"gene space: {len(c1_gene_names)} genes, identical and in order; "
         f"{n_absent_genes} absent from cohort 2 (x5a found 52)")
 
-    clean, partial, absent, no_adt = annotation_partition(inc, present, set(c2_adt_names))
+    cwh, cwrows = read_tsv(a.crosswalk)
+    file_to_our = {}
+    for r in cwrows:
+        rec = dict(zip(cwh, r))
+        if rec.get("file_name") and rec.get("our_name"):
+            file_to_our[rec["file_name"]] = rec["our_name"]
+    clean, partial, absent, no_adt = annotation_partition(inc, present, set(c2_adt_names),
+                                                          file_to_our)
+    by_rule = {}
+    for t in clean + partial + absent:
+        by_rule[t["c2_adt_match_rule"]] = by_rule.get(t["c2_adt_match_rule"], 0) + 1
+    log(f"ADT NAME RESOLUTION cohort1 -> cohort2: {by_rule} "
+        f"(cohort 1 uses the crosswalk's file_name, cohort 2 its our_name)")
     log(f"ANNOTATION PARTITION of the {len(inc)} included markers:")
     log(f"  clean   (all cognate genes present in cohort 2): {len(clean)}  <- headline")
     log(f"  partial (some present, composite markers)      : {len(partial)}")
@@ -334,7 +368,7 @@ def main():
     # the same order so the r-vectors are aligned by construction rather than by zip()
     scored = clean + partial + absent          # no_adt cannot be scored in cohort 2 at all
     k1 = [c1_adt_names.index(t["marker"]) for t in scored]
-    k2 = [c2_adt_names.index(t["marker"]) for t in scored]
+    k2 = [c2_adt_names.index(t["c2_adt_name"]) for t in scored]
     log(f"scoring {len(scored)} markers in both cohorts "
         f"({len(clean)} of them annotation-clean)")
 
@@ -346,6 +380,8 @@ def main():
            "n_genes_absent_c2": n_absent_genes,
            "annotation_partition": {
                "clean": [t["marker"] for t in clean],
+               "c2_adt_names": {t["marker"]: t["c2_adt_name"]
+                                for t in clean + partial + absent},
                "partial": [{"marker": t["marker"], "present": t["genes_present_c2"],
                             "absent": t["genes_absent_c2"]} for t in partial],
                "absent": [{"marker": t["marker"], "wanted": t["genes"]} for t in absent],
