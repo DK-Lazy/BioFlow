@@ -41,17 +41,31 @@ GPU quota barely touched: x2 ~25 min, x3 40 min.
    the inflation estimate for free. `--dry-run` first; it stops before training and writes
    the donor split.
 
-2. **Cohort 2 has never been located.** "Babdor" (~41 donors) is named throughout the
-   project with **no accession, no URL and no evidence of downloadable per-cell ADT
-   anywhere in the repo**. A DeepSeek Harness task is settling this in
-   `~/DeepSeek-Harness-Tasks/cohort2_locate/` — whether the dataset exists and is
-   obtainable, plus three ranked fallbacks from the completed census
-   (`~/DeepSeek-Harness-Tasks/citeseq_census/census.tsv`, 124 rows with quoted ADT
-   evidence): CXG `ed9185e3-…` (46 donors, 188 markers, blood), CXG `b0cf0afa-…`
-   (Hao 2021, 8 donors, 228 markers, PBMC), GEO `GSE345981` (16 donors, 42 markers), and
-   `GSE332623`. Read `cohort2_locate/summary.md` before choosing.
-   The decisive question is **not** "is it CITE-seq" but "can a per-cell ADT matrix with
-   marker names be downloaded today, and what are the marker names".
+2. **Cohort 2 is LOCATED: "Babdor" is GEO `GSE314416`.** Full argument and evidence:
+   `review/cohort2_located_20261215.md`. 110 healthy participants, 108 samples
+   (54 ADT + 54 GEX `.h5`), 140-feature TotalSeq-C Antibody Capture panel, all open and
+   all fetched at HTTP 200. Confirmed two ways: the 140 is the 140 in the frozen
+   crosswalk's "112 of 140", and 54+54 is exactly GSE314416's sample count.
+   **Three things must be settled before any GPU is spent on it:**
+   - **28 of the 54 ADT files (pools DB1–DB7) contain ZERO stored values** — feature names
+     and barcodes but no counts, 50–85 KB each against 618 KB–1.15 MB for the populated
+     DB8–DB14. Reading those zeros as measurements would push every per-marker correlation
+     toward zero and look exactly like the cohort effect the project wants to find. The
+     missing counts are probably in Zenodo record **19029108**,
+     `sobjs_all_both_corr_clust.rds`, **11 GB** (plus a 918 MB MOFA object). Settle this
+     first.
+   - **"41 donors" is wrong**, the way "120" was wrong for Stephenson. Read the count off
+     the files, for whichever subset is usable.
+   - **Cohort 2 is all-healthy**, so cohort and disease state are confounded. The clean
+     design is Stephenson-controls vs GSE314416-healthy, with Stephenson-COVID vs
+     Stephenson-controls as the internal contrast — which needs the Stephenson split that
+     x4 reads. Another reason x4 comes first.
+   The 140 marker names are on disk at
+   `~/DeepSeek-Harness-Tasks/cohort2_locate/raw/babdor_adt_feature_names_0.txt`; **8 are
+   isotype controls**, so the real antibody count is 132. Recompute the crosswalk from
+   those names, not from the paper.
+   Fallbacks (CXG `ed9185e3-…`, CXG `b0cf0afa-…`) were not reached by the task, but their
+   raw metadata is already downloaded in `cohort2_locate/raw/` and needs no network.
 
 3. **Only then the cross-cohort comparison**, with the x4 yardstick in hand.
 
@@ -93,7 +107,9 @@ GPU quota barely touched: x2 ~25 min, x3 40 min.
   confounder for a between-cohort comparison. Stated, not engineered away.
 - Cell counts per sample appear in no metadata; panel version is unknown.
 - `deepseek_run` / `deepseek_check` with `wait_seconds` above ~60 times out at the bridge.
-  Short waits (≤55) to capture the `job_id`, then poll.
+  Short waits (≤55) to capture the `job_id`, then poll. **Confirmed the hard way on
+  15 Dec: a 240 s `deepseek_check` timed out, the bridge forgot the `job_id`, and the job
+  could then only be followed by file mtimes.** The process itself survived. Never exceed 55.
 - Kaggle on a Mac: select-all is `Meta+a`. The editor is in an iframe — locators do not
   reach it; use `tab.click(x,y)` plus `keyboard.insertText`. Clone BioFlow into `/tmp` in
   the notebook rather than typing long scripts.
