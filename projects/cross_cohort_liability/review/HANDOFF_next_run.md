@@ -1,141 +1,113 @@
-# Handoff for the next run (rewritten 2026-12-15 ~10:30 UTC)
+# Handoff — written 2026-12-15 ~11:15 UTC
 
-The scheduled task's own prompt is stale by four days. Read this file and `git log` first.
-Nothing it says about "three running tasks" is current; all three finished long ago.
+Every run starts with no context. This is everything.
 
-## FIRST THING: read x4's result
+## Where the project stands
 
-**`g112211/x4-donor-split-reproducibility` version 2 is RUNNING** (GPU T4 x2, started
-~10:14 UTC, past 820 s and healthy). This is the go/no-go for the whole project. Do not
-start anything else until you have read it.
+The question: is a surface protein's RNA-readability a property of the **gene** or of the
+**cohort**? Cohort 1 is Stephenson E-MTAB-10026. Cohort 2 is GEO **GSE314416** (the dataset the
+old notes called "Babdor").
 
-Read, in this order:
-1. The **Logs tab's** `HEADLINE` block. The number is
-   `Spearman(r_1to2, r_2to1)` over 107 markers.
-2. The two `CONTROL depth` lines. They must stay near x3 arm B's **+0.191**, not climb
-   toward x2's leaked **+0.791**.
-3. The `VS x3` lines, which say how much x3's cell-random holdout inflated `r_B`.
-4. `x4_donor_split.json` in the Output tab, plus the missing-protein audit and the
-   COVID/control tally that ride along in the log.
+Settled, in order:
 
-How to read the headline:
-- **High** → the per-marker estimate is a real, stable quantity. A low cross-cohort
-  correlation later is then a genuine cohort effect. That is the paper. Go to cohort 2.
-- **Low** → the estimate is donor-set noise, no cross-cohort comparison can mean anything,
-  and the project stops here rather than after a second GPU budget is spent. Both outcomes
-  are informative; do not go looking for a reading that rescues it.
+| step | what it established | verdict |
+|---|---|---|
+| x0 | the Stephenson file does carry per-cell ADT | yes, 192 features |
+| x1 | ADT block extracted | done |
+| x2 | first imputability pass | **rejected — depth leakage**, ρ(r, counts)=+0.791 |
+| x3 | RNA-only, leak removed | **arm B accepted**, ρ(r, counts)=+0.191; arm A void |
+| **x4** | **does r reproduce across disjoint donors?** | **YES, ρ = 0.9725** |
 
-If version 2 failed, read the traceback before changing anything. Version **1 already
-failed once**, at 494 s, and the reason is written up below because it is substantive.
+**x4 is the result that matters and it is in.** Full numbers and caveats:
+`review/x4_verdict_20261215.md`. 130 donors split 65/65, 647,366 cells, 107 markers. Two models
+trained on disjoint halves of the patient population rank the markers identically (ρ=0.97,
+Pearson 0.974, median |Δr| = 0.021). Depth controls stayed clean (0.147 / 0.180), so the
+scArches surgery did not reintroduce the x2 leak. Donor-blocking costs only 0.010–0.013 of
+median r versus x3's cell-level holdout, which also retroactively validates x3's vector.
 
-## What this run did
+**What this buys: the yardstick is 0.97.** A cross-cohort Spearman now means something — it has
+to land clearly below 0.97 to be a cohort effect.
 
-### x4 run 1 failed, and the failure was the interesting part
+Two caveats that belong in the manuscript, not in a drawer: the median r is only ~0.30, so most
+markers are *poorly* imputable and what reproduces is the ordering, not high imputability; and
+0.97 is a ceiling a second cohort cannot architecturally reach, because a second cohort changes
+panel lot and protocol as well as people. This design cannot separate those.
 
-Run 1 died with:
+## Current work in flight
 
-    ValueError: Category AP1 not found in source registry.
-    Cannot transfer setup without `extend_categories = True`.
+**DeepSeek job `job-9e16cf49`** (session `session-5368b9b2-f428-4b1c-8d56-1e73e8d107ec`),
+folder `~/DeepSeek-Harness-Tasks/cohort2_build/`. Started ~10:50 UTC. Builds the cohort-2
+inventory. Products: `samples.tsv`, `adt_inventory.tsv`, `donors.tsv`, `feature_check.md`,
+`summary.md`.
 
-x3 held out random **cells**, so every held-out cell belonged to a `sample_id` the trained
-model already had in its registry and `get_latent_representation` just worked. Holding out
-**donors** means the scoring half's samples are categories the model never saw, and scvi
-refuses the transfer.
+Accept it only if: every one of the 26 DB8–DB14 ADT files has a row with shape/nnz/sha256 and
+failures are marked FAILED with an HTTP status rather than recorded as empty successes; the
+donor count is read off the GEO characteristics and not inferred from pool labels; and
+`feature_check.md` answers set-equality against the 140 `our_name` values rather than asserting
+a match.
 
-That is not an accident of the split. **It is the cross-cohort problem arriving one step
-early** — a second cohort is, by definition, entirely unseen batches. So the fix had to be
-the one the cross-cohort step will also use, or x4 would measure the yardstick with a
-different estimator than the number it is meant to calibrate.
+**The question it exists to answer** is (3b): are the DB8–DB14 donors the **same people** as the
+empty DB1–DB7 pools, or **different people**? Same people → the empty deposits cost only
+replicates and cohort 2 is near full strength. Different people → cohort 2 is roughly halved.
 
-The fix (`485887b`) is scArches surgery: `prepare_query_anndata` pads the registry,
-`load_query_data` freezes the reference weights, and only the new batch embeddings are
-fitted — on the scoring half's **RNA alone**. The reference latent space is unchanged, so
-the ridge, still fitted only on the fitting half's donors, is applied in the space it was
-learned in.
+## The cohort-2 decision, now taken
 
-**This does not reintroduce the x2 leak.** Protein enters no model at any point: not the
-reference fit, not the surgery, not the embedding of the scored cells. The only thing taken
-from the scoring half is its gene counts, which is exactly what one has for a new cohort.
-The `CONTROL depth` lines are there to catch it if that reasoning is wrong.
+`review/cohort2_adt_rescue_20261215.md` deliberately left three options open pending x4. x4
+passed, so **option 1 is taken: build cohort 2 from pools DB8–DB14** — 26 ADT files with real
+counts, no 11 GB download.
 
-### Cohort 2: there is no small route to the missing counts
+Reopen that decision only if the inventory comes back with too few donors to support n=107
+markers. The fallbacks, in order: the 11 GB Zenodo `.rds` (unrefuted, untested, never streamed);
+then the two CXG cohorts whose raw metadata is already on disk at
+`~/DeepSeek-Harness-Tasks/cohort2_locate/raw/` and needs no network.
 
-Full argument: `review/cohort2_adt_rescue_20261215.md`. In one line: **no sub-2 GB route to
-the DB1-DB7 per-cell ADT counts exists.**
+**Do not let the empty files through.** 28 of the 54 deposited ADT matrices (pools DB1–DB7) have
+140 correct feature names, full barcode lists, and **zero counts**. Feeding them in silently
+pushes every correlation toward zero — which looks exactly like the cohort effect this project is
+hunting. This is the single most dangerous trap in the project.
 
-- Zenodo 19029108 has 8 files, 31.27 GB. The only per-cell ADT is
-  `sobjs_all_both_corr_clust.rds`, **11,028,788,502 bytes**. Version v1 is the same.
-- The one small ADT file, `allgenes_pseudobulk_adt_followup.rds` (1,750,111 bytes), was
-  opened: it is **sample-level pseudobulk**, DSB-normalised and scaled, covering 17
-  baseline samples. Not per-cell. It cannot be substituted.
-- GEO has no second route: all 108 samples have exactly **one** supplementary file each,
-  and **0 of the 56 DB1-DB7 samples has a second**. `GSE314416_RAW.tar` (1.25 GB) is a
-  repackaging whose size matches the filelist sum to within tar padding. GSE314416 is a
-  SubSeries of GSE314923; the only sibling, GSE314922, is bulk RNA-seq.
-- No figshare / Synapse / OSF / bucket link appears anywhere — not in the record, either
-  version, the code repository, or the paper's data-availability statement.
-- Emptiness confirmed directly with h5py: DB1 ADT `len(data)=0`, `indptr` 19,912 zeros;
-  DB10 ADT 565,536 stored values. The DB1 **GEX** file has `Gene Expression` features only.
+## Next, in order
 
-**No decision was made between the three options, deliberately**, because x4 decides whether
-cohort 2 matters at all:
-1. **DB8-DB14 only** — 26 populated files, roughly half the donors, real counts, no 11 GB
-   download. The obvious default. Read the usable donor count off those files; it is
-   neither 41 nor 110.
-2. **Take the 11 GB `.rds`.** Not refuted, just expensive and untested — it is an R object
-   and no ranged or streaming extraction was attempted.
-3. **A fallback cohort.** CXG `ed9185e3-…` and `b0cf0afa-…` raw metadata is already on disk
-   at `~/DeepSeek-Harness-Tasks/cohort2_locate/raw/` and needs no network.
+1. **Accept or reject the inventory** against the criteria above.
+2. **Write and run x5, the cross-cohort step.** Same estimator as x4, no new machinery: fit the
+   reference on Stephenson, scArches-surgery onto GSE314416 using **RNA only**, score the cohort-2
+   cells, correlate the 107-marker (or however many survive the crosswalk) r-vector against x4's.
+   Compare that number to 0.97. The scArches path is already proven by x4 — x4's whole first
+   failure was discovering that the donor-blocked path and the cross-cohort path must be the
+   same path, and they now are.
+3. **Fix the disease-status confound when framing it.** Cohort 2 is all healthy; Stephenson is
+   92 COVID + 28 control. The clean comparison is Stephenson *controls* vs GSE314416 healthy,
+   with Stephenson COVID vs Stephenson control as the within-cohort disease contrast. x4 read out
+   the Stephenson split; use it.
+4. **Cheap and worth doing: rerun x4 with a different `--seed`.** One split of 130 people gives
+   one number; the split-to-split variability of the yardstick itself is unmeasured, and that
+   number is going into the paper as *the* ceiling. The script already takes `--seed` (default 0).
+   I did not do this: the notebook source sits in a Kaggle iframe that locators cannot reach, so
+   it needs screenshot-and-blind-click editing, and I judged that a poor use of the round against
+   the inventory that was actually blocking. It is a ~28 min T4 run.
 
-## Settled — do not repeat or re-open
+## Environment facts — tested, do not re-litigate
 
-- **Arm B is the measurement. Arm A is out.** Do not report `r_A` / `imputability_A`.
-- **The atlas control is a recorded number, not a gate.** No power at n=14 (95 % CI
-  [−0.777, +0.143]), and its `rna_r` comes from a different estimator on different data, so
-  any difference confounds cohort with method. No sample size fixes that.
-- **x2 is rejected** — a successful run of the wrong measurement (protein leaked into the
-  encoder at inference). Numbers kept as evidence in `results/x2_imputability.tsv`. **Do not
-  cite any imputability figure from x2.**
-- **x2's second leakage diagnostic is retired.** The negative atlas correlation survives in
-  arm B, which cannot leak by construction. The leakage case rests on the depth signature
-  alone, which is sufficient.
-- **Donor count is 130** (`patient_id`), 143 `sample_id`, 647,366 cells, read from the file.
-  The paper's "120 individuals" does not describe the deposited matrix.
-- The atlas reliable set is **38** markers, not 42. **14** of them are in the 107.
-- Panel crosswalk: 112 of 140 match. The 115 figure is retired. **8 of cohort 2's 140 are
-  isotype controls**, so its real antibody count is 132; recompute from the deposited names
-  at `~/DeepSeek-Harness-Tasks/cohort2_locate/raw/babdor_adt_feature_names_0.txt`, not from
-  the paper.
-- 107 included / 5 excluded is correct (`review/x2_ambiguous_marker_decisions_20261215.md`).
-- **"Babdor" is GEO `GSE314416`**; 110 healthy participants, all-healthy, so cohort and
-  disease state are confounded. The clean design is Stephenson-controls vs GSE314416-healthy
-  with Stephenson-COVID vs Stephenson-controls as the internal contrast.
-- nt_fetch_20261214 (128/128 OK, 13 UniProt mismatches with deltas) and citeseq_census
-  (124 confirmed / 69 unconfirmed) are complete and belong to the paused `protein_liability`
-  project. Nobody has acted on them; nobody should until that project resumes.
+- DeepSeek Harness has public internet: Ensembl, NCBI, EBI, CELLxGENE, HuggingFace, Kaggle,
+  GitHub all reachable. **UniProt returns 403.**
+- The cloud container and the Mac's Linux VM (`device_bash`) reach **none** of those — the egress
+  proxy refuses in milliseconds. External data comes only via DeepSeek Harness or Kaggle.
+- **`deepseek_run`/`deepseek_check` with `wait_seconds` > ~55 times out at the bridge** and the
+  job_id is lost while the process keeps running. Never exceed 50. Poll instead.
+- Kaggle is signed in; drive it with the built-in browser `browser_repl`. **The notebook editor
+  lives in an iframe that locators cannot enter** — use `tab.screenshot()` + `tab.click(x,y)` +
+  `keyboard.insertText`. Each such snapshot costs a lot of context; budget for it. Never hand-type
+  a long script: put it in BioFlow and `git clone` it to /tmp inside the notebook.
+- Do not use or store a Kaggle API token. The user goes through the browser deliberately.
+- The private RNA_Research repo is not accessible. Stop trying.
+- Kaggle GPU: ~30 h/week, barely touched (x3 2400 s + x4 2174 s). Do not invent work to spend it,
+  but do not economise on a run that answers something.
 
-## Carried forward, unchanged
+## Paused — do not touch unless asked
 
-- Panel overlap is a match on **target identity**, never on antibody **clone**. Real
-  confounder. Stated, not engineered away.
-- Cell counts per sample appear in no metadata; panel version is unknown.
-- `deepseek_run` / `deepseek_check` with `wait_seconds` above ~60 times out at the bridge
-  and the bridge then forgets the `job_id`. **Never exceed 55.** Short waits to capture the
-  `job_id`, then poll.
-- Kaggle: username **g112211**. Select-all is `Meta+a`. The editor is in an iframe —
-  locators do not reach it; use `tab.click(x,y)` plus `keyboard.insertText`. Clone BioFlow
-  into `/tmp` in the notebook rather than typing long scripts.
-- **How to launch a Kaggle run (this worked, use it again):** open the previous notebook,
-  `⋮ → Copy & edit notebook` (the fork **endpoint** 404s, the menu item does not), rename
-  via the title textbox, add inputs via `Add Input` — private notebooks need the
-  **"Your Work"** filter, the "Notebook" filter alone returns 0 results — click into the
-  cell, `Meta+a`, `insertText`, check `Settings → Accelerator`, then
-  `Save Version → Save & Run All (Commit)`. To rerun after a BioFlow push, just open
-  `/edit` and Save Version again; the cell re-clones HEAD.
-- The run log is readable from the Logs tab by `page.evaluate` over the element containing
-  the most timestamp-shaped strings; the ariaSnapshot does **not** capture the log rows.
-- A delayed firing can overlap the next. `git fetch` right before a push.
+`protein_liability` (the Atlas paper), the CD38 Table 2 wording, cognate covariates, the exposure
+ledger, isotype reruns, manuscript v6.3. The user has not raised these.
 
-## Pushed this run
+## Repo
 
-BioFlow `b929160` → **`485887b`**.
+BioFlow (public): https://github.com/DK-Lazy/BioFlow
