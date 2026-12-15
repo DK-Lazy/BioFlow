@@ -101,8 +101,12 @@ def read_arm(arm, x9dir, out, trainer_probe_suffix=None):
 
     if arm == "C":
         comps = [per[s]["meta"]["composition"] for s in SEEDS]
-        bad = [s for s, c in zip(SEEDS, comps) if not c or len(set(
-            tuple(sorted(c["per_type_counts"].items())) for _ in [0])) != 1]
+        # Within-draw equality of the per-type counts is asserted inside the GPU
+        # script (steps/x9_composition_and_site.py) before training; only one counts
+        # dict per draw reaches the JSON, so it cannot be re-checked here. Across
+        # draws the quota vector is MEANT to differ (S_D is redrawn each seed).
+        # The only thing this file can check is that a composition report exists.
+        bad = [s for s, c in zip(SEEDS, comps) if not c or not c.get("per_type_counts")]
         n_cells = [c["n_common"] for c in comps]
         ntypes = [len(c["types_shared"]) for c in comps]
         log(f"  guard: composition matched per draw -- cells/query "
