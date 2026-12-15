@@ -33,8 +33,8 @@ returning a job id, and the Mac went offline right after, so:
 - it writes `~/DeepSeek-Harness-Tasks/x0_feature_types/feature_types.json`
   and `run_log.txt` in the same folder
 
-**There is a second probe.** This scheduled task fired twice at 03:30 UTC and
-two sessions worked the same hour without seeing each other. The other one
+**There is a second probe.** Two sessions worked this same hour without seeing
+each other. The other one
 reached the same diagnosis and dispatched its own probe a few minutes later:
 
 ```
@@ -99,10 +99,21 @@ not remove, both now fixed and tested:
   half of why run 5's `n_hits: 5` read like corroboration. Hits are now
   de-duplicated by the name matched, so the count means distinct names.
 
-## About this task firing twice
+## Why two sessions ran this hour
 
-Both 03:30 UTC sessions did the same diagnosis, the same fix and the same
-dispatch, in parallel, and neither could see the other. The work was wasted
-once and the probe was dispatched twice against a host that rate-limits. Worth
-checking whether two scheduled tasks exist with the same prompt, and deleting
-one, before the next hour repeats it.
+**There is only one scheduled task** (`trig_01Wy4tjwRnC5m3GCsKjcFu4v`, cron
+`32 * * * *`). Do not delete anything. What happened is that the **02:32
+firing was delivered ~58 minutes late, at 03:30:06**, and the on-time 03:32
+firing opened a second session two minutes later. Two sessions, one task, same
+hour, neither able to see the other.
+
+Both did the same diagnosis and the same fix, and both dispatched a probe at a
+host that rate-limits. The duplicated reasoning cost an hour; the duplicated
+probe may have cost the probe.
+
+This is worth knowing because it can happen again whenever a run is delayed:
+the backlogged firing and the next scheduled one overlap. The defence is this
+file. A session that reads the handoff first, and checks `git log` against the
+head the prompt names before trusting it, finds the other session's work
+instead of redoing it. Checking `git fetch` again just before a push is what
+caught it this time -- the push was rejected rather than the work lost.
