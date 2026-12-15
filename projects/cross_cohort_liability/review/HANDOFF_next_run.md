@@ -14,27 +14,31 @@ The scheduled task's own prompt is stale by three days. Read this file and `git 
   with the held-out protein zeroed; B: scVI RNA-only latent → ridge). It imports its helpers
   from x2, so both files must stay present. It is running now; see below.
 
-## The live thing
+## Nothing is running
 
-**x3 is RUNNING on Kaggle GPU T4 x2**, started 2026-12-15 ~08:20 UTC, in its own notebook
-`g112211/x3-rna-only-imputability-leak-removed` (a fork of the x2 notebook, so the x1 output
-is attached the same way). It runs `--dry-run` then both arms. Two arms plus a ridge is
-longer than x2's 25 min; budget ~an hour. **Read its Logs first; do not launch another.**
+x1 and x2 have both landed. Read `review/x1_acceptance_20261215.md` and
+`review/x2_first_run_20261215.md` — the second has both the first (wrong) and the corrected
+numbers, and says why the first was wrong.
 
-A separate firing also has `notebook7f192fac9f` **v4** running — that is x2 with only the
-Spearman-Brown ceiling fixed. It is still leaked and its numbers are still not usable. Let it
-finish, but do not build on it.
+**Where it stands:** Stephenson now has 107 markers with a ceiling-normalised imputability
+(Kaggle `notebook7f192fac9f` v4, output `x2_imputability.json`). The donor count is settled
+from the file: **130 patients, 143 samples, 647 366 cells** — the paper's 120 does not
+describe this matrix. `IGHM` and `IGHD` both survived the dispersion cut, so IgM and IgD are
+in and the count is 107, not 105.
 
-Read the two CONTROL lines in the x3 log before anything else:
+## Next, in order
 
-1. `CONTROL depth`  — Spearman(r, mean counts). x2 leaked at **+0.791**. If it is still
-   above ~+0.5 the leak is not fixed and the run is rejected again.
-2. `CONTROL atlas`  — Spearman(atlas `rna_r`, r) over the 14 shared markers. x2 was
-   **−0.675**. It must be **positive**. Negative again means the quantity is still wrong.
-
-Only if both move does `x3_imputability.json` mean anything. Then `CONTROL arms agree`
-decides which arm is the measurement: if A ≈ B keep totalVI, if A is inflated relative to B
-use B and say why.
+1. **The missing-protein audit.** scvi warned that some of the 107 markers are all-zero in
+   some of the 143 samples. Count which and how many. This is the panel-version question
+   finally showing up in the data, and a marker absent from a subset of donors loads onto
+   the cohort term the paper is trying to measure. `override_missing_proteins` was
+   deliberately left unset.
+2. **The COVID/control split**, read from `Status_on_day_collection_summary` in
+   `cell_meta.tsv`. 130 patients, split unknown.
+3. **Babdor.** The same ceiling-normalised measurement on the second cohort, then the
+   comparison against Stephenson and against the 42 reliable markers in
+   `projects/protein_liability/results/rna_atlas_reliable_markers.tsv`. That comparison is
+   the paper.
 
 ## Settled — do not repeat or re-open
 
