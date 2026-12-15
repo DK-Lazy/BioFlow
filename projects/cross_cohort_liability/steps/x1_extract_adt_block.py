@@ -186,14 +186,23 @@ def pass2_extract(grp, split: dict, keep_genes: np.ndarray, n_cells: int,
         val = np.asarray(data[lo:hi], dtype=np.float32)
         rows = np.repeat(np.arange(r0, r1), np.diff(indptr[r0:r1 + 1]))
 
+        # bincount, not np.add.at: this matrix has ~10^9 stored values, and np.add.at
+        # runs an unbuffered scatter that takes hours at that size. bincount over the
+        # chunk-local row index is the same sum in a vectorised pass.
+        width = r1 - r0
         m_ab = ab_col[idx] >= 0
         if m_ab.any():
             adt[rows[m_ab], ab_col[idx[m_ab]]] = val[m_ab]
-            np.add.at(total_adt, rows[m_ab], val[m_ab].astype(np.float64))
+            total_adt[r0:r1] += np.bincount(rows[m_ab] - r0,
+                                            weights=val[m_ab].astype(np.float64),
+                                            minlength=width)
         m_g = is_gene[idx]
         if m_g.any():
-            np.add.at(total_rna, rows[m_g], val[m_g].astype(np.float64))
-            np.add.at(n_genes_det, rows[m_g], 1)
+            total_rna[r0:r1] += np.bincount(rows[m_g] - r0,
+                                            weights=val[m_g].astype(np.float64),
+                                            minlength=width)
+            n_genes_det[r0:r1] += np.bincount(rows[m_g] - r0,
+                                              minlength=width).astype(np.int32)
         m_keep = gene_col[idx] >= 0
         kept_rows = rows[m_keep]
         sub_idx.append(gene_col[idx[m_keep]].astype(np.int32))
