@@ -70,6 +70,35 @@ Two things this run cannot do, which belong in the limitations and not in a draw
    disjoint healthy set. The state arm therefore has one query where the within-state arm
    has two, and cannot be replicated inside this run.
 
+x6b: the replicate design, pre-registered 2026-12-15 AFTER v2 returned
+--------------------------------------------------------------------------
+v2 ran clean and its pre-registered verdict was `uninterpretable_yardstick_too_low`:
+the in-run yardstick was +0.883, below the 0.90 floor imported from x5, so the state
+headline (+0.875) says nothing on its own. That verdict STANDS and is not reinterpreted
+here. What it exposes is that the floor was set from a SINGLE x5 draw (+0.953) over all
+130 donors, while x6 draws its four sides from the 90 COVID donors only; x4b's median at
+K=18 was +0.931. One draw cannot tell a low floor from an unlucky one.
+
+So --seeds runs the whole geometry R times with independent donor draws, and the readout
+changes from an absolute band to a DIFFERENCE, fixed here before seeds 1..R-1 exist:
+
+    g_s = yardstick_s - state_s            per seed s; x5's comparable gap is +0.206
+
+  * mean(g) < 0.05 AND max(g) < 0.206 - 0.10  -> donor disease state does NOT account for
+    x5's cohort gap; that gap is clone + protocol + site, i.e. the ASSAY.
+  * mean(g) >= 0.10                            -> state is a substantial part of x5's gap
+    and x5's cohort claim downgrades to cohort-or-case-mix.
+  * otherwise                                  -> partial / ambiguous, reported as such.
+
+The gap is a difference in differences: both arms share the estimator, the geometry, the
+marker set and the seed, so the yardstick carries the noise floor and divides out of it.
+That is why it survives a low floor when the absolute band does not.
+
+SECONDARY, also fixed now: the distribution of yardstick_s across seeds. If its median is
+below 0.90, then the 0.90 floor is a property of x5's all-130-donor draw and not of this
+geometry -- that is a measured fact about the DESIGN to report in the methods, and it is
+still not a licence to re-read v2's headline.
+
 Nothing here re-opens a frozen decision. Markers, cognate genes, the ceiling, arm B and
 the 14-epoch budget all come from x2/x3/x4/x5 unchanged. The marker partition is computed
 against cohort 2's gene presence exactly as x5 did -- not because cohort 2 is used here
@@ -161,7 +190,7 @@ def pick_control_side(donors, counts_by_donor, K, target_cells):
     return keep, total - sum(counts_by_donor[dl[i]] for i in best)
 
 
-def main():
+def build_parser():
     ap = argparse.ArgumentParser()
     ap.add_argument("--c1-dir", default="/kaggle/input/x1")
     ap.add_argument("--c2-dir", required=True,
@@ -177,8 +206,18 @@ def main():
     ap.add_argument("--donors-per-side", type=int, default=18,
                     help="K; 18 both matches x5 and is all the healthy supply allows")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seeds", default="0,1,2",
+                    help="comma separated seeds; each is an independent donor draw of the "
+                         "whole geometry. Three is the default because v2 showed one draw "
+                         "cannot tell a low noise floor from an unlucky one. Seed 0 "
+                         "reproduces v2 exactly, which is a free reproducibility check. "
+                         "Pass a single value for the old one-draw behaviour.")
     ap.add_argument("--dry-run", action="store_true")
-    a = ap.parse_args()
+    return ap
+
+
+def run_once(a, suffix=""):
+    """One independent donor draw of the whole geometry. Returns None on --dry-run."""
     rng = np.random.default_rng(a.seed)
     os.makedirs(a.outdir, exist_ok=True)
     K = a.donors_per_side
@@ -288,9 +327,9 @@ def main():
                    "markers": {"clean": [t["marker"] for t in clean],
                                "partial": [t["marker"] for t in partial],
                                "absent": [t["marker"] for t in absent]}},
-                  open(os.path.join(a.outdir, "x6_plan.json"), "w"), indent=2)
+                  open(os.path.join(a.outdir, f"x6_plan{suffix}.json"), "w"), indent=2)
         log("dry run: state partition and splits settled, stopping before any training")
-        return 0
+        return None
 
     # --- matrices -------------------------------------------------------------------------
     adt1, genes1 = load_matrices(a.c1_dir, n1_meta, c1_adt_names, c1_gene_names)
@@ -315,7 +354,7 @@ def main():
            "controls": {}, "results": {}}
 
     def dump():
-        with open(os.path.join(a.outdir, "x6_disease_state.json"), "w") as fh:
+        with open(os.path.join(a.outdir, f"x6_disease_state{suffix}.json"), "w") as fh:
             json.dump(out, fh, indent=2)
 
     def headline(name, va, vb, label_a, label_b):
@@ -415,7 +454,79 @@ def main():
     for d in rows[-10:][::-1]:
         log(f"  {d['marker']:16s} y1={d['r_y1_covid']:+.3f} y2={d['r_y2_covid']:+.3f} "
             f"state={d['r_state_healthy']:+.3f}")
-    log("wrote x6_disease_state.json")
+    log(f"wrote x6_disease_state{suffix}.json")
+    return {"seed": a.seed, "yardstick": yard, "state": s_head, "gap": yard - s_head,
+            "verdict": verdict, "h_cells": int(h_cells),
+            "covid_side_cells": [int(x) for x in covid_cells],
+            "subsets": {k: sorted(v) for k, v in subsets.items()}}
+
+
+X5_GAP = 0.206
+
+
+def main():
+    a = build_parser().parse_args()
+    seeds = [int(x) for x in a.seeds.split(",") if x.strip()] or [a.seed]
+    os.makedirs(a.outdir, exist_ok=True)
+    per = []
+    for i, sd in enumerate(seeds):
+        a.seed = sd
+        log("#" * 78)
+        log(f"SEED {sd}  ({i + 1} of {len(seeds)}) -- independent donor draw")
+        log("#" * 78)
+        r = run_once(a, suffix=(f"_seed{sd}" if len(seeds) > 1 else ""))
+        if r is None:
+            continue
+        per.append(r)
+    if not per:
+        return 0
+    if len(per) == 1:
+        return 0
+
+    gaps = [p["gap"] for p in per]
+    yards = [p["yardstick"] for p in per]
+    states = [p["state"] for p in per]
+    mg = float(np.mean(gaps))
+    log("")
+    log("#" * 78)
+    log(f"REPLICATES over {len(per)} independent donor draws")
+    log("#" * 78)
+    for p in per:
+        log(f"  seed {p['seed']}: yardstick {p['yardstick']:+.3f} | state {p['state']:+.3f}"
+            f" | gap {p['gap']:+.3f}   [{p['verdict']}]")
+    log(f"  yardstick: mean {np.mean(yards):+.3f}  median {np.median(yards):+.3f}  "
+        f"min {min(yards):+.3f}  max {max(yards):+.3f}")
+    log(f"  state    : mean {np.mean(states):+.3f}  min {min(states):+.3f}  max {max(states):+.3f}")
+    log(f"  GAP      : mean {mg:+.3f}  min {min(gaps):+.3f}  max {max(gaps):+.3f}"
+        f"   (x5's comparable gap = {X5_GAP:+.3f})")
+    log("")
+    log("PRE-REGISTERED REPLICATE READ (fixed in the docstring before seeds 1.. existed):")
+    log("   mean(gap) < 0.05 and max(gap) < 0.106  -> state does NOT account for x5's gap")
+    log("   mean(gap) >= 0.10                      -> state is a substantial part of it")
+    log("   otherwise                              -> partial / ambiguous")
+    if mg < 0.05 and max(gaps) < X5_GAP - 0.10:
+        verdict = "state_does_not_explain_x5__gap_is_assay"
+    elif mg >= 0.10:
+        verdict = "state_substantial__x5_downgrades_to_cohort_or_case_mix"
+    else:
+        verdict = "partial_or_ambiguous"
+    log(f"   -> {verdict}")
+    med_y = float(np.median(yards))
+    floor_note = ("the 0.90 floor imported from x5's single all-130-donor draw is NOT a "
+                  "property of this COVID-only geometry; report as a design fact"
+                  if med_y < 0.90 else
+                  "the 0.90 floor holds in this geometry; v2's low yardstick was a draw")
+    log(f"   SECONDARY yardstick median {med_y:+.3f}: {floor_note}")
+    log("   v2's own verdict (uninterpretable_yardstick_too_low) is unchanged by this.")
+    with open(os.path.join(a.outdir, "x6b_replicates.json"), "w") as fh:
+        json.dump({"seeds": seeds, "per_seed": per,
+                   "gap": {"mean": mg, "min": min(gaps), "max": max(gaps), "all": gaps},
+                   "yardstick": {"mean": float(np.mean(yards)), "median": med_y,
+                                 "min": min(yards), "max": max(yards), "all": yards},
+                   "state": {"mean": float(np.mean(states)), "all": states},
+                   "x5_gap": X5_GAP, "prereg_verdict_replicates": verdict,
+                   "yardstick_floor_note": floor_note}, fh, indent=2)
+    log("wrote x6b_replicates.json")
     return 0
 
 
