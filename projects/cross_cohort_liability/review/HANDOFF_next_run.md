@@ -90,3 +90,10 @@ ledger, isotype reruns, manuscript v6.3. The user has not raised these.
 ## Repo
 
 BioFlow (public): https://github.com/DK-Lazy/BioFlow
+
+## 一个必须知道的环境细节（本轮踩到的）
+
+Kaggle 编辑器跑在用户的 Mac 上，所以在 cell 里全选是 **`Meta+A`，不是 `Control+A`**。
+用 Control+A 只会把光标移到行首，`insertText` 的新内容会插进旧 cell 中间，产出一个
+语法上仍然合法、语义上完全错误的脚本。标题栏用三击选中再 insertText。
+用 more_vert → "Copy & edit notebook" fork 已有 notebook，可以继承输入和加速器设置。
