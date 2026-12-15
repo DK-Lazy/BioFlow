@@ -1,119 +1,91 @@
-# Handoff for the next hourly run (written 2026-12-15 03:5x UTC)
+# Handoff for the next run (written 2026-12-15 04:0x UTC)
 
-The scheduled task's own prompt is stale: it still describes three jobs as "in
-flight" and names an old repository head. Read this file, not that prompt.
+The scheduled task's own prompt is stale. Read this file first, and check
+`git log` against whatever head the prompt names before trusting it.
 
-## Settled, do not repeat
+## Settled — do not repeat any of this
 
-- **DeepSeek `nt_fetch_20261214`** -- finished, accepted. See
-  `nt_fetch_acceptance_20261214.md`.
-- **DeepSeek `citeseq_census`** -- finished, accepted. 124 confirmed rows,
-  69 unconfirmed. COMBAT came out of it.
-- **Kaggle x0 v1-v4** -- failed. `x0_run_log_20261214.md`. Never use
-  `--remote` with `visititems` against EBI again.
-- **Kaggle x0 v5** -- **succeeded**, 3h 03m, one attempt, sha256 recorded.
-  The file is fine; our reader was not. `x0_v5_verdict_20261215.md`.
+- **DeepSeek `nt_fetch_20261214`** — finished, accepted. `nt_fetch_acceptance_20261214.md`.
+- **DeepSeek `citeseq_census`** — finished, accepted. 124 confirmed, 69 unconfirmed. COMBAT came out of it.
+- **Kaggle x0 v1–v4** — failed on access pattern. `x0_run_log_20261214.md`. Never `--remote` with `visititems` against EBI.
+- **Kaggle x0 v5** — download succeeded, 3h 03m, sha256 recorded. `x0_v5_verdict_20261215.md`.
+- **The ADT question — ANSWERED, yes.** `x0_answered_adt_present_20261215.md`.
+  `var/__categories/feature_types` = ["Antibody Capture", "Gene Expression"];
+  `var/feature_types` codes: 192 antibodies, 24,737 genes; antibodies are
+  contiguous at var positions 24737–24928. The paper's Supplementary Table 1
+  independently lists 192 antibodies. Two routes, same number.
+- **The 192 antibody names** are in `x0_feature_types_probe/adt_names.txt`
+  (`AB_CD80`, `AB_PDCD1LG2`, `AB_Mouse IgG1_K_Iso`, …), with positions in
+  `adt_positions.tsv`. One HTTP request was needed; the rest came from
+  `block_cache/`. Do not re-fetch them.
+- **Positional join between file names and paper table — TESTED AND FAILED.**
+  `panel_crosswalk/positional_check.md`. Agreement holds only to position 41;
+  24 exact, 6 alias, 162 differ. File isotypes at 42–45, paper isotypes at
+  189–192 — disjoint. Do not try to repair this alignment by shifting.
 
-## The one open question, unchanged since run 1
+## The number that is now wrong
 
-Does `covid_portal_210320_with_raw.h5ad` carry per-cell ADT counts?
-
-Decide it on the two labels in `var/__categories/feature_types` and the count
-of features under each. Nothing else decides it. Name scans have now produced
-five false positives and zero real hits.
+The **115-marker overlap must not be quoted for the file.** It was computed
+against the paper's Supplementary Table names, and the matrix stores different
+names in a different order. Until the UniProt crosswalk below lands, this
+project has **no** established overlap figure for the deposited matrix.
 
 ## The live thing
 
-A DeepSeek Harness job was dispatched 2026-12-15 ~03:4x UTC to do a targeted
-remote Range read of exactly that field. The bridge call timed out before
-returning a job id, and the Mac went offline right after, so:
-
-- the job may have started, may have finished, or may never have run
-- its job id is lost; `deepseek_check` is not available for it
-- it writes `~/DeepSeek-Harness-Tasks/x0_feature_types/feature_types.json`
-  and `run_log.txt` in the same folder
-
-**There is a second probe.** Two sessions worked this same hour without seeing
-each other. The other one
-reached the same diagnosis and dispatched its own probe a few minutes later:
+A detached job is building the real crosswalk:
 
 ```
-~/DeepSeek-Harness-Tasks/x0_feature_types_probe/
-    probe_result.json
-    probe_summary.md
-job     job-f3508bcc
-session session-55b7df0a-7e21-4017-a1eb-9be90b2cf434
+~/DeepSeek-Harness-Tasks/panel_crosswalk/
+    build_crosswalk.py      launched with nohup, survives a harness restart
+    crosswalk_run.log       line-by-line progress, flushed
+    tokens.tsv
+    uniprot_cache/          one file per query, so a re-run repeats no request
+    uniprot_resolutions.tsv
+    our_panel_to_file.tsv   <- the deliverable
+    unresolvable_by_design.tsv
+    crosswalk_summary.md
 ```
 
-That one additionally asked for `E-MTAB-10026.sdrf.txt` (155 KB) and its
-library/assay columns, as corroboration for whether ADT libraries were
-deposited at all. Its job id survived, so `deepseek_check` can be tried on it.
+It resolves both naming systems to UniProt accessions through the EBI Proteins
+API, whose records carry an explicit **CD antigen** name — that is the bridge
+between `CD273` and `PDCD1LG2`, and it is stored as evidence per row rather
+than taken from anyone's memory. ~300 tokens, 0.5 s apart.
 
-So two probes were aimed at the same rate-limited host within minutes --
-exactly what the paragraph below warns against. If both came back empty, that
-contention is the first thing to suspect, not the method.
+**Read `crosswalk_run.log` and the output files before re-dispatching anything.**
+Two DeepSeek jobs have now been killed mid-flight by Claude desktop app
+restarts (the bridge forgets the job id — `deepseek_check` then answers
+`unknown job_id`), and in both cases the work itself was the thing at risk.
+That is why this one is detached: the app can restart without killing it.
 
-**First thing to do:** if the Mac is back, send DeepSeek one read-only job that
-lists **both** folders and prints whatever is in them. Do not re-dispatch any
-probe before looking -- it hits a rate-limiting host, and two probes at once is
-how run 4 died, and is what just happened again.
+If the log stopped partway, re-running `build_crosswalk.py` is cheap — the
+UniProt cache makes it resume rather than refetch.
 
-If the folder is absent, re-dispatch the probe. Keep the request count small:
-8 MB blocks, cached, retry with a pause, read only
-`var/__categories/feature_types`, `var/feature_types`, the tail of
-`var/_index`, and `obs/__categories/{Status,Site,patient_id}`. Never
-`visititems`, never `X`, never `layers/raw`.
+## Then, in order
 
-If the Mac stays offline, Kaggle v6 is the fallback: same notebook, CPU,
-Internet on, no `--remote`, BioFlow at the head that carries the legacy-layout
-fix. ~3 h, no GPU quota. Worth adding to that run: if the answer is yes, write
-the ADT submatrix and the obs table to `/kaggle/working`, so the 7 GB never
-has to move again.
+1. Extract the 192-column ADT block plus the obs table once on Kaggle (CPU) and
+   write them to `/kaggle/working`, so the 7.19 GB never moves again.
+2. The measurement step — per-marker ceiling-normalised RNA imputability on this
+   cohort, compared with our 42 reliable markers. **This is the GPU step.**
+   Quota is essentially untouched: 2.7233 h settled in total.
 
-## If the answer is no
+## If the crosswalk comes back too small
 
-Stephenson is out. Go to COMBAT: Ahern et al. 2022, CXG collection
-`8f126edf-5405-4731-8374-b5ce11f53e82`, 836,148 cells, 124 donors, blood. The
-CXG copy has ADT stripped; Zenodo record 6120249 is open and holds
-`COMBAT-CITESeq-DATA.h5ad` (6,409,089,483 bytes). Zenodo serves normally. The
-panel overlap would have to be recomputed from scratch against that panel.
+The pre-registered external-cohort threshold is 40 non-overlapping markers.
+If the accession join lands below that, the fallback is COMBAT: Ahern et al.
+2022, CXG collection `8f126edf-5405-4731-8374-b5ce11f53e82`, 836,148 cells,
+124 donors; the CXG copy has ADT stripped but Zenodo record 6120249 is open and
+holds `COMBAT-CITESeq-DATA.h5ad` (6,409,089,483 bytes). Zenodo serves normally.
 
-## Carried forward
+## Carried forward, unchanged
 
-- The 115-marker overlap is a **name** match, not a clone match. No cohort
-  swap fixes that; it is a limitation to state, not to engineer away.
-- Kaggle editor runs on a Mac: select-all is `Meta+a`. `Control+a` is
-  beginning-of-line and will corrupt the cell.
-- `deepseek_run` with `wait_seconds` of 45 still timed out at the bridge.
-  Use 10 and poll with `deepseek_check`.
-
-## One more guard on the hint scan
-
-Anchoring `ab_` removes the token that misfired in run 5. Two things it does
-not remove, both now fixed and tested:
-
-- **`protein` is still unanchored**, and `protein_coding` is a gene biotype
-  that appears all over ordinary var annotation. It would have been the next
-  `Swab_result`. `ADT_BENIGN` excludes it, in the hint scan and in `verdict()`.
-- **One name reachable five ways still counted five times.** That is the other
-  half of why run 5's `n_hits: 5` read like corroboration. Hits are now
-  de-duplicated by the name matched, so the count means distinct names.
-
-## Why two sessions ran this hour
-
-**There is only one scheduled task** (`trig_01Wy4tjwRnC5m3GCsKjcFu4v`, cron
-`32 * * * *`). Do not delete anything. What happened is that the **02:32
-firing was delivered ~58 minutes late, at 03:30:06**, and the on-time 03:32
-firing opened a second session two minutes later. Two sessions, one task, same
-hour, neither able to see the other.
-
-Both did the same diagnosis and the same fix, and both dispatched a probe at a
-host that rate-limits. The duplicated reasoning cost an hour; the duplicated
-probe may have cost the probe.
-
-This is worth knowing because it can happen again whenever a run is delayed:
-the backlogged firing and the next scheduled one overlap. The defence is this
-file. A session that reads the handoff first, and checks `git log` against the
-head the prompt names before trusting it, finds the other session's work
-instead of redoing it. Checking `git fetch` again just before a push is what
-caught it this time -- the push was rejected rather than the work lost.
+- The overlap is a match on **target identity**, never on antibody **clone**.
+  Two antibodies against the same protein can differ in clone and affinity,
+  which is a real confounder for a between-cohort comparison. No cohort swap
+  fixes it; it is stated as a limitation, not engineered away.
+- Kaggle editor on a Mac: select-all is `Meta+a`. `Control+a` is
+  beginning-of-line and corrupts the cell.
+- `deepseek_run` / `deepseek_check` with `wait_seconds` above ~60 time out at
+  the bridge while the job keeps running. Use a short wait and poll.
+- A delayed firing can overlap the next scheduled one, putting two sessions on
+  the same work. This file is the defence. Check `git fetch` again right before
+  a push.
