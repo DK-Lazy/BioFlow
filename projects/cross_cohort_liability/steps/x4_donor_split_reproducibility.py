@@ -100,7 +100,33 @@ def balanced_donor_split(donors, counts, rng):
 
 def fit_predict_armB(genes, gene_names, adt, kidx, obs, batch_key, fit_mask, score_mask,
                      max_epochs, tag):
-    """Arm B exactly as x3 defines it, but fitted only on `fit_mask` cells."""
+    """Arm B exactly as x3 defines it, but fitted only on `fit_mask` cells.
+
+    Why there is a surgery step here and not in x3
+    ----------------------------------------------
+    x3 held out random CELLS, so every held-out cell came from a `sample_id` the model had
+    already seen and `get_latent_representation` just worked. Holding out DONORS breaks
+    that: the scoring half's samples are categories absent from the trained model's
+    registry, and scvi refuses the transfer outright --
+
+        ValueError: Category AP1 not found in source registry.
+
+    This is not an accident of the split; it is the cross-cohort problem arriving early.
+    A second cohort is, by definition, entirely unseen batches. So the fix has to be the
+    one the cross-cohort step will also use, or the yardstick would be measured with a
+    different estimator than the thing it is meant to calibrate.
+
+    The fix is scArches surgery: `prepare_query_anndata` pads the registry with the unseen
+    categories and `load_query_data` freezes the reference weights, leaving only the new
+    batch embeddings free. Those are then fitted on the scoring half's **RNA alone**. The
+    reference latent space is unchanged, so the ridge -- which is still fitted only on the
+    fitting half's donors -- is applied in the space it was learned in.
+
+    This does not reintroduce the x2 leak. Protein never enters any model at any point:
+    not the reference fit, not the surgery, not the embedding of the scored cells. The
+    only thing taken from the scoring half is its gene counts, which is exactly what one
+    has for a new cohort.
+    """
     import anndata as ad, scvi
     import scipy.sparse as sp
     from sklearn.linear_model import Ridge
@@ -110,9 +136,22 @@ def fit_predict_armB(genes, gene_names, adt, kidx, obs, batch_key, fit_mask, sco
     scvi.model.SCVI.setup_anndata(tr, batch_key=batch_key)
     mod = scvi.model.SCVI(tr)
     mod.train(max_epochs=(max_epochs or None), early_stopping=True)
-    log(f"{tag}: scVI trained, {len(mod.history['elbo_train'])} epochs")
+    log(f"{tag}: scVI trained on {int(fit_mask.sum()):,} cells, "
+        f"{len(mod.history['elbo_train'])} epochs")
     z_fit = mod.get_latent_representation(tr)
-    z_sc = mod.get_latent_representation(rad[score_mask].copy())
+
+    q = rad[score_mask].copy()
+    n_new = len(set(q.obs[batch_key].astype(str)) - set(tr.obs[batch_key].astype(str)))
+    log(f"{tag}: scoring half carries {n_new} {batch_key} levels the model never saw; "
+        f"running scArches surgery on RNA only")
+    scvi.model.SCVI.prepare_query_anndata(q, mod)
+    qmod = scvi.model.SCVI.load_query_data(q, mod)
+    qmod.train(max_epochs=(max_epochs or None), early_stopping=True,
+               plan_kwargs={"weight_decay": 0.0})
+    log(f"{tag}: surgery fitted, {len(qmod.history['elbo_train'])} epochs "
+        f"(reference weights frozen; protein never entered)")
+    z_sc = qmod.get_latent_representation(q)
+
     y_fit = np.log1p(adt[fit_mask][:, kidx])
     rid = Ridge(alpha=1.0).fit(z_fit, y_fit)
     log(f"{tag}: ridge fitted on {int(fit_mask.sum()):,} cells; "
