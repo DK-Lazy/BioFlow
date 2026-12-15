@@ -243,12 +243,14 @@ def load_context(a):
     ctx["cnt"] = cnt
     dsite = {}
     for d, s in zip(ctx["donor"], ctx["site"]):
-        dsite.setdefault(d, set()).add(s)
+        dsite.setdefault(d, {})
+        dsite[d][s] = dsite[d].get(s, 0) + 1
     multi = {d: sorted(v) for d, v in dsite.items() if len(v) > 1}
     if multi:
         log(f"WARNING: {len(multi)} donors carry more than one Site label; arm S uses the "
-            f"donor's modal site and logs the ambiguity")
-    ctx["donor_site"] = {d: sorted(v)[0] for d, v in dsite.items()}
+            f"donor's modal site (most cells, ties alphabetical) and logs the ambiguity")
+    ctx["donor_site"] = {d: sorted(v.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+                         for d, v in dsite.items()}
     ctx["donor_site_ambiguous"] = multi
     by_site_case = {}
     for d in ctx["cases"]:
