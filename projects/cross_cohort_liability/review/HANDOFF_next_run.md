@@ -33,58 +33,62 @@ markers are *poorly* imputable and what reproduces is the ordering, not high imp
 0.97 is a ceiling a second cohort cannot architecturally reach, because a second cohort changes
 panel lot and protocol as well as people. This design cannot separate those.
 
-## Current work in flight
+## Cohort 2: inventoried, and it is smaller than anyone thought
 
-**DeepSeek job `job-9e16cf49`** (session `session-5368b9b2-f428-4b1c-8d56-1e73e8d107ec`),
-folder `~/DeepSeek-Harness-Tasks/cohort2_build/`. Started ~10:50 UTC. Builds the cohort-2
-inventory. Products: `samples.tsv`, `adt_inventory.tsv`, `donors.tsv`, `feature_check.md`,
-`summary.md`.
+Full verdict: `review/cohort2_inventory_verdict_20261215.md`. Evidence files, three of them
+sha256-verified byte-exact, in `cohort2/` with `cohort2/PROVENANCE.md`.
 
-Accept it only if: every one of the 26 DB8–DB14 ADT files has a row with shape/nnz/sha256 and
-failures are marked FAILED with an HTTP status rather than recorded as empty successes; the
-donor count is read off the GEO characteristics and not inferred from pool labels; and
-`feature_check.md` answers set-equality against the 140 `our_name` values rather than asserting
-a match.
+The panel side is perfect: 26/26 DB8-DB14 ADT files usable, 140/140 exact panel match in
+identical order, **all 107 markers reachable**, 7 isotype controls (not 8 - that was wrong).
 
-**The question it exists to answer** is (3b): are the DB8–DB14 donors the **same people** as the
-empty DB1–DB7 pools, or **different people**? Same people → the empty deposits cost only
-replicates and cohort 2 is near full strength. Different people → cohort 2 is roughly halved.
+The donor side is the problem. **Those 26 files cover 18 distinct donors**, and all 18 also
+appear in the empty DB1-DB7 pools, which hold 110 donors between them. They are the same people
+re-run. **The empty deposits cost 92 donors, not replicates.** Cohort 2 as deposited is 18 people.
 
-## The cohort-2 decision, now taken
-
-`review/cohort2_adt_rescue_20261215.md` deliberately left three options open pending x4. x4
-passed, so **option 1 is taken: build cohort 2 from pools DB8–DB14** — 26 ADT files with real
-counts, no 11 GB download.
-
-Reopen that decision only if the inventory comes back with too few donors to support n=107
-markers. The fallbacks, in order: the 11 GB Zenodo `.rds` (unrefuted, untested, never streamed);
-then the two CXG cohorts whose raw metadata is already on disk at
-`~/DeepSeek-Harness-Tasks/cohort2_locate/raw/` and needs no network.
-
-**Do not let the empty files through.** 28 of the 54 deposited ADT matrices (pools DB1–DB7) have
-140 correct feature names, full barcode lists, and **zero counts**. Feeding them in silently
-pushes every correlation toward zero — which looks exactly like the cohort effect this project is
-hunting. This is the single most dangerous trap in the project.
+18 is a well-evidenced lower bound, not a census: donor ids were parsed out of free-text
+`!Sample_description` "Pool of ..." lines because `characteristics_ch1` has no donor field, and
+the same GEO record's extract protocol says 14-16 individuals per pool where those lines name
+3-6. Settling it needs the metadata `.rds` or genotype demultiplexing.
 
 ## Next, in order
 
-1. **Accept or reject the inventory** against the criteria above.
-2. **Write and run x5, the cross-cohort step.** Same estimator as x4, no new machinery: fit the
-   reference on Stephenson, scArches-surgery onto GSE314416 using **RNA only**, score the cohort-2
-   cells, correlate the 107-marker (or however many survive the crosswalk) r-vector against x4's.
-   Compare that number to 0.97. The scArches path is already proven by x4 — x4's whole first
-   failure was discovering that the donor-blocked path and the cross-cohort path must be the
-   same path, and they now are.
+1. **Launch `steps/x4b_donor_count_power.py` on Kaggle GPU. This is the whole next run.**
+   It re-measures x4's yardstick inside Stephenson at K=18 and K=35 donors a side, three
+   replicates each, everything else pinned to x4 (same markers, same crosswalk, same
+   max_epochs, same arm-B RNA-only path). ~12 fits on 90k-180k cells, one T4 session.
+   It is written and committed; it has never been run, not even `--dry-run`.
+
+   **Why it comes before x5.** x4's +0.973 was measured at 65 donors a side. It says nothing
+   about 18. If the per-marker r-vector at 18 donors is mostly donor-set noise, a low
+   cross-cohort correlation would be a sample-size artefact wearing the costume of a cohort
+   effect - this project's recurring failure mode, and exactly what the empty ADT files would
+   have caused too.
+
+   **Pre-registered reading, fixed before the run:**
+   - yardstick at K=18 **high and tight** (>= 0.9, spread < 0.1) -> 18 donors suffice; go to x5.
+   - **materially below 0.973, or scattered across replicates** -> 18 donors cannot carry it.
+     Then: the 11 GB Zenodo `.rds` holding per-cell counts for the other 92 donors, or a
+     fallback cohort. **Not** running x5 anyway with a limitations paragraph.
+
+2. **Then x5, the cross-cohort step** - only if (1) clears. Same estimator: fit the reference on
+   Stephenson, scArches-surgery onto GSE314416 with **RNA only**, score cohort-2 cells, correlate
+   that r-vector against x4's, compare to the yardstick. x4 already proved this path; its whole
+   first failure was discovering that the donor-blocked path and the cross-cohort path must be
+   the same path.
+
 3. **Fix the disease-status confound when framing it.** Cohort 2 is all healthy; Stephenson is
    92 COVID + 28 control. The clean comparison is Stephenson *controls* vs GSE314416 healthy,
    with Stephenson COVID vs Stephenson control as the within-cohort disease contrast. x4 read out
    the Stephenson split; use it.
-4. **Cheap and worth doing: rerun x4 with a different `--seed`.** One split of 130 people gives
-   one number; the split-to-split variability of the yardstick itself is unmeasured, and that
-   number is going into the paper as *the* ceiling. The script already takes `--seed` (default 0).
-   I did not do this: the notebook source sits in a Kaggle iframe that locators cannot reach, so
-   it needs screenshot-and-blind-click editing, and I judged that a poor use of the round against
-   the inventory that was actually blocking. It is a ~28 min T4 run.
+
+4. **Still undone: the x4 seed replicate at K=65.** x4b measures split-to-split spread at 18 and
+   35, not at 65, where the headline 0.973 lives. `x4_donor_split_reproducibility.py --seed`
+   already exists (default 0).
+
+Why 1 was not launched this round: the Kaggle notebook editor sits in an iframe that Playwright
+locators cannot enter, so launching needs screenshot-and-blind-click editing. I spent the round
+on the inventory that was blocking the decision, and on writing x4b once the inventory changed
+what the next question was.
 
 ## Environment facts — tested, do not re-litigate
 
