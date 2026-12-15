@@ -152,13 +152,21 @@ def ceiling(counts, rng):
     molecules were actually counted. A marker with 3 counts a cell has a low ceiling no
     matter how predictable it is from RNA, and dividing by it is what stops this analysis
     from simply re-discovering library size.
+
+    The halves each carry half the marker's molecules, so their correlation is the
+    reliability of a HALF-depth measurement, not of the measurement actually being scored.
+    Spearman-Brown puts it back on full depth: r_full = 2r / (1 + r). Without it every
+    imputability came out above 1 -- the denoiser appeared to beat a ceiling that had been
+    set for an assay half as deep as the real one. Both numbers are returned so the
+    correction is visible rather than buried.
     """
     from scipy.stats import spearmanr
     c = np.rint(counts).astype(np.int64)
     a = rng.binomial(c, 0.5)
     b = c - a
-    r = spearmanr(np.log1p(a), np.log1p(b)).statistic
-    return float(r)
+    r_half = float(spearmanr(np.log1p(a), np.log1p(b)).statistic)
+    r_full = (2.0 * r_half / (1.0 + r_half)) if r_half > 0 else r_half
+    return r_full, r_half
 
 
 def main():
@@ -247,11 +255,11 @@ def main():
     for j, t in enumerate(inc):
         r_raw = float(spearmanr(np.log1p(obs_prot[:, j]),
                                 np.asarray(den_prot)[:, j]).statistic)
-        ceil = ceiling(obs_prot[:, j], rng)
+        ceil, ceil_half = ceiling(obs_prot[:, j], rng)
         results.append({
             "marker": t["marker"], "genes": t["genes"],
             "composite": t["composite"], "dropped_genes": t.get("dropped_genes", []),
-            "r_raw": r_raw, "ceiling": ceil,
+            "r_raw": r_raw, "ceiling": ceil, "ceiling_split_half_uncorrected": ceil_half,
             "imputability": (r_raw / ceil) if ceil and ceil > 0 else None,
             "mean_counts": float(obs_prot[:, j].mean()),
         })
