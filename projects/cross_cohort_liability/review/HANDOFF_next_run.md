@@ -1,91 +1,90 @@
-# Handoff for the next run (written 2026-12-15 04:0x UTC)
+# Handoff for the next run (written 2026-12-15 05:0x UTC)
 
-The scheduled task's own prompt is stale. Read this file first, and check
-`git log` against whatever head the prompt names before trusting it.
+The scheduled task's own prompt is stale: it describes three jobs that all finished on
+14 December. Read this file first, and check `git log` against whatever head the prompt
+names before trusting it. Head when this was written: `82ceeb0`, pushed to `main`.
 
-## Settled — do not repeat any of this
+## The live thing: Kaggle Version 6, running since ~04:52 UTC
 
-- **DeepSeek `nt_fetch_20261214`** — finished, accepted. `nt_fetch_acceptance_20261214.md`.
-- **DeepSeek `citeseq_census`** — finished, accepted. 124 confirmed, 69 unconfirmed. COMBAT came out of it.
-- **Kaggle x0 v1–v4** — failed on access pattern. `x0_run_log_20261214.md`. Never `--remote` with `visititems` against EBI.
-- **Kaggle x0 v5** — download succeeded, 3h 03m, sha256 recorded. `x0_v5_verdict_20261215.md`.
-- **The ADT question — ANSWERED, yes.** `x0_answered_adt_present_20261215.md`.
-  `var/__categories/feature_types` = ["Antibody Capture", "Gene Expression"];
-  `var/feature_types` codes: 192 antibodies, 24,737 genes; antibodies are
-  contiguous at var positions 24737–24928. The paper's Supplementary Table 1
-  independently lists 192 antibodies. Two routes, same number.
-- **The 192 antibody names** are in `x0_feature_types_probe/adt_names.txt`
-  (`AB_CD80`, `AB_PDCD1LG2`, `AB_Mouse IgG1_K_Iso`, …), with positions in
-  `adt_positions.tsv`. One HTTP request was needed; the rest came from
-  `block_cache/`. Do not re-fetch them.
-- **Positional join between file names and paper table — TESTED AND FAILED.**
-  `panel_crosswalk/positional_check.md`. Agreement holds only to position 41;
-  24 exact, 6 alias, 162 differ. File isotypes at 42–45, paper isotypes at
-  189–192 — disjoint. Do not try to repair this alignment by shifting.
+`notebook4a7660383a`, version name **"x1 extract ADT block"**, Accelerator **None** (CPU, so
+no GPU quota), internet on. It runs
+`projects/cross_cohort_liability/steps/x1_extract_adt_block.py` at head and takes roughly
+3-4 h: ~3 h of that is the 7.19 GB download, which v5 did in 3 h 03 m on a single stream.
 
-## The number that is now wrong
-
-The **115-marker overlap must not be quoted for the file.** It was computed
-against the paper's Supplementary Table names, and the matrix stores different
-names in a different order. Until the UniProt crosswalk below lands, this
-project has **no** established overlap figure for the deposited matrix.
-
-## The live thing
-
-A detached job is building the real crosswalk:
+Expected in `/kaggle/working`:
 
 ```
-~/DeepSeek-Harness-Tasks/panel_crosswalk/
-    build_crosswalk.py      launched with nohup, survives a harness restart
-    crosswalk_run.log       line-by-line progress, flushed
-    tokens.tsv
-    uniprot_cache/          one file per query, so a re-run repeats no request
-    uniprot_resolutions.tsv
-    our_panel_to_file.tsv   <- the deliverable
-    unresolvable_by_design.tsv
-    crosswalk_summary.md
+adt_counts.npy            647366 x 192 float32, ~497 MB
+gene_subset_csr.npz       ~2117 genes (2000 by dispersion + the cognate list), CSR
+adt_features.tsv          var position, name, nnz, mean for each of the 192
+gene_subset_features.tsv  column, var position, name, nnz, mean, var, requested flag
+cell_meta.tsv             647366 rows: the 25 obs columns + total_rna_counts,
+                          n_genes_detected, total_adt_counts
+x1_extract_receipt.json   sha256 of the source and of every output, shapes, timings
 ```
 
-It resolves both naming systems to UniProt accessions through the EBI Proteins
-API, whose records carry an explicit **CD antigen** name — that is the bridge
-between `CD273` and `PDCD1LG2`, and it is stored as evidence per row rather
-than taken from anyone's memory. ~300 tokens, 0.5 s apart.
+**Check these before trusting the run**, in this order:
 
-**Read `crosswalk_run.log` and the output files before re-dispatching anything.**
-Two DeepSeek jobs have now been killed mid-flight by Claude desktop app
-restarts (the bridge forgets the job id — `deepseek_check` then answers
-`unknown job_id`), and in both cases the work itself was the thing at risk.
-That is why this one is detached: the app can restart without killing it.
+1. `x1_extract_receipt.json` → `sha256_matches_x0_run5` must be `true`. That pins this
+   download to the one v5 recorded (`ec48f328…b334`). If it is false, the deposited file
+   changed and nothing downstream should be built on it until that is understood.
+2. `shape.n_antibody` must be 192 and `shape.n_gene` 24,737. Those come from
+   `var/feature_types`, re-read in this run rather than carried from x0.
+3. `adt.cells_with_any_adt`. The step exits 1 if this is 0, which would mean the antibody
+   columns are empty in `layers/raw`; the fix is `--layer X`, not a new cohort.
+4. `genes.requested_missing` — cognate genes that are not in `var/_index`. A long list here
+   means the gene symbols and the file's feature axis disagree, which is a crosswalk
+   problem, not an extraction problem.
 
-If the log stopped partway, re-running `build_crosswalk.py` is cheap — the
-UniProt cache makes it resume rather than refetch.
+If the run failed: the log is in the Kaggle Output/Logs tab. Do not re-download to
+diagnose; the receipt and the log say enough.
+
+## Settled on 15 December — do not repeat
+
+- **The panel crosswalk — DONE.** `review/x0_panel_crosswalk_verdict_20261215.md`.
+  112 of our 140 channels match a file feature (100 high-confidence, 12 needs-review);
+  105 of the 112 carry overlapping UniProt accessions, 7 rest on token identity alone.
+  Pre-registered threshold is 40, so **Stephenson stays and COMBAT is not needed.**
+- **The 115 figure is retired.** It described the paper's table, not the file. Do not quote
+  it again; 112 is the file's number.
+- The crosswalk outputs are in the repo at `projects/cross_cohort_liability/crosswalk/`,
+  carried over from the Mac by value and verified byte-identical by sha256. The builder,
+  the per-token resolutions and the UniProt response cache stay on the Mac under
+  `~/DeepSeek-Harness-Tasks/panel_crosswalk/` and are **not** backed up.
+- Everything in the 14 December handoff is still settled: the ADT answer, nt_fetch, the
+  citeseq census, the failed positional join, x0 v1-v5.
 
 ## Then, in order
 
-1. Extract the 192-column ADT block plus the obs table once on Kaggle (CPU) and
-   write them to `/kaggle/working`, so the 7.19 GB never moves again.
-2. The measurement step — per-marker ceiling-normalised RNA imputability on this
-   cohort, compared with our 42 reliable markers. **This is the GPU step.**
-   Quota is essentially untouched: 2.7233 h settled in total.
-
-## If the crosswalk comes back too small
-
-The pre-registered external-cohort threshold is 40 non-overlapping markers.
-If the accession join lands below that, the fallback is COMBAT: Ahern et al.
-2022, CXG collection `8f126edf-5405-4731-8374-b5ce11f53e82`, 836,148 cells,
-124 donors; the CXG copy has ADT stripped but Zenodo record 6120249 is open and
-holds `COMBAT-CITESeq-DATA.h5ad` (6,409,089,483 bytes). Zenodo serves normally.
+1. Accept or reject the x1 outputs against the four checks above.
+2. **The measurement step — the GPU one.** Per-marker ceiling-normalised RNA imputability
+   on this cohort via totalVI, compared against our 42 reliable markers. Inputs are
+   `adt_counts.npy` + `gene_subset_csr.npz` + `cell_meta.tsv`, which means the 7.19 GB
+   never moves again. GPU quota is essentially untouched: 2.7233 h settled in total.
+3. Before that step is written, two decisions have to be made and recorded, not assumed:
+   - **the cognate transcript for the 7 token-only markers** (HLA-ABC, HLA-DR, CD45RA,
+     CD45RO, IgM, IgD, CD158b). None of them is a single gene product. Either name the
+     transcript per marker with a stated reason, or exclude them and say so. They must not
+     silently inherit a gene.
+   - **the multi-gene markers** `AB_CD3` and `AB_CD8`: CD3D/E/G and CD8A/B. Same problem,
+     smaller. Analysable, but not interpretable as a clean single-gene readout.
 
 ## Carried forward, unchanged
 
-- The overlap is a match on **target identity**, never on antibody **clone**.
-  Two antibodies against the same protein can differ in clone and affinity,
-  which is a real confounder for a between-cohort comparison. No cohort swap
-  fixes it; it is stated as a limitation, not engineered away.
-- Kaggle editor on a Mac: select-all is `Meta+a`. `Control+a` is
-  beginning-of-line and corrupts the cell.
-- `deepseek_run` / `deepseek_check` with `wait_seconds` above ~60 time out at
-  the bridge while the job keeps running. Use a short wait and poll.
-- A delayed firing can overlap the next scheduled one, putting two sessions on
-  the same work. This file is the defence. Check `git fetch` again right before
-  a push.
+- The overlap is a match on **target identity**, never on antibody **clone**. Two
+  antibodies against the same protein can differ in clone and affinity, which is a real
+  confounder for a between-cohort comparison. No crosswalk and no cohort swap fixes it.
+  It is a stated limitation.
+- Cell counts per sample appear in no metadata anywhere; panel version is unknown.
+- `deepseek_run` / `deepseek_check` with `wait_seconds` above ~60 **times out at the
+  bridge, and the timeout kills the job**. This was proven twice on 15 December: a `nohup`
+  launch and a foreground launch both died around token 90 of 286. The working pattern is
+  a short `wait_seconds` (≤55) to capture the `job_id`, then `deepseek_check` to poll.
+- The DeepSeek sandbox is **workspace-write only**: it cannot write to
+  `~/Documents/deepseek-harness`, and `/bin/ps` is blocked. The Mac's Linux VM
+  (`device_bash`) sees only the mounted folders and cannot see
+  `~/DeepSeek-Harness-Tasks` at all. The two cannot exchange files through the
+  filesystem; print the file and re-write it, then verify the sha256.
+- Kaggle editor on a Mac: select-all is `Meta+a`. `Control+a` is beginning-of-line and
+  corrupts the cell.
+- A delayed firing can overlap the next scheduled one. Check `git fetch` right before a push.
