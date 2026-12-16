@@ -1,0 +1,83 @@
+{
+  "amendment": "review/p3_amendment_01_20261216.md",
+  "gates": {
+    "construct_gate": 0.3,
+    "construct_spearman": 0.6459984381691312,
+    "markers_dropped_per_pair": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "mean_pairwise_rho_normalised": 0.794538294245577,
+    "null_gate": 0.3,
+    "reliability_normalised": 0.9586819920473191,
+    "stability_gate": 0.3,
+    "usable_draw_pairs_normalised": 15
+  },
+  "n_markers_primary": 106,
+  "n_markers_total": 107,
+  "null_contrast": {
+    "ci95": [
+      -0.3887838297655419,
+      -0.03266497649932453
+    ],
+    "gate": 0.3,
+    "p1_unnormalised_null_frozen": 0.07724485197593997,
+    "rho": -0.21590044587752222
+  },
+  "pooling_order_comparison": {
+    "p2_frozen_value": 0.36870824271635416,
+    "p2_order_pooled_r_over_pooled_ceiling_rho_raw": 0.36870824271635416,
+    "p3_order_per_draw_ratio_then_mean_rho_raw": 0.39090611381212687
+  },
+  "prereg": "review/p3_prereg_per_draw_20261216.md",
+  "primary": {
+    "boot_resamples_skipped": 0,
+    "boot_seed": 20261216,
+    "ci95_corrected": [
+      0.21544669660170482,
+      0.5827407461478212
+    ],
+    "n_boot": 10000,
+    "reliability_totalvi_frozen_all_markers": 0.9646618221826307,
+    "reliability_totalvi_on_primary_set": 0.9637430218579017,
+    "rho_corrected": 0.4066816293213131,
+    "rho_raw": 0.39090611381212687,
+    "thresholds": {
+      "high": 0.4,
+      "low": 0.15
+    }
+  },
+  "ratio_guard": {
+    "ceiling_floor": 0.1,
+    "dropped_markers": [
+      "AB_GGT1"
+    ],
+    "max_drop": 25,
+    "min_usable_draws": 4,
+    "n_dropped": 1,
+    "usable_draws_median": 6.0,
+    "usable_draws_min": 3
+  },
+  "secondary": {
+    "mean_abs_d_norm_site": 0.09046628529607713,
+    "mean_ceiling_shift_S_D_minus_S_B": 0.015752255451713375,
+    "mean_ceiling_shift_T_minus_S_B": 0.2026842133956386,
+    "mean_d_norm_site": -0.007342022549084922,
+    "n_ceiling_shift_S_D_positive": 70,
+    "p1_reliability_model_free_frozen": 0.9753458531516007
+  },
+  "verdict": "depth_decomposition_inconclusive"
+}

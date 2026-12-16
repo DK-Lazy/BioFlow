@@ -29,9 +29,16 @@ markers the same way.
 |---|---|---|---|
 | **p1** | is the site re-ranking in the query cells, or in the fit-here-score-there geometry? | **`reranking_is_in_the_cells`** — ρ_corrected **+0.7464**, CI [+0.6224, +0.8431]; a model-free estimator that never transfers recovers totalVI's per-marker site shift | `review/p1_verdict_20261216.md`, frozen at `results/p1_*` |
 | **p2** | is that re-ranking just a change in per-marker ADT capture depth? | **`depth_decomposition_inconclusive`** — the strong depth hypothesis is excluded (both CIs entirely above the +0.15 bound) but +0.40 is not cleared; depth is a large part and provably not all of it | `review/p2_verdict_20261216.md`, frozen at `results/p2_*` |
-| **p3** | the two quantities p2 lacked: the reliability of the normalised estimator, and its within-site null | pre-registered, **not run** | `review/p3_prereg_per_draw_20261216.md` |
+| **p3** | the same question with the two quantities p2 lacked: the reliability of the normalised estimator, and its within-site null | **`depth_decomposition_inconclusive`** again — disattenuated ρ **+0.4067**, CI [+0.2154, +0.5827]; the null gate is cleared at **−0.2159** (no shared donor-swap artefact), `rel_norm` **+0.9587**, and v6 reproduced p1 **byte-identically** | `review/p3_verdict_20261216.md`, frozen at `results/p3_*` |
 
-p2's most load-bearing descriptive result: **100 of 107 markers are captured more deeply at the
-other site** (mean ceiling shift +0.2027), and ceiling-normalisation takes the *mean* readability
-shift from +0.0479 to −0.0059 while leaving the *dispersion* at +0.0909. The average uplift was
-depth. The re-ranking is what is left.
+**Where paper 2 stands.** The re-ranking is in the query cells (p1, decisively). It is *not*
+simply capture depth — that is excluded twice, at +0.15, by independent estimators. Whether what
+survives depth normalisation is strong enough to clear +0.40 is **unsettled, and the limit is the
+panel**: 107 markers give an interval 0.37 wide. Two pre-registered looks have been spent; a
+third on the same markers is forbidden by p3's pre-registration and would not narrow anything.
+
+The depth effect itself is real and is a **site** property: mean ceiling shift **+0.2027** across
+sites (100 of 107 markers deeper at the other site) against **+0.0158** within site — 13× larger.
+Normalisation removes the *mean* uplift (+0.0479 → −0.0073) and leaves the *dispersion* intact
+(+0.0905), and costs almost no reproducibility (`rel_norm` +0.9587 against +0.9753). The average
+uplift was depth; the re-ranking is what is left.
