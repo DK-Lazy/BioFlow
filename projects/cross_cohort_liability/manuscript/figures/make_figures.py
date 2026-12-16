@@ -22,6 +22,8 @@ from scipy.stats import spearmanr
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(os.path.dirname(HERE))
 EXTRACT = os.path.join(PROJ, "results", "x5_per_marker_107.tsv")
+X9_POOLED = os.path.join(PROJ, "results", "x9_per_marker_S.tsv")
+X9_DRAWS = os.path.join(PROJ, "results", "x9_draw_consistency_S.tsv")
 
 # label, gap, ci_low, ci_high (None = no marker-level CI recorded), run
 LADDER = [
@@ -107,10 +109,106 @@ def figure2(path):
     return rho_within, rho_cross
 
 
+def _tsv(path):
+    return [l.rstrip("\n").split("\t") for l in open(path)
+            if not l.startswith("#") and l.strip()][1:]
+
+
+def figure3(path):
+    """The site swap re-ranks the panel, and the re-ranking reproduces across donor draws.
+
+    Computed from results/x9_per_marker_S.tsv (pooled per-marker r) and
+    results/x9_draw_consistency_S.tsv (the same quantity per donor draw). Both are frozen
+    extracts whose source SHA-256s are in their headers. The script asserts that the pooled
+    table still reproduces the x9 arm-S control values (+0.9825 / +0.6699) and that the
+    per-draw table still reproduces the across-draw agreement reported in
+    review/x9_draw_consistency_verdict_20261216.md, and exits non-zero otherwise.
+    """
+    import itertools
+    import numpy as np
+
+    pooled = _tsv(X9_POOLED)
+    draws = _tsv(X9_DRAWS)
+    assert len(pooled) == 107 and len(draws) == 107, (len(pooled), len(draws))
+    assert [r[0] for r in pooled] == [r[0] for r in draws], "marker order differs"
+
+    ry1 = np.array([float(r[1]) for r in pooled])
+    ry2 = np.array([float(r[2]) for r in pooled])
+    rte = np.array([float(r[3]) for r in pooled])
+    yard = spearmanr(ry1, ry2).statistic
+    test = spearmanr(ry1, rte).statistic
+    # the x9 run's own control values, review/x9_verdict_20261215.md
+    assert abs(yard - 0.9825) < 5e-4, yard
+    assert abs(test - 0.6699) < 5e-4, test
+    assert abs((yard - test) - 0.3126) < 5e-4, yard - test
+
+    ds = np.array([[float(r[1 + s]) for s in range(6)] for r in draws]).T
+    dw = np.array([[float(r[7 + s]) for s in range(6)] for r in draws]).T
+    pair = lambda M: float(np.mean([spearmanr(M[a], M[b]).statistic
+                                    for a, b in itertools.combinations(range(6), 2)]))
+    rho_site, rho_null = pair(ds), pair(dw)
+    assert abs(rho_site - 0.8198) < 5e-4, rho_site
+    assert abs(rho_null - 0.1829) < 5e-4, rho_null
+
+    fig, axes = plt.subplots(1, 3, figsize=(10.6, 3.8))
+
+    for ax, other, rho, title in (
+        (axes[0], ry2, yard, "donor swap, same site\n(the null)"),
+        (axes[1], rte, test, "site swap, state held at COVID"),
+    ):
+        lim = (-0.08, 0.92)
+        ax.plot(lim, lim, color=MUTED, lw=0.8, ls=":")
+        ax.plot(ry1, other, "o", ms=4, alpha=0.65,
+                color=INK if rho > 0.9 else ACCENT, mec="none")
+        ax.set_xlim(*lim)
+        ax.set_ylim(*lim)
+        ax.set_title(f"{title}\n" + r"Spearman $\rho$ = " + f"{rho:.3f}", fontsize=9, loc="left")
+        ax.set_xlabel("per-marker readability, Newcastle reference", fontsize=8.5)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+        ax.grid(color="#eeeeee", lw=0.6)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("per-marker readability, query", fontsize=8.5)
+
+    ax = axes[2]
+    half = lambda M: (M[:3].mean(axis=0), M[3:].mean(axis=0))
+    for M, colour, lab in ((dw, MUTED, "donor swap (null)"), (ds, ACCENT, "site swap")):
+        a, b = half(M)
+        ax.plot(a, b, "o", ms=4, alpha=0.7, color=colour, mec="none", label=lab)
+    ax.axhline(0, color="#cccccc", lw=0.6)
+    ax.axvline(0, color="#cccccc", lw=0.6)
+    ax.set_xlabel("per-marker shift in readability, draws 0-2", fontsize=8.5)
+    ax.set_ylabel("the same, draws 3-5", fontsize=8.5)
+    ax.set_title("does the shift reproduce?\n"
+                 + r"mean pairwise $\rho$ = "
+                 + f"{rho_site:.2f} (site) vs {rho_null:.2f} (null)", fontsize=9, loc="left")
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    ax.grid(color="#eeeeee", lw=0.6)
+    ax.set_axisbelow(True)
+
+    fig.suptitle("The site swap re-orders the panel, and the re-ordering is reproducible",
+                 fontsize=10.5, x=0.01, ha="left")
+    fig.text(0.01, 0.015,
+             "Left and centre: the same 107 markers, same reference, two queries. Right: the "
+             "per-marker shift averaged over\nthree donor draws against the same quantity over "
+             "three disjoint draws. Post hoc, not pre-registered.",
+             fontsize=7, color=MUTED)
+    fig.tight_layout(rect=(0, 0.07, 1, 0.93))
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+    return rho_site, rho_null
+
+
 if __name__ == "__main__":
     f1 = os.path.join(HERE, "fig1_transfer_gap_ladder.png")
     f2 = os.path.join(HERE, "fig2_per_marker_transfer.png")
+    f3 = os.path.join(HERE, "fig3_site_reranking.png")
     figure1(f1)
     rw, rc = figure2(f2)
+    rs, rn = figure3(f3)
     print(f"fig1 -> {f1}")
     print(f"fig2 -> {f2}  (rho_within={rw:.6f}, rho_cross={rc:.6f}, both match the x5 controls block)")
+    print(f"fig3 -> {f3}  (across-draw rho: site={rs:.4f}, null={rn:.4f}; "
+          f"arm-S controls +0.9825/+0.6699 reproduced)")

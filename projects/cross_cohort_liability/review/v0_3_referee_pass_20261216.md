@@ -126,3 +126,20 @@ read the paper as claiming geography.
 It did not re-open anything on the closed list, did not add seeds, did not edit a recorded
 run output, and did not re-hash a frozen file. It is a read of the draft, plus one new
 post-hoc script that consumes only already-frozen inputs.
+
+---
+
+## Outcome, same run
+
+- **C1 RESOLVED, and the claim survived.** `steps/x9_draw_consistency.py` ran on Kaggle
+  `g112211/fork-of-x9-pool` v2 (CPU, 26.1 s). The site swap's per-marker shift agrees across
+  six disjoint donor draws at mean pairwise rho **+0.8198** (15/15 pairs positive) against
+  **+0.1829** for the matched within-site null, excess **+0.6369**. Noise is excluded. Two
+  qualifications were added to the draft: the matched null is not 0, and the state arm
+  re-orders the panel too (+0.3964, excess +0.5113). Read:
+  `review/x9_draw_consistency_verdict_20261216.md`.
+- **C2, C3, B1, B2, A1-A8, D1 all applied** in `manuscript/draft_v0.4.md`; D1 is
+  `figures/fig3_site_reranking.png`, built under the same assert-or-exit discipline as
+  Figure 2. Figures 1 and 2 regenerate byte-for-byte unchanged.
+- v0.1, v0.2 and v0.3 remain frozen as separate files. No recorded run output was edited and
+  no frozen file was re-hashed.
