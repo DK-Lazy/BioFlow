@@ -1,0 +1,131 @@
+{
+  "cell_floor_applied": true,
+  "cells": [
+    {
+      "S_B": 29612,
+      "S_D": 29612,
+      "T": 29612,
+      "floor": 29612,
+      "seed": 0
+    },
+    {
+      "S_B": 31814,
+      "S_D": 31814,
+      "T": 31814,
+      "floor": 31814,
+      "seed": 1
+    },
+    {
+      "S_B": 34432,
+      "S_D": 34432,
+      "T": 34432,
+      "floor": 34432,
+      "seed": 2
+    },
+    {
+      "S_B": 28296,
+      "S_D": 28296,
+      "T": 28296,
+      "floor": 28296,
+      "seed": 3
+    },
+    {
+      "S_B": 20035,
+      "S_D": 20035,
+      "T": 20035,
+      "floor": 20035,
+      "seed": 4
+    },
+    {
+      "S_B": 30664,
+      "S_D": 30664,
+      "T": 30664,
+      "floor": 30664,
+      "seed": 5
+    }
+  ],
+  "gates": {
+    "construct_gate": 0.3,
+    "construct_spearman_rMF_SB_vs_r_y1": 0.74488136523051,
+    "markers_dropped_per_pair_model_free": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "mean_pairwise_rho_model_free": 0.8683087909432471,
+    "pooled_d_mf_site_nan": 0,
+    "reliability_model_free": 0.9753458531516007,
+    "stability_gate": 0.3,
+    "undefined_marker_draws": [
+      [
+        "draw0/S_B",
+        "AB_GGT1",
+        "constant cognate sum"
+      ],
+      [
+        "draw2/S_B",
+        "AB_GGT1",
+        "constant cognate sum"
+      ],
+      [
+        "draw4/S_B",
+        "AB_GGT1",
+        "constant cognate sum"
+      ]
+    ],
+    "usable_draw_pairs_model_free": 15,
+    "usable_draw_pairs_totalvi": 15
+  },
+  "n_markers": 107,
+  "prereg": "review/p1_prereg_model_free_20261216.md",
+  "primary": {
+    "boot_resamples_skipped": 0,
+    "boot_seed": 20261216,
+    "ci95_corrected": [
+      0.6223648152783734,
+      0.843053081928796
+    ],
+    "ci_unreliable": false,
+    "n_boot": 10000,
+    "reliability_totalvi": 0.9646618221826307,
+    "rho_corrected": 0.7463650530509695,
+    "rho_raw": 0.7239659867944122,
+    "thresholds": {
+      "high": 0.4,
+      "low": 0.15
+    },
+    "verdict": "reranking_is_in_the_cells"
+  },
+  "secondary": {
+    "gap_model_free": 0.23190109524089408,
+    "gap_totalvi_frozen": 0.3125649013499482,
+    "mean_abs_d_mf_site": 0.09172958793406145,
+    "mean_abs_d_mf_within": 0.013580440338954346,
+    "mean_d_mf_site": 0.0479098186733663,
+    "null_contrast_spearman": 0.07724485197593997,
+    "spearman_ceiling_shift_vs_d_mf_site": 0.6533631144810831,
+    "spearman_ceiling_shift_vs_d_site_totalvi": 0.6827915907443328,
+    "test_model_free": 0.7556574384294364,
+    "yardstick_model_free": 0.9875585336703305
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}
