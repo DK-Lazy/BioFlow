@@ -31,6 +31,10 @@ markers the same way.
 | **p2** | is that re-ranking just a change in per-marker ADT capture depth? | **`depth_decomposition_inconclusive`** — the strong depth hypothesis is excluded (both CIs entirely above the +0.15 bound) but +0.40 is not cleared; depth is a large part and provably not all of it | `review/p2_verdict_20261216.md`, frozen at `results/p2_*` |
 | **p3** | the same question with the two quantities p2 lacked: the reliability of the normalised estimator, and its within-site null | **`depth_decomposition_inconclusive`** again — disattenuated ρ **+0.4067**, CI [+0.2154, +0.5827]; the null gate is cleared at **−0.2159** (no shared donor-swap artefact), `rel_norm` **+0.9587**, and v6 reproduced p1 **byte-identically** | `review/p3_verdict_20261216.md`, frozen at `results/p3_*` |
 
+**Draft.** `manuscript/draft_v0.1.md` (2026-12-16) assembles p1 + p2 + p3 into one argument.
+Every quoted statistic was re-checked against the frozen summaries before the draft was committed
+(32 of 32 match). Not yet done: hostile referee pass, figures, author list, journal target.
+
 **Where paper 2 stands.** The re-ranking is in the query cells (p1, decisively). It is *not*
 simply capture depth — that is excluded twice, at +0.15, by independent estimators. Whether what
 survives depth normalisation is strong enough to clear +0.40 is **unsettled, and the limit is the

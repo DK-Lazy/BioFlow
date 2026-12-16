@@ -1,0 +1,476 @@
+# Where a transfer gap lives: the site re-ranking of RNA-to-protein readability is in the query cells, and is not reducible to antibody capture depth
+
+**Draft v0.1 — 2026-12-16. Not submitted.** Every number below is traced to a recorded run and a
+pre-registered read; see `review/` for the pre-registration, amendment and verdict document of
+each experiment, `results/` for the frozen extracts, and `PROVENANCE` at the end of this file.
+Three pre-registered looks were taken and all three are reported here, in order, including the
+two that returned `inconclusive`.
+
+---
+
+## Abstract
+
+Methods that impute surface-protein abundance from single-cell RNA are benchmarked by *transfer*:
+fit on one set of cells, score on another, and read the per-marker drop in agreement. A companion
+study of one CITE-seq cohort (Stephenson et al., E-MTAB-10026) showed that swapping only the
+**collection site** — COVID-19 donors on both sides, one hospital against another, inside one
+study, one panel, one protocol — opens a gap of +0.313 against a within-site donor-swap null of
+≈ 0, and that this gap is a **re-ranking** of which markers look readable rather than a uniform
+loss: each marker moves ~2.9× its within-site null while the panel mean barely moves, and six
+donor sets sharing no donors agree on the re-ranking at ρ = 0.82. That result leaves two
+questions open, and both of them decide whether per-marker transfer numbers can be read at all.
+
+**Does the re-ranking live in the query cells, or in the fit-here-score-there geometry?** We
+re-measured per-marker readability with an estimator that has **no reference set, no fitting and
+no transfer** — a cognate-transcript Spearman computed inside each query set — on exactly the
+donor sets the transfer experiment used. It recovers the transfer estimator's per-marker site
+shift at Spearman ρ = +0.724 raw, **+0.746** after correcting both vectors for their own
+across-draw noise, 95% CI **[+0.622, +0.843]**, clearing a pre-registered +0.40 bound. The same
+correlation computed on the matched **within-site** donor swap is +0.077. The ordering is a
+property of the cells; the transfer design reports it rather than manufacturing it. Three
+quarters of the transfer design's headline gap (+0.232 of +0.313) is recoverable with no model
+at all.
+
+**Is that re-ranking simply a change in per-marker antibody capture depth?** In the frozen
+extract, the per-marker change in the ADT ceiling correlates with the per-marker site shift at
+ρ ≈ 0.65–0.68 — 40–47% of the rank variance. We therefore pre-registered two successive looks
+at depth. Normalising each marker's readability by its own ceiling leaves the two estimators
+agreeing at ρ = **+0.369**, CI [+0.181, +0.537] (partial ρ = +0.502, CI [+0.312, +0.661]); a
+second look that added the two quantities the first lacked — the reliability of the normalised
+estimator and its within-site null — gives disattenuated ρ = **+0.407**, CI [+0.215, +0.583].
+Both looks **exclude** the strong hypothesis that the re-ranking *is* capture depth (both
+intervals lie entirely above the pre-registered +0.15 bound) and neither clears +0.40. We report
+that pair **as the result**: depth is a large part of the site re-ranking and provably not all
+of it, and the limit on resolving the remainder is **panel width** — 107 shared markers give an
+interval 0.37 wide, while the normalised estimator's across-draw reliability is already +0.959,
+so no further analysis of these markers will narrow it.
+
+The depth effect is itself a **site** property: the mean per-marker ceiling shift is **+0.203**
+across sites (100 of 107 markers captured more deeply at the other site) against **+0.016** for a
+within-site donor swap — 13× larger. Ceiling normalisation removes the panel's *mean* uplift
+(+0.048 → −0.007) and leaves its *dispersion* untouched (+0.092 → +0.090). The average gain was
+depth; the re-ranking is what is left.
+
+---
+
+## 1. Introduction
+
+A transfer gap is the workhorse evaluation of RNA-to-protein imputation [Stoeckius2017; Hao2021;
+Zhou2020; Gayoso2021; Lakkis2022; Chen2024; Liu2025a]: fit a model on one group of cells, score
+it on another, and read the per-marker correlation between predicted and measured abundance.
+Benchmarks of the family evaluate degradation under sample, tissue, state and protocol shift
+[Li2025; Lance2022], and a companion study of ours adds the arm those designs omit — a
+within-study swap of the **collection site**, with disease state, antibody panel, protocol and
+study held fixed — and finds it to be the largest term, 2.2× the disease-state gap measured at
+the same sample size.
+
+The companion study's sharpest finding is not the size of that gap but its **shape**. Across a
+site swap, each marker's readability moves about 2.9× as far as it moves across a within-site
+donor swap, while the mean change stays near zero: *which* proteins look imputable changes, and
+the panel average does not. That re-ordering reproduces across six donor sets sharing no donors
+(mean pairwise ρ = +0.82 against +0.18 for the matched within-site null), so it is not estimation
+noise. The practical consequence is severe — no statistic that averages over a panel can see it,
+and a per-protein imputability ranking derived at one collection site does not transfer to
+another — and it rests on an estimator whose own geometry is under suspicion.
+
+This paper asks the two questions that decide what that re-ranking is.
+
+**Q1. Where does it live?** Two possibilities with opposite consequences. *In the cells:* the
+query donors genuinely differ in which proteins their RNA predicts, the transfer estimator is
+faithfully reporting it, and per-marker transfer numbers are real measurements of a site-specific
+state. *In the procedure:* fitting on one donor set and scoring another manufactures a
+reproducible marker ordering that is a property of the fit, not of the query cells — in which
+case per-marker conclusions from this design are artefacts however reproducible they look, and
+reproducibility across draws, the check a referee asks for, does not detect it.
+
+**Q2. Is it depth?** The ADT ceiling of a marker in a set of cells is the largest rank
+correlation the assay can support given how many molecules were actually counted. If one site
+captures a marker more deeply, that marker becomes more readable there for a reason that has
+nothing to do with whether its transcript predicts its protein. The companion study's own frozen
+secondaries put Spearman(ceiling shift, site shift) at +0.653 and +0.683 — 40–47% of the rank
+variance shared with a purely technical quantity. This is the first thing a referee asks, and it
+threatens the companion result and this one together.
+
+### 1.1 Related work
+
+The methods literature is surveyed in the companion study and is not repeated. Two strands bear
+directly on the present questions.
+
+**Reference-free readability.** Correlating a protein with its own cognate transcript is the
+oldest and weakest measurement in this area, and it is usually reported as a motivating
+observation rather than used as an instrument. We use it here precisely *because* it is weak: it
+has no reference set, no latent space, no fitted map, and therefore cannot express any property
+of the fit-here-score-there geometry. A positive agreement between it and a trained transfer
+estimator is strong evidence; a negative one is ambiguous between "the model invented the
+ordering" and "the reference-free estimator is too noisy to see it". We pre-registered that
+asymmetry before running, and the verdict landed on the strong branch.
+
+**Depth and ceilings in ADT data.** That antibody-derived tags carry per-marker, per-batch
+counting-depth structure is well established, and dedicated normalisation exists to harmonise it
+across studies [Zheng2025]; calibration work on the same transcript-to-protein mapping finds one
+intercept per sample absorbing 74–90% of between-sample variance [LiS2026]. The split-half
+ceiling we divide by is the within-study, within-marker version of that correction. What is new
+here is not the correction but the **decomposition**: asking how much of a reported transfer gap
+survives it, under a pre-registered bound, with the matched within-site null measured on the same
+normalised scale.
+
+### 1.2 What this paper adds
+
+1. A **reference-free replication** of a transfer estimator's per-marker site re-ranking on the
+   identical donor sets (ρ_corrected +0.746, CI [+0.622, +0.843]), with the matched within-site
+   null at +0.077. This is the control that distinguishes a measurement from a geometry.
+2. A **two-look, pre-registered depth decomposition** that excludes the strong depth hypothesis
+   twice, with estimators of different error structure, and clears neither +0.40 bound — reported
+   as the finding rather than resolved by a third look, which the pre-registration forbids.
+3. The observation that **ADT capture depth is a site property**, 13× larger across sites than
+   within, and that normalising it away removes the panel's mean uplift while leaving its
+   dispersion intact.
+4. A reproducibility statement stronger than this area's convention: the primary estimator was
+   re-run from a fresh clone in a second session two hours later and reproduced **byte for byte**,
+   bootstrap intervals included (identical SHA-256 on both outputs).
+
+---
+
+## 2. Results
+
+### 2.1 Design
+
+All three experiments run on the **same six disjoint donor draws** the companion study's site arm
+used (K = 10 donors per side, Newcastle → Cambridge, query sets cut to that study's recorded cell
+floors: 29,612 / 31,814 / 34,432 / 28,296 / 20,035 / 30,664 cells, with the reference-site query,
+the within-site null query and the other-site query equal in size in every draw), on the identical
+107-marker panel in the identical order. Each experiment's read — thresholds, verdict strings,
+guards, the single-run rule — was written to `review/*_prereg.md` and pushed to the public
+repository **before** the corresponding run was launched, and the verdict documents apply those
+rules verbatim. Where a pre-registration was not blind, it says in its own text exactly which
+numbers were in view when it was written; those declarations are reproduced in §5.
+
+### 2.2 A reference-free estimator recovers the transfer re-ranking (p1)
+
+For each marker *m* and query set *Q* we compute
+
+    r_MF(Q)_m = Spearman( log1p( Σ_{g ∈ G(m)} counts_g ), log1p( ADT counts_m ) )  over cells of Q
+
+with `G(m)` the cognate gene set frozen in the companion study's marker decision table (sets of
+size 1–3). There is no reference set, no model and no transfer. Per-marker values are pooled over
+the six draws by Fisher z, the same pooling the transfer arm uses, and the site shift is
+`d_MF_site = r_MF(T) − r_MF(S_B)`.
+
+| | |
+|---|---|
+| construct gate — Spearman(model-free r on S_B, transfer r on the same query) | **+0.7449** (gate > +0.30) — passes |
+| stability gate — across-draw reliability of `d_MF_site` (Spearman–Brown, six draws) | **+0.9753** (mean pairwise ρ +0.8683; gate > +0.30) — passes |
+| **primary** ρ(transfer `d_site`, model-free `d_MF_site`), raw | **+0.7240** |
+| **primary, disattenuated** | **+0.7464**, 95% CI **[+0.6224, +0.8431]** |
+| pre-registered bound | CI entirely above +0.40 → `reranking_is_in_the_cells` |
+| **verdict** | **`reranking_is_in_the_cells`** |
+
+15 of 15 draw pairs were usable in both arms and 0 of 10,000 bootstrap resamples were skipped.
+Disattenuation divides by √(rel_transfer × rel_MF) with rel_transfer = +0.9647 frozen from the
+companion study and rel_MF = +0.9753 measured here; the correction is small because both vectors
+are highly reliable, and it is the point of the design — an uncorrected low correlation cannot
+distinguish "the model invented the ordering" from "the reference-free estimator is too noisy to
+see it".
+
+**The ordering totalVI reports is a property of the query cells.** The companion study's
+re-ranking survives the one check that could have made it an artefact of transfer geometry.
+
+Two secondaries carry nearly as much weight as the primary:
+
+- **Model-free gap +0.2319** against the transfer gap's +0.3126. Three quarters of the transfer
+  design's headline number is recoverable with no model at all.
+- **Mean shift +0.0479 against mean |shift| +0.0917**, and a within-site mean |shift| of +0.0136.
+  The re-ranking-rather-than-attenuation signature the companion study found in the trained
+  estimator appears in the reference-free one too, on the same markers.
+
+### 2.3 The null contrast that makes §2.2 mean anything
+
+The same correlation computed on the **within-site donor swap** — identical estimators, identical
+pooling, no site change — is **+0.0772**. The two estimators do not share a generic donor-swap
+artefact; their agreement is specific to the site contrast. This control was pre-registered to be
+read *alongside* the primary rather than after it, because a high primary with a high null would
+have meant only that both estimators inherit structure from the same reference readability
+profile.
+
+### 2.4 Capture depth: a large part of the re-ranking, provably not all of it (p2)
+
+The ceiling of marker *m* in set *Q* is a split-half reliability of that marker's own counts —
+binomially halve the counts, correlate the halves on the log1p scale, and step the result back up
+to full depth by Spearman–Brown. Normalised readability and its site shift are
+
+    n_MF(Q)_m = r_MF(Q)_m / ceiling(Q)_m ,   d_norm_site_m = n_MF(T)_m − n_MF(S_B)_m
+
+| statistic | ρ | 95% CI | pre-registered component |
+|---|---|---|---|
+| **primary** — ρ(`d_norm_site`, transfer `d_site`), 107 markers | **+0.3687** | **[+0.1809, +0.5370]** | inconclusive |
+| **secondary** — the companion primary with ceiling shift partialled out | **+0.5024** | **[+0.3119, +0.6614]** | inconclusive |
+| reference — the unnormalised primary of §2.2 | +0.7240 / +0.7464 corrected | [+0.6224, +0.8431] | — |
+
+**Verdict `depth_decomposition_inconclusive`.** Both intervals cross +0.40 from below, so
+`reranking_survives_depth_normalisation` was not earned; both lie **entirely above** +0.15 (lower
+bounds +0.181 and +0.312), so `reranking_is_capture_depth` is **excluded**. An identity check
+recomputed the two frozen ceiling–shift correlations from the extract with 0.0 absolute deviation
+before any new statistic was computed, and the ratio guard dropped no marker.
+
+The descriptive half of this experiment — **no pre-registered threshold, and not to be quoted as
+a verdict** — is the more interesting one. **100 of 107 markers are captured more deeply at the
+other site**, mean ceiling shift **+0.2027**. Normalisation moves the *mean* site shift from
+**+0.0479 to −0.0059** while the *dispersion* does not move at all (+0.0917 → +0.0909).
+**The average uplift was depth; the re-ranking is what is left.**
+
+### 2.5 The second look, with the two quantities the first lacked (p3)
+
+p2's primary was a raw Spearman and therefore a lower bound: the across-draw reliability of the
+normalised estimator could not be computed from the frozen file, which holds pooled per-marker
+values only, and the normalised estimator had no within-site null. Inspection of the p1 script
+showed that it already computed per-draw correlations and ceilings for all three sets internally
+and wrote only the pooled columns — an **output gap, not a measurement gap**, closed by adding a
+`--per-draw-out` flag (+25 lines, nothing deleted) and re-running on CPU.
+
+| | value | 95% CI |
+|---|---|---|
+| primary, raw | +0.3909061 | — |
+| **primary, disattenuated** | **+0.4066816** | **[+0.2154467, +0.5827407]** |
+
+**`depth_decomposition_inconclusive`, a second time.** The point estimate now sits +0.0067 above
+the +0.40 bound and the interval still straddles it. The depth hypothesis is excluded a second time
+and more firmly (lower bound +0.215 against the +0.15 bound).
+
+Its gates are results in their own right:
+
+- **Stability.** `rel_norm` = **+0.9587** (15 of 15 draw pairs), against +0.9753 for the
+  unnormalised estimator. **Ceiling normalisation costs almost no reproducibility** — the
+  instrument is not the bottleneck.
+- **Construct.** +0.6460 (gate +0.30), against +0.7449 unnormalised. The drop is real and is
+  reported rather than smoothed over.
+- **Null.** Spearman(normalised within-site shift, transfer within-site shift) = **−0.2159**,
+  CI **[−0.3888, −0.0327]**, against a +0.30 gate: the normalised estimator and the transfer
+  estimator do **not** share a donor-swap artefact, which was p2's own declared largest hole.
+  Reported rather than glossed: that interval **excludes zero on the negative side**, where the
+  unnormalised null of §2.3 sat at +0.0772. A mild *anti*-correlation in the within-site contrast
+  is not the signature a shared artefact would leave, but it is not a clean zero either, and
+  **nothing in these data explains the sign**. It must not be described as "approximately zero".
+- **Ratio guard.** One marker was dropped by name, `AB_GGT1`, with 3 usable draws against the 4
+  required — the same marker the companion study logged as having a constant cognate sum in three
+  of six draws. The other 106 have all six.
+
+**Pooling order, reported side by side as the amendment requires.** Pooling r and dividing by
+pooled ceiling gives ρ_raw = +0.36870824271635416, identical to p2's frozen value; taking the
+ratio per draw and averaging gives +0.39090611381212687. The order change is worth +0.022 and is
+reported, not absorbed. That p2's primary is reproduced to the last digit by a different script
+reading a different file is a transcription check across 1,926 marker-draws.
+
+### 2.6 Capture depth is a property of the site, not of the donors
+
+| contrast | mean ceiling shift | markers captured more deeply |
+|---|---|---|
+| **other site − reference site** | **+0.2027** | 100 of 107 |
+| **within site, different donors** | **+0.0158** | 70 of 107 |
+
+The depth difference is **13× larger across sites than within**, on the same panel, the same
+protocol and the same study. Whatever the ceiling is tracking is a property of where the blood was
+collected and processed, not of which donors happened to be drawn — which is exactly why it has to
+be normalised away before the remainder can be called a re-ranking of biology.
+
+### 2.7 What is unsettled, and why a third look would not settle it
+
+Two pre-registered looks, the second with measurement error removed, landed on the same side of
+the same threshold with an interval 0.37 wide. **That width is set by the 107 markers**, not by
+the estimator: `rel_norm` is +0.9587, so there is almost no attenuation left to remove, and
+bootstrap resampling is over markers. Analysing these markers again — a third estimator, a
+different pooling, a partial correlation — cannot narrow it, and p3's pre-registration forbids a
+third look at this question on this panel. The honest statement of the result is therefore about
+power: **what survives depth normalisation is bounded away from zero and not resolvable to the
++0.40 bound on a 107-marker panel.** Widening the panel means a different cohort pair; the
+crosswalk for this pair is already near its ceiling at ~122 shared targets.
+
+### 2.8 Byte-identical reproduction
+
+The second CPU run re-executed the §2.2 estimator from a fresh clone of the repository in a
+separate session two hours later and re-emitted its two outputs. Against the copy frozen from the
+first run: `p1_model_free_S.tsv`, 9,913 bytes both times, SHA-256 `aae69b86…77d3c5` both times;
+`p1_summary.json`, 2,631 bytes both times, SHA-256 `b8a5de81…95df1a` both times. **Byte for byte,
+bootstrap confidence intervals included.**
+
+---
+
+## 3. Discussion
+
+### 3.1 What we claim
+
+For this estimator family, on this cohort and this site pair:
+
+1. **The per-marker site re-ranking is in the query cells.** An estimator with no reference set
+   recovers it at ρ_corrected +0.746 while the matched within-site null stays at +0.077. The
+   companion study's re-ranking is a measurement, not an artefact of fitting here and scoring
+   there. Equally: three quarters of its headline gap needs no model, so a reader who distrusts
+   the deep model can reproduce most of the effect with a correlation.
+2. **It is not capture depth.** Two pre-registered looks, with different error structures,
+   both put the depth-normalised association entirely above +0.15. The strong technical
+   explanation — the one every referee reaches for first, and the one the frozen secondaries
+   licensed at 40–47% of rank variance — does not account for the re-ranking.
+3. **Depth is nonetheless a large part of it, and depth itself is a site effect.** Normalisation
+   removes the mean uplift and leaves the dispersion; the ceiling shift is 13× larger across
+   sites than within. Any per-marker transfer reading that does not divide by a per-marker,
+   per-set ceiling is reporting a mixture whose average term is counting depth.
+4. **The residual is bounded, not resolved, and the bound is the panel.** We state the pair of
+   `inconclusive` verdicts as the result. This is what the pre-registrations were written to make
+   possible: two looks at one question, both reported, neither upgraded.
+
+### 3.2 What we are not claiming
+
+- **Not that depth is irrelevant.** The strong hypothesis is excluded; a substantial depth
+  contribution is not. The point estimate after normalisation is roughly half the unnormalised
+  one.
+- **Not that the reference-free estimator is a better instrument.** It is deliberately the
+  weakest estimator measuring this construct. Its agreement with the trained one is informative in
+  one direction only, as pre-registered: a positive result is strong, a negative one ambiguous. No
+  reading of these experiments may upgrade a negative branch into "the model made it up".
+- **Not a retraction or a weakening of the companion study.** A capture-depth effect located in
+  the query cells is still located in the query cells, which is what §2.2 asked about. §2.4–§2.5
+  constrain the *interpretation* of the shift, not its existence or its reproducibility.
+- **Not a biological reading of the site effect.** "Site" is an index for the collecting centre
+  and everything nested inside it — processing laboratory, library and sequencing batch, local
+  case mix. Nothing here identifies a mechanism, and the lineage structure the companion study
+  observed in the extremes was recorded there as an observation, not a test.
+- **Not an explanation of the negative within-site null.** §2.5's −0.2159, CI [−0.3888, −0.0327],
+  excludes zero on the negative side. We report it and cannot account for it.
+
+---
+
+## 4. Methods (condensed; full scripts in `projects/panel_transferability/steps/`)
+
+### 4.1 Data and donor sets
+Stephenson et al. COVID-19 PBMC CITE-seq, ArrayExpress **E-MTAB-10026** [Stephenson2021], as
+prepared by the companion study: 107 analysed antibody markers joined to the deposit's 192
+Antibody Capture features by protein identity rather than token identity, in an order held
+identical across every run and asserted at read time. The six donor draws, their K = 10 split and
+their per-draw cell floors are the companion study's site arm, read from its frozen outputs; the
+SHA-256 of each source draw JSON was checked against the frozen set before computation, and the
+transfer arm's shift reliability was recomputed from them (mean pairwise ρ +0.8198, Spearman–Brown
++0.9647, matching the frozen verdict).
+
+### 4.2 Reference-free readability
+Per marker and per query set, Spearman between `log1p` of the summed cognate transcript counts and
+`log1p` of the observed ADT counts of that marker, over the cells of that set; cognate sets are
+frozen from the companion study's marker decision table (sizes 1–3). Raw Spearman, not
+ceiling-normalised, because the transfer arm's `r` is a raw Spearman; ceilings are computed and
+logged per marker per set and are never substituted into the §2.2 primary. Pooling across the six
+draws is by Fisher z, the same estimator the transfer arm uses.
+
+### 4.3 Ceiling
+Split-half reliability of a marker's own counts: the integer counts are halved binomially, the two
+halves correlated by Spearman on the `log1p` scale, and the result stepped up from half depth to
+full depth by Spearman–Brown, `r_full = 2 r_half / (1 + r_half)`. This is the largest rank
+correlation the assay can support for that marker in those cells given how many molecules were
+counted; dividing by it is what stops the analysis re-discovering library size.
+
+### 4.4 Normalisation and pooling order
+§2.4 normalises pooled `r` by pooled ceiling; §2.5 takes the ratio within each draw and averages
+arithmetically across draws. The second order was fixed by amendment before any §2.5 number
+existed, because the pre-registration's original Fisher-z pooling of a *ratio* is undefined: an
+`arctanh` of a value above 1 is undefined, and `r/ceiling > 1` is an ordinary consequence of
+estimation error, so the original specification would have silently turned those markers into
+`inf`/`nan`. Both orders are reported in §2.5.
+
+### 4.5 Uncertainty
+Bootstrap over **markers**, 10,000 resamples, rng seed 20261216 reused across all three
+experiments so that the resampling cannot be shopped, recomputing the statistic and both
+reliabilities inside each resample. Across-draw reliability is Spearman–Brown over the six draws'
+pairwise agreements. Disattenuation divides by √(product of the two reliabilities).
+
+### 4.6 Pre-registration, amendments and the single-run rule
+Each experiment's thresholds, verdict strings, guards and single-run rule were pushed to the
+public repository before the run. Two amendments were written during the series and both are in
+the repository: the first restates a denominator and `nan` handling after a run whose stability
+gate failed to fire on a `nan` (that run is kept in the history and recorded as a void read); the
+second replaces the Fisher-z pooling of a ratio as described in §4.4 and was written while the
+corresponding run was executing and unread. §5 states for each document which numbers were in view
+when it was written.
+
+### 4.7 Compute
+All three experiments ran on CPU. The two Kaggle runs took 360.3 s and 5 m 16 s with the
+accelerator set to None; the two in-container analyses took 5 s and 63 s. **No GPU quota was
+consumed by any experiment in this paper.**
+
+---
+
+## 5. Limitations
+
+**5.1 One cohort, one site pair, one direction, K = 10.** Newcastle → Cambridge inside
+E-MTAB-10026. The reverse direction is not measured. Nothing here establishes that the ordering
+of effects generalises to another cohort, another panel or another protocol.
+
+**5.2 The panel is the binding constraint.** 107 shared markers give a bootstrap interval 0.37
+wide on the depth-normalised association. This is a sample-size limit on *markers*, and it cannot
+be relieved by a better estimator — the normalised estimator's reliability is already +0.9587. The
+only move that narrows it is a cohort pair with a wider shared panel, which means different data.
+
+**5.3 Two of the three pre-registrations were not blind, and say so.** p1's pre-registration was
+blind to everything. Its disattenuation factor was not: `rho_raw` (+0.7240) and the construct gate
+were in view when the amendment was written, and the pre-registration's blindness therefore holds
+for `rho_raw`, the construct gate and the decision bounds, not for the correction. p2's
+pre-registration was written after p1 was judged and lists, by value, every p1 number in view —
+the two ceiling–shift correlations, the p1 primary and interval, and three rows of the extract —
+while the ceiling distribution over all 107 markers had not been inspected. p3's amendment was
+written while its run was executing and before any of its numbers was read.
+
+**5.4 The reference-free estimator is one-directional evidence.** Stated in §3.2 and repeated
+here because it is the single easiest misreading of this paper: a positive agreement is strong,
+a negative agreement would have been ambiguous between "the ordering is manufactured by transfer"
+and "this estimator is too noisy to detect it". Only the strong branch was obtained.
+
+**5.5 The within-site null of the normalised estimator is negative and unexplained.**
+−0.2159, CI [−0.3888, −0.0327]. It clears the pre-registered gate in the direction the gate was
+set for, and it excludes zero on the side the gate did not anticipate. We have no account of the
+sign.
+
+**5.6 `AB_GGT1`.** Constant cognate sum in the reference-site query in three of six draws — 3
+marker-draws out of 1,926. In §2.2 it is excluded pairwise from the reliability only and retained
+in the primary through a `nanmean`; in §2.5 the ratio guard drops it by name for having 3 usable
+draws against 4 required, leaving 106 markers in that primary. Both treatments are logged by name
+in the respective verdict documents. Nothing was dropped silently.
+
+**5.7 Ceilings are estimated, not known.** The split-half ceiling is itself a noisy per-marker
+statistic, and dividing by a noisy denominator inflates the variance of the normalised shift. The
+across-draw reliability of the normalised shift (+0.9587) bounds how much damage this does on
+these data but does not remove it, and no attempt is made here to correct the normalised primary
+for error in its own denominator.
+
+**5.8 Depth and biology are not separable by this design.** Capture depth at a site is itself
+plausibly a consequence of how cells were handled at that site, which is also what would change
+the biology being read. Normalising by the ceiling removes a technical quantity; it does not
+license calling the remainder biological.
+
+---
+
+## PROVENANCE
+
+| experiment | run | runtime | accelerator | repository HEAD at run | verdict document | frozen extracts |
+|---|---|---|---|---|---|---|
+| p1 | Kaggle `fork-of-x9-pool` v5 | 360.3 s | None (CPU) | `107fef0` | `review/p1_verdict_20261216.md` | `results/p1_model_free_S.tsv`, `results/p1_summary.json`, `results/PROVENANCE_p1_v5.md` |
+| p2 | in-container CPU | 5.0 s | — | `75f6567` (pre-reg pushed before run) | `review/p2_verdict_20261216.md` | `results/p2_depth.tsv`, `results/p2_summary.json`, `results/PROVENANCE_p2.md` |
+| p3 | Kaggle `fork-of-x9-pool` v6 + in-container analysis | 5 m 16 s + 63 s | None (CPU) | `003deae` (pre-reg + amendment pushed before run) | `review/p3_verdict_20261216.md` | `results/p3_normalised.tsv`, `results/p3_summary.json`, `results/PROVENANCE_p3.md` |
+
+Void read kept in the history: p1 version 4 (304.2 s, successful) printed the same verdict string
+with a `nan` stability denominator and is recorded as void in `review/p1_amendment_01_20261216.md`.
+Its `rho_raw` and construct gate are identical to v5's; the defect was confined to the denominator.
+
+The companion study is frozen at `projects/cross_cohort_liability/manuscript/draft_v0.4.md` with
+its own provenance table; every number attributed to it here is read from that draft or from the
+frozen extracts it cites, and nothing in `projects/cross_cohort_liability/results/` was modified,
+re-hashed or recomputed for this paper.
+
+## REFERENCES
+
+Bibliography in `manuscript/references.bib`, carried over from the companion study, 21 entries,
+each resolved by DOI against OpenAlex on 2026-12-16 through the reference-lookup tool. No
+reference is written from memory; citation keys in the text are the keys in that file. Two entries
+are preprints and are labelled as such ([Lance2022], [LiS2026]).
+
+**Status of this draft:** v0.1 — first assembly of p1, p2 and p3 into a single argument. Not yet
+done: a hostile referee pass of the kind the companion study's v0.3 → v0.4 received; figures (the
+three candidates are the §2.2 scatter of model-free against transfer site shift, the §2.4
+before/after normalisation shift distributions, and the §2.6 across-site versus within-site
+ceiling shift); author list; journal target; formatting to that journal's style. The companion
+study is cited above as "the companion study" and needs a real citation once it is submitted.
