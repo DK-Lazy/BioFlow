@@ -55,13 +55,35 @@ def fisher_pool(rs):
     return float(np.tanh(np.nanmean(z)))
 
 
+MIN_PAIR_MARKERS = 50
+MIN_USABLE_PAIRS = 10
+
+
 def mean_pairwise_rho(mat):
-    """mat is (n_draws, n_markers). Mean Spearman over all distinct draw pairs."""
+    """mat is (n_draws, n_markers). Mean Spearman over all distinct draw pairs.
+
+    Amendment 01 (review/p1_amendment_01_20261216.md): PAIRWISE-COMPLETE. A marker whose
+    model-free r is undefined in a draw (constant cognate sum or constant ADT across that
+    query set) makes that draw's entry nan. Each pair is therefore correlated over the
+    markers defined in BOTH its draws; a pair with fewer than MIN_PAIR_MARKERS of them
+    contributes nothing. Before this, one nan entry made every pair touching that draw nan
+    and the whole reliability undefined, which is what voided run v4.
+    """
     from scipy.stats import spearmanr
     n = mat.shape[0]
-    vals = [float(spearmanr(mat[i], mat[j]).statistic)
-            for i in range(n) for j in range(i + 1, n)]
-    return float(np.mean(vals)), vals
+    vals, used, dropped = [], 0, []
+    for i in range(n):
+        for j in range(i + 1, n):
+            ok = np.isfinite(mat[i]) & np.isfinite(mat[j])
+            dropped.append(int((~ok).sum()))
+            if int(ok.sum()) < MIN_PAIR_MARKERS:
+                vals.append(float("nan"))
+                continue
+            vals.append(float(spearmanr(mat[i][ok], mat[j][ok]).statistic))
+            used += 1
+    if used < MIN_USABLE_PAIRS:
+        return float("nan"), vals, used, dropped
+    return float(np.nanmean(vals)), vals, used, dropped
 
 
 def spearman_brown(rbar, n):
@@ -69,8 +91,10 @@ def spearman_brown(rbar, n):
 
 
 def reliability(mat):
-    rbar, vals = mean_pairwise_rho(mat)
-    return spearman_brown(rbar, mat.shape[0]), rbar, vals
+    rbar, vals, used, dropped = mean_pairwise_rho(mat)
+    if not np.isfinite(rbar):
+        return float("nan"), rbar, vals, used, dropped
+    return spearman_brown(rbar, mat.shape[0]), rbar, vals, used, dropped
 
 
 def main():
@@ -116,7 +140,7 @@ def main():
                      for s in seeds_tv])
     W_tv = np.array([[float(r[dh.index(f"d_within_seed{s}")]) for r in drows]
                      for s in seeds_tv])
-    rel_tv, rbar_tv, _ = reliability(D_tv)
+    rel_tv, rbar_tv, _, used_tv, _ = reliability(D_tv)
     log(f"totalVI arm-S shift reliability recomputed: mean pairwise rho {rbar_tv:+.4f}, "
         f"Spearman-Brown {rel_tv:+.4f} (frozen verdict {REL_TOTALVI_FROZEN:+.4f})")
     if abs(rel_tv - REL_TOTALVI_FROZEN) > 1e-3:
@@ -157,14 +181,22 @@ def main():
         f"{min(len(c) for c in cog)}-{max(len(c) for c in cog)}")
 
     # ---------------------------------------------------------------- the estimator
-    def r_mf(mask, rng):
+    undefined = []
+
+    def r_mf(mask, rng, tag=""):
         g = genes[mask]
         prot = adt[mask][:, kidx]
         out_r, out_c = np.empty(len(markers)), np.empty(len(markers))
         for j, cols in enumerate(cog):
             x = np.log1p(np.asarray(g[:, cols].sum(axis=1)).ravel())
             y = np.log1p(prot[:, j])
-            out_r[j] = float(spearmanr(x, y).statistic)
+            if x.min() == x.max() or y.min() == y.max():
+                out_r[j] = np.nan
+                undefined.append((tag, markers[j],
+                                  "constant cognate sum" if x.min() == x.max()
+                                  else "constant ADT"))
+            else:
+                out_r[j] = float(spearmanr(x, y).statistic)
             out_c[j] = x2.ceiling(prot[:, j], rng)[0]
         return out_r, out_c
 
@@ -187,7 +219,7 @@ def main():
             elif not a.no_cell_floor and len(idx) < floor:
                 raise SystemExit(f"draw {s} set {t}: {len(idx)} cells < x9's floor {floor}")
             got[t] = int(mask.sum())
-            r, c = r_mf(mask, rng)
+            r, c = r_mf(mask, rng, f"draw{s}/{t}")
             per_draw[t].append(r)
             per_draw_ceil[t].append(c)
         cellcounts.append({"seed": s, "floor": floor, **got})
@@ -201,7 +233,7 @@ def main():
     d_mf_within = pooled["S_D"] - pooled["S_B"]
     D_mf = P["T"] - P["S_B"]
     W_mf = P["S_D"] - P["S_B"]
-    rel_mf, rbar_mf, _ = reliability(D_mf)
+    rel_mf, rbar_mf, _, used_mf, drop_mf = reliability(D_mf)
     log(f"model-free shift reliability: mean pairwise rho {rbar_mf:+.4f}, "
         f"Spearman-Brown {rel_mf:+.4f}")
 
@@ -219,11 +251,18 @@ def main():
         rr = float(spearmanr(d_site_tv[s], d_mf_site[s]).statistic)
         rt = reliability(D_tv[:, s])[0]
         rm = reliability(D_mf[:, s])[0]
+        if not (np.isfinite(rt) and np.isfinite(rm)):
+            boot[b] = np.nan
+            continue
         dn = np.sqrt(max(rt, 0.0) * max(rm, 0.0))
         boot[b] = rr / dn if dn > 0 else np.nan
-    ci = [float(np.nanpercentile(boot, 2.5)), float(np.nanpercentile(boot, 97.5))]
+    ci = ([float(np.nanpercentile(boot, 2.5)), float(np.nanpercentile(boot, 97.5))]
+          if np.isfinite(boot).any() else [float("nan"), float("nan")])
 
-    if construct < CONSTRUCT_GATE:
+    n_skipped = int(np.isnan(boot).sum())
+    if not (np.isfinite(rel_mf) and np.isfinite(rho_corr)):
+        verdict = "primary_not_computable_reliability_undefined"
+    elif construct < CONSTRUCT_GATE:
         verdict = "construct_gate_failed"
     elif rel_mf < STABILITY_GATE:
         verdict = "model_free_estimator_too_unstable_to_decide"
@@ -249,10 +288,17 @@ def main():
         "gates": {"construct_spearman_rMF_SB_vs_r_y1": construct,
                   "construct_gate": CONSTRUCT_GATE,
                   "reliability_model_free": rel_mf, "stability_gate": STABILITY_GATE,
-                  "mean_pairwise_rho_model_free": rbar_mf},
+                  "mean_pairwise_rho_model_free": rbar_mf,
+                  "usable_draw_pairs_model_free": used_mf,
+                  "usable_draw_pairs_totalvi": used_tv,
+                  "markers_dropped_per_pair_model_free": drop_mf,
+                  "undefined_marker_draws": [list(u) for u in undefined],
+                  "pooled_d_mf_site_nan": int(np.isnan(d_mf_site).sum())},
         "primary": {"rho_raw": rho_raw, "rho_corrected": rho_corr,
                     "ci95_corrected": ci, "reliability_totalvi": rel_tv,
                     "n_boot": N_BOOT, "boot_seed": BOOT_SEED,
+                    "boot_resamples_skipped": n_skipped,
+                    "ci_unreliable": bool(n_skipped > 0.05 * N_BOOT),
                     "thresholds": {"high": HI, "low": LO}, "verdict": verdict},
         "secondary": {
             "gap_model_free": yard_mf - test_mf,
@@ -293,6 +339,11 @@ def main():
     log(f"PRIMARY  rho_raw {rho_raw:+.4f}  rho_corrected {rho_corr:+.4f}  "
         f"CI [{ci[0]:+.4f}, {ci[1]:+.4f}]")
     log(f"VERDICT  {verdict}")
+    log(f"usable draw pairs: model-free {used_mf}/15, totalVI {used_tv}/15; "
+        f"bootstrap resamples skipped {n_skipped}/{N_BOOT}; "
+        f"undefined marker-draws {len(undefined)}")
+    for u in undefined:
+        log(f"   undefined: {u[0]} {u[1]} ({u[2]})")
     log(f"secondary: model-free gap {yard_mf - test_mf:+.4f} "
         f"(totalVI {yard - test:+.4f}); mean d {np.mean(d_mf_site):+.4f} vs "
         f"mean |d| {np.mean(np.abs(d_mf_site)):+.4f}; null contrast {null_rho:+.4f}")
