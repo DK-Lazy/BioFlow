@@ -1,10 +1,25 @@
 # HANDOFF — written 2026-12-16 ~05:0x UTC, when paper 2 was opened
 
 ## State in one line
-Paper 1 (`projects/cross_cohort_liability`) is **archived** at `manuscript/draft_v0.4.md`; see its
-`ARCHIVED.md`. Paper 2 is `projects/panel_transferability`, pre-registered, and its first
-experiment was launched on Kaggle as **`g112211/fork-of-x9-pool` version 3** (CPU, Accelerator
-None, no GPU quota).
+**Nothing is running.** Paper 1 (`projects/cross_cohort_liability`) is **archived** at
+`manuscript/draft_v0.4.md`; see its `ARCHIVED.md`. Paper 2 is `projects/panel_transferability`,
+pre-registered, and its first experiment **has run and returned a verdict**:
+`review/p1_verdict_20261216.md` — `reranking_is_in_the_cells`, rho_raw +0.7240,
+disattenuated +0.7464, CI [+0.6224, +0.8431], against a pre-registered bound of +0.40.
+Kaggle `g112211/fork-of-x9-pool` **v5**, CPU, 360.3 s, no GPU quota (~21h still unused this week).
+
+## The first thing to do next
+**Freeze v5's outputs.** `p1_model_free_S.tsv` and `p1_summary.json` exist only on Kaggle v5's
+output. Pull them into `results/` with version, runtime and HEAD in the header and re-verify
+them in-container, exactly as paper 1's extracts were, before any number reaches a draft. The
+established way to reach another run's output is to fork or re-version a notebook that already
+mounts it (`fork-of-x9-pool` mounts both x1's extracts and x9's output); Kaggle's internal
+output-download API was blocked by auto mode two sessions ago and should not be retried.
+
+Then the paper needs its second experiment. The obvious one, not yet designed: the same
+model-free decomposition on the **state** arm (x9 arm K), where paper 1 found the re-ranking is
+about half as consistent. If state behaves like site, the claim generalises beyond collection
+site; if it does not, the paper has a contrast to explain.
 
 ## What p1 asks
 Paper 1 established that a collection-site swap re-ranks which markers look RNA-readable, and
@@ -18,7 +33,7 @@ Read `review/p1_prereg_model_free_20261216.md` before any number. The thresholds
 that void the primary, and the rule that the low verdict stays **two-sided** were all fixed
 before the run.
 
-## How to read the run when it lands
+## How the run was read (kept for the next one)
 Kaggle `g112211/fork-of-x9-pool` v3, Logs tab. The script refuses to emit anything until the
 frozen inputs reproduce x9's verdict (yardstick +0.9824938, test +0.6699289, reliability
 +0.9647); a non-zero exit there means the mounted inputs are not the run p1 is written against,
