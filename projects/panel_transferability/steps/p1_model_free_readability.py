@@ -109,6 +109,10 @@ def main():
                     help="x9_draw_consistency_S.tsv, frozen")
     ap.add_argument("--donor-key", default="patient_id")
     ap.add_argument("--outdir", default="/kaggle/working")
+    ap.add_argument("--per-draw-out", default=None,
+                    help="p3: also write the per-draw r and ceiling for every set and marker "
+                         "to this path. Adds an output file; changes nothing else. The run's "
+                         "own p1 outputs must stay byte-identical to the frozen ones.")
     ap.add_argument("--no-cell-floor", action="store_true",
                     help="sensitivity: score every cell of each query set, uncut")
     a = ap.parse_args()
@@ -332,6 +336,27 @@ def main():
                      f"{pooled['T'][j]:+.6f}\t{d_mf_within[j]:+.6f}\t{d_mf_site[j]:+.6f}\t"
                      f"{d_site_tv[j]:+.6f}\t{ceil_pooled['S_B'][j]:+.6f}\t"
                      f"{ceil_pooled['T'][j]:+.6f}\n")
+
+    # ------------------------------------------------- p3: per-draw emission only
+    # Pre-registered in review/p3_prereg_per_draw_20261216.md.  This block writes an
+    # ADDITIONAL file.  It does not touch pooled, d_mf_site, the primary, the verdict,
+    # or either p1 output, so a re-run with this flag must reproduce the frozen
+    # p1_model_free_S.tsv and p1_summary.json byte for byte.  That is p3's identity gate.
+    if a.per_draw_out:
+        with open(a.per_draw_out, "w") as fh:
+            fh.write("# p3 per-draw model-free readability and ceiling, x9 arm-S donor sets.\n")
+            fh.write("# Emitted by p1_model_free_readability.py --per-draw-out; the estimator, "
+                     "seeds and pooling are p1's, unchanged.\n")
+            fh.write(f"# draws {len(seeds_tv)}  sets {','.join(sets)}  markers {M}\n")
+            fh.write("# columns: draw set marker r ceiling\n")
+            fh.write("draw\tset\tmarker\tr\tceiling\n")
+            for t in sets:
+                R = np.array(per_draw[t])
+                C = np.array(per_draw_ceil[t])
+                for i in range(R.shape[0]):
+                    for j, m in enumerate(markers):
+                        fh.write(f"{i}\t{t}\t{m}\t{R[i, j]:+.6f}\t{C[i, j]:+.6f}\n")
+        log(f"p3 per-draw table written: {a.per_draw_out}")
 
     log("=" * 78)
     log(f"construct gate  {construct:+.4f}  (needs > {CONSTRUCT_GATE})")

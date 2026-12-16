@@ -23,4 +23,15 @@ set and therefore cannot transfer at all — a model-free cognate-transcript cor
 inside each query set — on exactly the donor sets x9 used, and ask whether it re-ranks the same
 markers the same way.
 
-Status: pre-registered, nothing run. See `review/p1_prereg_model_free_20261216.md`.
+## Status
+
+| exp | question | verdict | where |
+|---|---|---|---|
+| **p1** | is the site re-ranking in the query cells, or in the fit-here-score-there geometry? | **`reranking_is_in_the_cells`** — ρ_corrected **+0.7464**, CI [+0.6224, +0.8431]; a model-free estimator that never transfers recovers totalVI's per-marker site shift | `review/p1_verdict_20261216.md`, frozen at `results/p1_*` |
+| **p2** | is that re-ranking just a change in per-marker ADT capture depth? | **`depth_decomposition_inconclusive`** — the strong depth hypothesis is excluded (both CIs entirely above the +0.15 bound) but +0.40 is not cleared; depth is a large part and provably not all of it | `review/p2_verdict_20261216.md`, frozen at `results/p2_*` |
+| **p3** | the two quantities p2 lacked: the reliability of the normalised estimator, and its within-site null | pre-registered, **not run** | `review/p3_prereg_per_draw_20261216.md` |
+
+p2's most load-bearing descriptive result: **100 of 107 markers are captured more deeply at the
+other site** (mean ceiling shift +0.2027), and ceiling-normalisation takes the *mean* readability
+shift from +0.0479 to −0.0059 while leaving the *dispersion* at +0.0909. The average uplift was
+depth. The re-ranking is what is left.

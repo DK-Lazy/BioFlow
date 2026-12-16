@@ -1,0 +1,67 @@
+{
+  "boot": {
+    "n_boot": 10000,
+    "note": "guard set fixed on all 107 markers; primary resamples the kept set",
+    "seed": 20261216
+  },
+  "identity_check": {
+    "ceiling_shift_vs_d_mf_site": {
+      "abs_dev": 0.0,
+      "frozen": 0.6533631144810831,
+      "recomputed": 0.6533631144810831
+    },
+    "ceiling_shift_vs_d_site_totalvi": {
+      "abs_dev": 0.0,
+      "frozen": 0.6827915907443328,
+      "recomputed": 0.6827915907443328
+    },
+    "passed": true,
+    "tolerance": 0.0001
+  },
+  "inputs": {
+    "n_markers_total": 107,
+    "tsv": "results/p1_model_free_S.tsv"
+  },
+  "prereg": "review/p2_prereg_depth_20261216.md",
+  "primary": {
+    "boot_skipped": 0,
+    "ci95": [
+      0.18085097965896532,
+      0.5369599554909461
+    ],
+    "n_markers": 107,
+    "rho": 0.36870824271635416,
+    "verdict_component": "inconclusive"
+  },
+  "ratio_guard": {
+    "ceiling_floor": 0.1,
+    "dropped_markers": [],
+    "max_drop": 25,
+    "n_dropped": 0,
+    "n_kept": 107
+  },
+  "secondary_descriptive": {
+    "mean_abs_d_norm_site": 0.09087948311684146,
+    "mean_ceiling_shift": 0.202684261682243,
+    "mean_d_norm_site": -0.005913079913816382,
+    "n_ceiling_shift_negative": 7,
+    "n_ceiling_shift_positive": 100,
+    "n_ceiling_shift_zero": 0,
+    "p1_primary_rho_raw_for_reference": 0.7239659867944122
+  },
+  "secondary_partial": {
+    "boot_skipped": 0,
+    "ci95": [
+      0.31187803524016455,
+      0.6614174187547618
+    ],
+    "n_markers": 107,
+    "rho_partial": 0.5023534896960745,
+    "verdict_component": "inconclusive"
+  },
+  "thresholds": {
+    "high": 0.4,
+    "low": 0.15
+  },
+  "verdict": "depth_decomposition_inconclusive"
+}

@@ -1,92 +1,106 @@
-# HANDOFF — written 2026-12-16 ~05:5x UTC
+# HANDOFF — written 2026-12-16 ~07:1x UTC
 
 ## State in one line
-**Nothing is running.** Paper 1 (`projects/cross_cohort_liability`) is **archived** at
-`manuscript/draft_v0.4.md`. Paper 2 is `projects/panel_transferability`: pre-registered, its
-first experiment (p1) run, judged, and now **frozen and re-verified in-container** at
-`results/`. The next open item is the **design** of the second experiment, and it is no longer
-the one the previous handoff assumed — see below.
+**Nothing is running.** Paper 1 archived at `cross_cohort_liability/manuscript/draft_v0.4.md`.
+Paper 2 is `panel_transferability`: **p1 run, judged, frozen, re-verified**; **p2 run, judged,
+frozen** (`depth_decomposition_inconclusive`); **p3 pre-registered and not run** — and p3 is a
+single Kaggle CPU re-run away, with the script change already written and pushed.
 
 ## What this run did
-Retrieved Kaggle `fork-of-x9-pool` **v5**'s two output files and froze them verbatim:
 
-- `results/p1_model_free_S.tsv` (9,913 B, 107 markers)
-- `results/p1_summary.json` (2,631 B)
-- `results/PROVENANCE_p1_v5.md` — run identity, how the files were retrieved, the fidelity
-  checks on the retrieval, the full re-verification table, and **what the re-verification
-  cannot cover**.
+Picked the second experiment, and **did not pick any of the three options the last handoff
+listed.** Reason, in the open: the frozen p1 TSV carries `ceiling_S_B` and `ceiling_T` per
+marker, and p1's own secondaries put Spearman(ceiling shift, site shift) at **+0.653** against
+the model-free shift and **+0.683** against totalVI's. Roughly 40–47% of the rank variance in
+paper 1's headline is shared with a change in per-marker antibody capture depth. That is the
+first thing a referee asks, it threatens both papers, and it was answerable **in-container from
+frozen files with no Kaggle and no GPU quota**. The three listed options (arm K generality,
+x10's M_Ncl, something else) are all downstream of it: if the re-ranking had turned out to be
+depth, arm K generality would have been moot.
 
-Headline: every statistic the TSV alone determines reproduces in-container, `rho_raw`
-+0.723965987 and `rho_corrected` +0.746365053 to **0.00e+00**. The only deviations are 1.0e-06
-on `d = T − S_B` and ~1.8e-08 on the three means, both of which are the TSV's own `%+.6f` field
-width, not a disagreement. Reported, not patched. Verdict `reranking_is_in_the_cells` stands.
-The reliabilities, the bootstrap CI and `null_contrast_spearman` are **not** recomputable from
-the frozen files; that is stated in the provenance rather than glossed.
+p2 pre-registered (`review/p2_prereg_depth_20261216.md`, pushed at `75f6567` **before** the
+analysis ran, and declaring itself **not blind** with every p1 number that was in view named),
+then run: 5.0 s CPU, exit 0.
 
-## Retrieval, for the next run
-The route that works: open the notebook's **Output** tab in the built-in browser, click the
-file in the list, then its download control. That control does **not** save to `~/Downloads` —
-it navigates the tab to the file's signed
-`storage.googleapis.com/kaggle-script-versions/<sessionId>/output/<name>` URL, where it is
-served as plain text that `document.body.innerText` returns whole. Session id for v5 is
-`383549030`. Verify any retrieval the way this one was verified: byte count against Kaggle's
-stated size, and for JSON a `json.dumps(..., indent=2, sort_keys=True)` round trip.
+## p2's result
 
-Still blocked, do not retry: replaying `datasets.DatasetService/GetKernelOutputDataViewExternal`
-from page script. **Auto mode refused it** ("Undermining Oversight"), as it did two sessions ago.
-It was not worked around.
+| statistic | ρ | CI95 | component |
+|---|---|---|---|
+| **Primary** Spearman(`d_norm_site`, `d_site_totalvi`), ceiling-normalised, 107 markers | **+0.3687** | **[+0.1809, +0.5370]** | inconclusive |
+| **Secondary** partial Spearman(`d_mf_site`, `d_site_totalvi` \| `ceiling_shift`) | **+0.5024** | **[+0.3119, +0.6614]** | inconclusive |
+| p1 primary, reference | +0.7240 raw / +0.7464 corrected | [+0.6224, +0.8431] | — |
 
-## The second experiment: the obvious design is confounded
-The previous handoff proposed running the same model-free decomposition on **x9 arm K**, the
-state arm. **Do not launch that as written.** Paper 1's own record says arm K's state swap is
-**site-uncontrolled** — `review/x10_site_matched_state_prereg.md` is explicit that the state
-arms (x7, x8, x9 arms C and K) draw healthy and COVID query donors without holding collection
-site fixed, which is why x10 was built. A model-free decomposition on arm K would therefore
-measure a state-plus-site contrast and could not be compared cleanly with p1's site result.
+**Verdict `depth_decomposition_inconclusive`.** Both CIs span +0.40 from below, so "survives" is
+not earned. Both lie entirely above +0.15, so `reranking_is_capture_depth` — the strong depth
+hypothesis — is **excluded**. The components agreed in label, so the pre-declared disagreement
+rule did not fire. Honest line: **depth is a large part of the re-ranking and provably not all of
+it, and p2 cannot say how much of the remainder is real.**
 
-The site-matched alternative, **x10**, has its own problem: at matched site the state gap is
-−0.0550 (M_Cambridge, `state_collapses_when_site_held_fixed`) and +0.1045 with a CI straddling
-the threshold (M_Ncl, `inconclusive_after_pooling`). **There may be almost no re-ranking left to
-decompose.** Decomposing a gap that is not reliably different from zero would produce an
-uninterpretable ratio, which is exactly the x6 failure mode paper 1 already hit once.
+Identity gate passed at **0.0** absolute deviation on both frozen ceiling secondaries. Ratio
+guard dropped **0** markers (no ceiling below 0.10). 0/10,000 bootstrap resamples skipped.
 
-So the next run's first job is a **design decision**, not a launch. The three live options:
-1. Run p2 on **arm K anyway**, pre-registering it as a state-*and*-site contrast and using it
-   only to ask whether the model-free estimator tracks totalVI *whatever* the contrast is —
-   i.e. a generality check on the estimator, not a claim about disease state.
-2. Run p2 on **x10's M_Ncl instance**, the only site-matched state instance with a positive gap,
-   and pre-register the real risk that the gap is too small to decompose.
-3. Drop the state arm and ask paper 2's question somewhere it can be answered sharply.
-Nothing has been pre-registered for any of these; pick in the open, before numbers.
+The load-bearing descriptive: **100 of 107 markers captured more deeply at T**, mean ceiling
+shift **+0.2027**, and normalisation takes mean `d_site` from **+0.0479 to −0.0059** while
+dispersion holds at **+0.0909**. The mean uplift was depth; the re-ranking is what is left. That
+has **no pre-registered threshold** and must not be quoted as the verdict.
 
-What is already in hand for 1 and 2: arm K's frozen tables live in paper 1's
-`results/x9_per_marker_K.tsv` and `x9_draw_consistency_K.tsv`, same 107 markers in the same
-order as arm S, same column names. Their frozen-input check constants, recomputed this run, are
-**yardstick +0.9837085, test +0.8404064, gap +0.1433022, shift reliability +0.7975582**
-(arm S's, for comparison and as hardcoded in p1: +0.9824938, +0.6699289, +0.9646618).
-Note the consequence for option 1: arm K's totalVI reliability is +0.798 against arm S's +0.965,
-so disattenuation is a much bigger correction there and the CI will be correspondingly wider.
-**x10's per-marker and per-draw extracts are not frozen in this repo** — option 2 needs them
-pulled out of x10's run first, the way x9's were.
+## Next run's first job: launch p3. It is prepared, not run.
 
-`steps/p0_dump_x9_draws.py` already takes `--arm`, but its structural assertions are arm-S only
-(T entirely at site B, S_* entirely at site A). Any other arm needs its own guard written, and
-for arm K the guard must *record* that the subsets span sites rather than assert that they do not.
+`review/p3_prereg_per_draw_20261216.md` is written and pushed. What it needs:
 
-## What is already decided and must not be re-opened
-- p1's donor sets are x9's, read out of x9's own recorded JSONs by `steps/p0_dump_x9_draws.py`.
-- p1's cell-level subsample is its own seeded draw at x9's recorded floor (`--no-cell-floor`
-  is the sensitivity, not yet run).
-- The estimator is deliberately the weakest one that measures the same construct: a positive
-  result is strong, a negative one ambiguous. The pre-registration forbids upgrading the
-  negative branch into "the model made it up".
+1. **Re-run Kaggle `g112211/fork-of-x9-pool`** (CPU, Accelerator None — p1 v5 took 360.3 s and
+   spent no GPU quota; ~21 h GPU remains this week and p3 needs none) with the **already-pushed**
+   `--per-draw-out` flag on `steps/p1_model_free_readability.py`. The flag adds **+25 lines,
+   removes nothing**, and writes one extra table (`draw`, `set`, `marker`, `r`, `ceiling`) from
+   values the run already holds in `per_draw` / `per_draw_ceil`. p1's own two outputs are
+   untouched by the flag **on purpose**: the identity gate is that they come back byte-identical
+   to the frozen copies (tier 1), or agree to 1e-6 on four named statistics (tier 2), or the run
+   is void and the diff is reported rather than patched (tier 3).
+2. Retrieve the new table the way v5's outputs were retrieved — Output tab → click file → its
+   download control navigates the tab to the signed
+   `storage.googleapis.com/kaggle-script-versions/<sessionId>/output/<name>` URL where
+   `document.body.innerText` returns it whole. Verify by byte count against Kaggle's stated size.
+3. Compute in-container: `rel_norm`, the disattenuated primary, and the **normalised within-site
+   null** — the two things p2 lacked. Thresholds, seed and bootstrap are p2's, unchanged, plus a
+   new **null gate**: null-contrast CI lower bound above +0.30 → `null_contrast_too_high`, no
+   verdict (p1's unnormalised null was +0.0772).
+
+**p2's verdict document is never edited**, whatever p3 returns. Both looks get reported, in
+order, with the fact that the first was inconclusive. p3 gets **one** run; if its gates void it,
+the fix is a new pre-registration with its own number, not a quiet re-launch.
+
+## Still open behind p3
+The three options from the previous handoff are still live and still unregistered: (1) arm K as
+a state-*and*-site contrast, a generality check on the estimator only; (2) x10's M_Ncl, whose
+per-marker and per-draw extracts are **not** frozen in this repo and whose gap may be too small
+to decompose (−0.0550 / +0.1045 with a CI on the threshold); (3) somewhere sharper. Arm K's
+frozen check constants, recomputed two runs ago: yardstick +0.9837085, test +0.8404064, gap
++0.1433022, shift reliability +0.7975582 (arm S: +0.9824938 / +0.6699289 / +0.9646618 — note arm
+K's totalVI reliability +0.798 makes disattenuation a much bigger correction and the CI much
+wider there).
+
+## What is decided and must not be re-opened
+- p1's donor sets are x9's, read from x9's own recorded JSONs by `steps/p0_dump_x9_draws.py`.
+- The model-free estimator is deliberately the weakest one measuring the same construct: a
+  positive result is strong, a negative one ambiguous. No run may upgrade the negative branch
+  into "the model made it up".
+- p2 does **not** retract p1. A capture-depth effect is *in the query cells*, which is what p1
+  asked about; p2 bears on the mechanism, not on p1's answer.
 
 ## Traps carried forward
-- **The local checkout starts on a detached HEAD with a stale `main`**, so `git push origin main`
-  fails as non-fast-forward. `git checkout -B main <sha>` fixes it. Hit again this run.
+- **The local checkout can start detached with a stale `main`**; `git checkout -B main <sha>`, or
+  `git fetch && git checkout main && git reset --hard origin/main`, fixes the non-fast-forward.
+- Pushing prints `remote: This repository moved` — harmless, the push lands; verify with
+  `git rev-parse origin/main`.
 - `fork-of-x9-pool` mounts both x1's extracts (`notebook4a7660383a`) and x9's output.
-- Editing a Kaggle cell: the editor is in an iframe, locators do not reach it; `tab.click(x,y)`
-  then `keyboard.insertText(...)`, and verify with a screenshot before saving.
+- Kaggle's editor is in an iframe, locators do not reach it: `tab.click(x,y)` then
+  `keyboard.insertText(...)`, verify with a screenshot before saving. Long scripts go into
+  BioFlow and are cloned to `/tmp` inside the notebook, not typed.
+- Replaying `datasets.DatasetService/GetKernelOutputDataViewExternal` from page script is
+  **blocked by auto mode** ("Undermining Oversight") and was not worked around. Do not retry.
+- `steps/p0_dump_x9_draws.py` takes `--arm` but its structural assertions are arm-S only. Any
+  other arm needs its own guard, and for arm K the guard must *record* that the subsets span
+  sites rather than assert that they do not.
 
 ## Parked, do not raise unprompted
 x11 (reverse site arm, Cambridge → Newcastle at K=9). protein_liability / Atlas, CD38 Table 2,
