@@ -1,68 +1,55 @@
-# HANDOFF -- written 2026-12-15 ~22:45 UTC, right after x10 was launched
+# HANDOFF -- written 2026-12-16 ~01:10 UTC, after manuscript v0.1 was drafted
 
 ## State in one line
-x10, the site-matched state arm, is **running on Kaggle GPU**. It is the last experiment
-that can rescue the state claim x9 withdrew. Nothing else is in flight.
+**Nothing is running** (Kaggle and DeepSeek both empty). The experimental line on this cohort
+is closed by x10; the deliverable now is the paper, and **v0.1 of it exists**:
+`manuscript/draft_v0.1.md` plus two figures built by `manuscript/figures/make_figures.py`.
 
-## What is running
-**Kaggle `g112211/x10-site-matched-state` v1, GPU T4 x2, submitted 22:40 UTC, Running.**
-12 training runs (M_Ncl K=10 and M_Cambridge K=9, six draws each), expect ~1 hour; x9 did
-19 runs in 1h34m. A CPU `--dry-run` runs first inside the same job and `set -e` aborts the
-job if it fails, so an early failure costs minutes, not an hour. Kaggle does not stream
-logs for batch runs -- silence is not a reason to restart.
+## What was done this run
+Read the x9/x10 verdicts and the whole chain back to x0, then wrote the draft the x10 verdict
+said was the only remaining move. No new experiment, no GPU, no DeepSeek job. Kaggle quota
+untouched at ~08:42 / 30h this week.
 
-Quota before this run: 07:45 / 30h this week.
-BioFlow HEAD when it was launched: `5cf64c8`.
+- `manuscript/draft_v0.1.md` -- title, abstract, intro, results (Table 1 = the full ladder),
+  discussion, condensed methods, limitations, provenance. ~2,900 words. The claim is the
+  calibration one: **site swap +0.313 > cohort swap +0.206 > state swap +0.180 > composition-
+  matched +0.087 > site-matched state +0.105 / -0.055 ~ donor-swap null ~0**, so a transfer-gap
+  argument for a batch/cohort/state effect is uninterpretable without a within-study site swap.
+- `manuscript/figures/make_figures.py` -> `fig1_transfer_gap_ladder.png` (the ladder with
+  marker-level CIs) and `fig2_per_marker_transfer.png` (107 markers, within-cohort vs
+  cross-cohort scatter). Fig 2 is computed from `results/x5_per_marker_107.tsv` and the script
+  **asserts** it still reproduces the x5 run's own controls (0.9528105958 / 0.7472325085) and
+  exits non-zero otherwise. Fig 1 values are transcribed from the verdict docs, each row
+  carrying the run that produced it in the source.
 
-## How to read it, next run
-1. Open the notebook's **Output** tab. Expect `x10_M{Ncl,Cambridge}_seed{0..5}.json`,
-   `x10_plan_*.json` from the dry run, and `x10_summary.json` (site supply table, the
-   instances actually run, and any per-run `failures`).
-2. Then run **`steps/x10_pool.py`** (CPU, seconds, no GPU quota): fork the x10 notebook,
-   attach x10 as an input, and run
-   `python "$S/steps/x10_pool.py" --x10dir /kaggle/input/notebooks/g112211/x10-site-matched-state --outdir /kaggle/working`.
-   It applies `review/x10_site_matched_state_prereg.md` verbatim and prints the per-instance
-   verdicts and the joint rule. **Do not read the per-draw gaps by hand.**
-3. Write the verdict doc, push, and only then decide what follows.
+## What the draft deliberately does not do
+- No related-work section and no positioning against the imputation-benchmark literature. That
+  needs a real literature pass (reference-lookup tools / DeepSeek), not memory. **This is the
+  largest remaining hole and the obvious next task.**
+- No per-marker analysis of *which* markers drive the site gap. The per-draw per-marker r for
+  the site arm are on Kaggle in the x9 outputs and cost no GPU to reuse -- that is the one
+  cheap extra result worth having before submission.
+- No author list, no journal target, no formatting. User's call.
 
-## The joint rule, because it is the one that will be tempting to soften
-A state claim needs **both** instances to return `state_survives_site_matching`.
-Both collapse -> the state claim is dead and section 5 of the x9 verdict (site >> state
-against a ~0 within-site null) is the paper. One of each -> `site_dependent_state_effect`,
-which is the x9 conclusion restated, not a state claim. Inconclusive with none collapsing
--> x10 did not decide; **do not add seeds to chase it** (x7's reason), and the honest
-report is that this cohort cannot answer the question at K = 9-10.
-
-A surviving gap is worded "state and/or cell-type composition, with site held fixed".
-x10 deliberately does not match composition -- x9's arm C showed matching it starves the
-query sets (2,374-5,944 cells against a 20,000 floor), and inside one site it is worse.
-
-## What was written this run
-- `steps/x10_site_matched_state.py` -- the two instances. Reuses x9's `load_context` and
-  the shared x2/x4b/x5/x6 helpers, so the status rule, the site rule and the transfer
-  geometry cannot drift; `run_once` is a separate function rather than a parameter added to
-  x9's, which is the one place divergence could creep in. It asserts single-site
-  containment of all five donor subsets before any training.
-- `steps/x10_pool.py` -- the pre-registered read, including a site-containment guard that
-  re-checks the same thing from the saved JSONs, the x8 pooling estimator, the marker
-  bootstrap and the joint rule.
-Both smoke-tested off-cohort before launch: K sizing reproduced the pre-registered 10 and
-9 from a synthetic cohort with the counted supply, containment and disjointness assertions
-held across draws, and the pooling read ran end to end on synthetic per-marker input.
-
-## Rules that earned their keep -- keep them
-- Read with x8's **pooling** estimator (Fisher-z per marker across draws, correlate once,
-  bootstrap over markers, jackknife over draws). Never the mean of per-draw gaps.
-- The marker-level CI bounds **marker** sampling only. Not a donor-level CI. Say so every
-  time it is quoted -- at K = 9-10 it matters more than it did at K = 18.
-- Pre-register the read, push it, then run.
-- Quote the corrected cohort counts: **90 COVID, 23 healthy, 17 excluded**, not the old
-  "92 + 28".
+## Numbers that must not drift in later drafts
+130 patients / 143 samples / 647,366 cells; 90 COVID, 23 healthy, 17 excluded; 192 Antibody
+Capture features; 112 panel matches (100 high-confidence); **107 markers analysed**.
+Null: 0.973 at K=65, 0.931 at K=18, within-site COVID->COVID +0.9825.
+Marker-level CIs bound **marker** sampling only; the donor-level statement is x7's
++0.130 [+0.046, +0.229], `underpowered`. Quote both, never one in place of the other.
 
 ## Closed, do not re-open
-Trainer noise (measured, small). Pipeline determinism (x7). The x6b yardstick-ceiling and
-Spearman = -1.0 scares (three-point artefacts, settled in x7/x8).
+Trainer noise (measured, small). Pipeline determinism (x7/x8). Antibody clone (99/100 same
+clone; CD11b sensitivity `immaterial`). Annotation gate (contributes zero). The x6b
+yardstick-ceiling and Spearman=-1.0 scares. Adding seeds (ruled out by pre-registration and x7).
+A second cohort for the site result -- cohort 2 has no per-cell donor column and no site
+variation, so it cannot be built there.
 
 ## Parked, do not raise unprompted
-protein_liability / Atlas, CD38 Table 2, cognate covariates, isotype re-runs,
-manuscript v6.3.
+protein_liability / Atlas, CD38 Table 2, cognate covariates, isotype re-runs, manuscript v6.3.
+
+## The decision waiting for the user
+Either (a) finish this paper -- literature pass, the per-marker site breakdown, then a full
+draft; or (b) archive v0.1 as it stands and start the next paper. With no reply the next run
+should take (a), starting with the literature pass, because an unpositioned draft cannot be
+submitted and the gap is cheap to close.
