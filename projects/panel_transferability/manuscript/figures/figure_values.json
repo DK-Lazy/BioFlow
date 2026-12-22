@@ -1,0 +1,24 @@
+{
+ "fig1_rho_across": 0.7239659867944122,
+ "fig1_rho_within": 0.07724014293049805,
+ "fig1_n": 107,
+ "fig2_mean_raw": 0.04790981308411214,
+ "fig2_mean_norm": -0.005913018691588783,
+ "fig2_absmean_raw": 0.09172957009345796,
+ "fig2_absmean_norm": 0.09087942990654206,
+ "fig3_mean_across": 0.202684261682243,
+ "fig3_n_deeper": 100,
+ "fig3_mean_within_quoted": 0.0158,
+ "fig4_across_un": 0.737320200518931,
+ "fig4_across_norm": 0.39090611381212687,
+ "fig4_within_un": 0.08143708954629347,
+ "fig4_within_norm": -0.21590044587752222,
+ "fig4_delta_across": -0.3464140867068041,
+ "fig4_delta_within": -0.2973375354238157,
+ "fig4_delta_diff": -0.049076551282988434,
+ "fig4_ci": [
+  -0.2664763412523924,
+  0.15797978373326824
+ ],
+ "fig4_n_markers": 106
+}
