@@ -24,10 +24,10 @@ p3's pre-registration forbids a third on these 107 markers. Accordingly this scr
   * reads NONE of the columns d_site, d_within_site, d_mf_site, d_mf_within, d_norm_site,
     d_norm_within, r_test, r_y1_covid, r_y2_covid, r_mf_S_B, r_mf_S_D, r_mf_T.  Grep this file
     for any of them: the only occurrence is in this paragraph.
-  * does not read the ADT ceiling at all until AFTER the verdict string has been computed and
-    printed.  The one ADT comparison in this run is a secondary descriptive, is depth-against-
-    depth in the two channels, and is reached only via read_adt_ceiling_shift_secondary_only(),
-    which main() calls below the verdict print and which cannot influence `verdict`.
+  * does not read the ADT ceiling AT ALL.  No antibody ceiling value is opened, held or
+    compared at any point in this run: the post-verdict transcript-vs-ADT ceiling-shift
+    descriptive that an earlier draft of this script carried was deleted before the single
+    run (p4 amendment 01, 2026-12-22), so there is no code path to it.
 
 The ceiling routine itself is IMPORTED from x2_totalvi_imputability, not reimplemented, so the
 transcript channel is measured by exactly the operation that measured the antibody channel.
@@ -40,13 +40,19 @@ def log(m): print(f"[{time.time()-T0:7.1f}s] {m}", flush=True)
 
 # ---- fixed by review/p4_prereg_transcript_ceiling_20261222.md, before any p4 number existed ----
 BOOT_SEED = 20261216          # p1/p2/p3's seed, reused so the resampling cannot be shopped
-CELL_SEED = 20261216          # p1's cell-subsample seed, so p4 scores p1's cells
+CELL_SEED = 20261216          # p1's cell-subsample seed and construction.  S_B's cells are
+                              # p1's; after the panel's binomials on TRANSCRIPT counts the
+                              # generator state leaves p1's, so S_D and T are an independent
+                              # subsample at p1's floor from p1's donor sets -- see the
+                              # corrected limitation in the prereg (amendment 02, F-3)
 N_BOOT = 10_000
 BOUND = 0.05                  # |CI| decision bound on the primary, anchored on ADT's within-site
                               # +0.0158: ~3x the measured donor-swap noise floor
 HEADROOM_GATE = 0.95          # median pooled c_RNA above this -> saturated, no primary
 MIN_DRAWS_PER_MARKER = 4      # of 6, in EVERY set
 MAX_EXCLUDED = 25             # of 107
+N_PANEL = 107                 # the panel length the prereg states ("25 of 107"), ASSERTED
+K_EXPECTED = 10               # the prereg's K = 10 donor split, ASSERTED
 MIN_PAIR_MARKERS = 50         # p1's reliability constants, for the secondary only
 MIN_USABLE_PAIRS = 10
 SETS = ("S_B", "S_D", "T")
@@ -65,8 +71,7 @@ def read_marker_order_only(path):
     p4 needs the marker list and its order asserted against the frozen run. It must not be
     handed p1's numeric columns, so this reader returns the `marker` column alone and the rest
     of every row is discarded here rather than carried into main(). In particular it never
-    returns ceiling_S_B / ceiling_T; those are reached, later and for a secondary only, by
-    read_adt_ceiling_shift_secondary_only().
+    returns ceiling_S_B / ceiling_T; no antibody ceiling value is read anywhere in this run.
     """
     header, names = None, []
     with open(path) as fh:
@@ -83,31 +88,6 @@ def read_marker_order_only(path):
     if not names:
         raise SystemExit(f"{path} holds no data rows")
     return names
-
-
-def read_adt_ceiling_shift_secondary_only(path, markers):
-    """SECONDARY ONLY. The frozen ADT ceiling shift, for one descriptive correlation.
-
-    Called from main() strictly AFTER the verdict has been computed and printed. Nothing it
-    returns is an input to any gate, to the primary, or to the verdict. It exists so that the
-    paper can say how the two channels' depth shifts relate; it is depth against depth and does
-    not touch readability, so it bears on neither p2's nor p3's hypothesis.
-    """
-    header, rows = None, {}
-    with open(path) as fh:
-        for ln in fh:
-            if ln.startswith("#"):
-                continue
-            f = ln.rstrip("\n").split("\t")
-            if header is None:
-                header = f
-                continue
-            rows[f[header.index("marker")]] = f
-    for c in ("ceiling_S_B", "ceiling_T"):
-        if c not in header:
-            raise SystemExit(f"{path} has no {c}; it is not the frozen p1 table")
-    return np.array([float(rows[m][header.index("ceiling_T")])
-                     - float(rows[m][header.index("ceiling_S_B")]) for m in markers])
 
 
 def mean_pairwise_rho(mat):
@@ -170,10 +150,6 @@ def main():
     ap.add_argument("--panel-order", required=True,
                     help="results/p1_model_free_S.tsv, frozen. Only its `marker` column is read "
                          "for the panel-order assertion; see read_marker_order_only().")
-    ap.add_argument("--adt-ceiling-secondary", default=None,
-                    help="OPTIONAL and SECONDARY ONLY: results/p1_model_free_S.tsv again, for "
-                         "the one depth-vs-depth descriptive. Read after the verdict is printed. "
-                         "Omit it and the verdict is unchanged, which is the point.")
     ap.add_argument("--donor-key", default="patient_id")
     ap.add_argument("--outdir", default="/kaggle/working")
     ap.add_argument("--per-draw-out", default=None,
@@ -189,6 +165,14 @@ def main():
     # ------------------------------------------------- panel order, asserted not assumed
     markers = read_marker_order_only(a.panel_order)
     M = len(markers)
+    # The prereg states the marker list AND its order are asserted, not assumed, and states the
+    # guard threshold as "25 of 107".  A table of any other length is not this panel, and the
+    # 25-of-107 guard would silently mean something else on it.  (p4 amendment 02, F-5.)
+    if M != N_PANEL:
+        raise SystemExit(f"{a.panel_order} holds {M} markers, not the pre-registered "
+                         f"{N_PANEL}; this is not paper 2's panel and the 25-of-{N_PANEL} "
+                         "guard would not mean what the pre-registration says  "
+                         "VERDICT draw_identity_failed")
     log(f"panel order read from {a.panel_order}: {M} markers "
         f"(marker column only; no numeric column of that file is in memory)")
 
@@ -204,6 +188,11 @@ def main():
     K = sorted({r["K"] for r in recs})
     if len(K) != 1:
         raise SystemExit(f"draws disagree on K: {K}  VERDICT draw_identity_failed")
+    # cross-draw agreement on K was checked; the prereg fixes the VALUE at 10.
+    # (p4 amendment 02, F-5.)
+    if K[0] != K_EXPECTED:
+        raise SystemExit(f"draw manifest has K={K[0]}, not the pre-registered "
+                         f"K={K_EXPECTED}  VERDICT draw_identity_failed")
     sites = draws["sites"]
     for rec in recs:
         for t in SETS:
@@ -255,7 +244,10 @@ def main():
 
     # ------------------------------------------------- the estimator: transcript ceiling only
     undefined = []
-    nonpositive_half = []
+    nonpositive_half = []     # marker-draws KEPT with a non-positive split-half -- secondary 5's
+                              # numerator, appended only in the kept branch (amendment 02, F-4)
+    marker_draws = []         # every marker-draw attempted, kept or not: secondary 5's stated
+                              # denominator of 107 x 3 x 6 = 1,926
 
     def c_rna(mask, rng, tag):
         """Split-half ceiling of each marker's SUMMED COGNATE TRANSCRIPT counts.
@@ -272,7 +264,7 @@ def main():
             # the binomial is drawn for EVERY marker, in panel order, even for one that will be
             # guarded out, so the generator stream matches p1's call pattern exactly
             r_full, r_half = x2.ceiling(x, rng)
-            nonpositive_half.append(bool(np.isfinite(r_half) and r_half <= 0.0))
+            marker_draws.append(True)
             # A CONSTANT summed cognate count is undefined BY DECLARATION, whatever the
             # arithmetic returns.  The routine does not return nan for it unless the constant
             # is zero: for a constant non-zero count the two binomial halves are perfectly
@@ -291,13 +283,21 @@ def main():
                                   "constant split half -- undefined split-half Spearman"))
             else:
                 out[j] = float(r_full)
+                # Secondary 5 counts the marker-draws "kept as the routine returned it".  The
+                # count therefore belongs HERE, in the kept branch, and not before the
+                # degeneracy test: a constant non-zero cognate sum returns r_half == -1 and is
+                # discarded two branches up, so counting it would report discarded marker-draws
+                # as retained ones.  (p4 amendment 02, F-4.)
+                if np.isfinite(r_half) and r_half <= 0.0:
+                    nonpositive_half.append(True)
         return out
 
     per_draw = {t: [] for t in SETS}
     cellcounts = []
     for rec in recs:
         s = rec["seed"]
-        rng = np.random.default_rng(CELL_SEED + s)      # p1's construction, so these are p1's cells
+        rng = np.random.default_rng(CELL_SEED + s)      # p1's construction; S_B's subsample is
+                                                # p1's, S_D's and T's are not (amendment 02)
         floor = int(rec["n_common_query_cells"])
         got = {}
         for t in SETS:                                   # p1's set order: the subsample is drawn
@@ -380,6 +380,17 @@ def main():
         verdict = "transcript_depth_site_effect_inconclusive"
     assert verdict in VERDICTS
 
+    # The pre-registration says a headroom-gate or guard-gate failure means there is NO primary.
+    # A number it says does not exist must not land on disk, in any file, under any key.  From
+    # here on `voided` suppresses the primary from the TSV header, from the summary and from the
+    # printed verdict block; the verdict, the gate quantities and the per-marker distribution --
+    # which the prereg requires to be reported under saturation -- are written as before.
+    # (`draw_identity_failed` never reaches this point: it exits before anything is opened for
+    # writing.)  (p4 amendment 02, F-1.)
+    VOIDING = ("transcript_ceiling_saturated_no_headroom",
+               "transcript_ceiling_guard_removed_too_many")
+    voided = verdict in VOIDING
+
     # ------------------------------------------------- secondaries 1-5 (no ADT, no threshold)
     rel_shift, rbar_shift, used_pairs, dropped_pairs = reliability(
         (C["T"] - C["S_B"])[:, keep_mask])
@@ -405,16 +416,21 @@ def main():
         "spearman_c_rna_S_B_vs_cognate_set_size": rho_cog,
         "cognate_set_sizes": [int(x) for x in cog_n],
         "n_marker_draws_with_nonpositive_split_half": int(sum(nonpositive_half)),
-        "n_marker_draws_total": int(len(nonpositive_half)),
+        "n_marker_draws_total": int(len(marker_draws)),
     }
 
     # ------------------------------------------------- outputs, p1's shape
     tsv = os.path.join(a.outdir, "p4_transcript_ceiling_S.tsv")
     with open(tsv, "w") as fh:
         fh.write("# p4 transcript-side split-half ceiling on x9 arm-S donor sets.\n")
-        fh.write(f"# PRIMARY D_rna {D_rna:+.7f} "
-                 f"(mean site {mean_site:+.7f} - mean within {mean_within:+.7f}) "
-                 f"CI [{ci[0]:+.7f}, {ci[1]:+.7f}] VERDICT {verdict}\n")
+        if voided:
+            fh.write(f"# VERDICT {verdict} -- NO PRIMARY. A voiding gate fired; the "
+                     "pre-registration says there is no primary, so no D_rna and no CI is "
+                     "written here or in p4_summary.json.\n")
+        else:
+            fh.write(f"# PRIMARY D_rna {D_rna:+.7f} "
+                     f"(mean site {mean_site:+.7f} - mean within {mean_within:+.7f}) "
+                     f"CI [{ci[0]:+.7f}, {ci[1]:+.7f}] VERDICT {verdict}\n")
         fh.write(f"# bound +/-{BOUND} n_primary {n_primary} n_excluded {len(excluded)} "
                  f"median_c_rna {med_all:+.7f} (headroom gate {HEADROOM_GATE})\n")
         fh.write(f"# excluded by the definedness guard: "
@@ -447,14 +463,17 @@ def main():
             "median_pooled_c_rna_all_sets": med_all,
             "undefined_marker_draws": [list(u) for u in undefined],
         },
-        "primary": {
+        # house convention of results/p3_summary.json: the verdict is a top-level key, so it
+        # survives a voided run in which "primary" is null (amendment 02, F-1).
+        "verdict": verdict,
+        "primary": None if voided else {
             "statistic": "D_rna = mean(c_rna_shift_site) - mean(c_rna_shift_within), "
                          "same markers, same denominator, paired",
             "D_rna": D_rna, "mean_shift_site": mean_site, "mean_shift_within": mean_within,
             "ci95": ci, "n_markers_in_primary": n_primary,
             "n_boot": N_BOOT, "boot_seed": BOOT_SEED,
             "boot_resamples_skipped": n_skipped,
-            "ci_unreliable": bool(n_skipped > 0.05 * N_BOOT),
+            "ci_unreliable": bool(n_skipped > 0),   # NON-ZERO, per the prereg (amendment 02, F-2)
             "bound": BOUND, "bounds_of_statistic": [-4.0, 4.0],
             "pooling_order": "ceiling per draw -> arithmetic mean across draws -> "
                              "difference across sets -> mean across markers; never Fisher z, "
@@ -481,36 +500,23 @@ def main():
         f"(void if > {HEADROOM_GATE})")
     log(f"definedness     {len(excluded)}/{M} excluded  (void if > {MAX_EXCLUDED})  "
         f"[{', '.join(excluded) if excluded else 'none'}]")
-    log(f"PRIMARY  D_rna {D_rna:+.4f}  = mean site {mean_site:+.4f} "
-        f"- mean within {mean_within:+.4f}   CI [{ci[0]:+.4f}, {ci[1]:+.4f}]  "
-        f"(bound +/-{BOUND}, n={n_primary})")
+    if voided:
+        log("PRIMARY  none -- a voiding gate fired and the pre-registration says there is no "
+            "primary; D_rna and its CI are not printed, written or reported")
+    else:
+        log(f"PRIMARY  D_rna {D_rna:+.4f}  = mean site {mean_site:+.4f} "
+            f"- mean within {mean_within:+.4f}   CI [{ci[0]:+.4f}, {ci[1]:+.4f}]  "
+            f"(bound +/-{BOUND}, n={n_primary})")
     log(f"direction  site shift positive in {secondary['n_markers_shift_site_positive']}"
         f"/{n_primary}; within-site positive in "
         f"{secondary['n_markers_shift_within_positive']}/{n_primary}")
     log(f"VERDICT  {verdict}")
     log(f"bootstrap resamples skipped {n_skipped}/{N_BOOT}; "
-        f"undefined marker-draws {len(undefined)}")
+        f"undefined marker-draws {len(undefined)}" + (" (no primary: see above)"
+                                                      if voided else ""))
     for u in undefined:
         log(f"   undefined: {u[0]} {u[1]} ({u[2]})")
     log("=" * 78)
-
-    # ---------------------------------------------------------------------------------------
-    # BELOW THE VERDICT. The ADT channel appears here for the first time, as one descriptive
-    # correlation with no threshold. `verdict` is already computed, printed and written above
-    # and is not reassigned in this block or anywhere after it.
-    # ---------------------------------------------------------------------------------------
-    if a.adt_ceiling_secondary:
-        adt_shift = read_adt_ceiling_shift_secondary_only(a.adt_ceiling_secondary, markers)
-        rho = float(spearmanr(shift_site[keep_mask], adt_shift[keep_mask],
-                              nan_policy="omit").statistic)
-        summary["secondary"]["spearman_shift_site_rna_vs_adt_ceiling_shift"] = rho
-        summary["secondary"]["adt_comparison_note"] = (
-            "depth against depth in the two channels; descriptive, no threshold, computed "
-            "after the verdict; bears on neither p2's nor p3's hypothesis")
-        log(f"secondary (post-verdict, descriptive): Spearman(transcript ceiling site shift, "
-            f"frozen ADT ceiling site shift) {rho:+.4f}")
-    else:
-        summary["secondary"]["spearman_shift_site_rna_vs_adt_ceiling_shift"] = None
 
     with open(os.path.join(a.outdir, "p4_summary.json"), "w") as fh:
         json.dump(summary, fh, indent=2, sort_keys=True)

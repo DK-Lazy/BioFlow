@@ -20,5 +20,46 @@
   -0.2664763412523924,
   0.15797978373326824
  ],
- "fig4_n_markers": 106
+ "fig4_n_markers": 106,
+ "fig5_n_markers": 106,
+ "fig5_identity_max_abs_err": 5.551115123125783e-17,
+ "fig5_across_raw": 0.737320200518931,
+ "fig5_across_t1_plus_t2": 0.3920447388971459,
+ "fig5_across_norm_per_draw": 0.39090611381212687,
+ "fig5_within_raw": 0.08143708954629347,
+ "fig5_within_t1_plus_t2": -0.21590044587752222,
+ "fig5_var_t1_plus_t2_across": 0.014558538695781144,
+ "fig5_splits": {
+  "$c_B$  (the paper's)": {
+   "across_t1_only": 0.7757210872358112,
+   "across_t2_only": -0.7001385495125576,
+   "within_t1_only": 0.07331032571730861,
+   "within_t2_only": -0.48172405975262617,
+   "spearman_t1_t2": -0.8118245711262815,
+   "var_t1": 0.044799258041893684,
+   "var_t2": 0.03179582590426308
+  },
+  "$c_T$": {
+   "across_t1_only": 0.7490792755120034,
+   "across_t2_only": -0.5272992921379449,
+   "within_t1_only": 0.09632465929415321,
+   "within_t2_only": -0.4813411592815578,
+   "spearman_t1_t2": -0.4981686273521929,
+   "var_t1": 0.03605873832743993,
+   "var_t2": 0.028571911352047813
+  },
+  "$(c_B{+}c_T)/2$": {
+   "across_t1_only": 0.7680832304708164,
+   "across_t2_only": -0.6308537169055596,
+   "within_t1_only": 0.08372924906164193,
+   "within_t2_only": -0.4900068015215256,
+   "spearman_t1_t2": -0.6797440612640754,
+   "var_t1": 0.02763415427248327,
+   "var_t2": 0.017763640092961584
+  }
+ },
+ "fig5_sign_identity_markers": 106,
+ "fig5_min_r_T": 0.002187,
+ "fig5_rho_ceiling_shift_vs_transfer": 0.6811950525228606,
+ "fig5_rho_t2_meanrT_vs_transfer": -0.6292515807239841
 }

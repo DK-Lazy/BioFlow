@@ -217,17 +217,17 @@ and all are computed **after** the verdict string is fixed and printed.
    summed x-channel that has nothing to do with site. Reported with it: the count of marker-draws
    whose split-half was non-positive and was kept as the routine returned it, out of the 1,926
    marker-draws (107 markers x 3 sets x 6 draws), so the retention decision above is auditable.
-6. **One comparison with the ADT channel, and only one:** Spearman across markers between
-   `c_rna_shift_site` and the frozen ADT `ceiling_shift` (= `ceiling_T` − `ceiling_S_B` from
-   `results/p1_model_free_S.tsv`). This is depth against depth in the two channels — it is
-   **not** a readability statistic and bears on neither p2's nor p3's hypothesis. It is computed
-   last, after the verdict is printed, and the script is written so that this is visible: the ADT
-   file is not opened until the verdict string exists.
+6. *Withdrawn before the run by* **`review/p4_amendment_01_20261222.md`** *(2026-12-22, before
+   any p4 number existed).* It specified one post-verdict descriptive Spearman between
+   `c_rna_shift_site` and the frozen ADT `ceiling_shift`. The flag, its code path and its
+   argparse entry are deleted from `steps/p4_transcript_ceiling.py`; p4 computes no comparison
+   with the ADT channel of any kind. Secondaries 1–5 are unchanged and keep their numbers.
 
-**The ADT ceiling decides nothing here.** Up to and including the printed verdict, no ADT ceiling
-value is read, held or compared. The transcript channel is judged against the within-site donor
-swap of the **transcript** channel and against a bound fixed in this document, never against the
-antibody channel's behaviour.
+**The ADT ceiling decides nothing here, and after amendment 01 it is not read at all.** No ADT
+ceiling value is opened, held or compared at any point in the run — not before the verdict, not
+after it. The transcript channel is judged against the within-site donor swap of the
+**transcript** channel and against a bound fixed in this document, never against the antibody
+channel's behaviour.
 
 ## Single-run rule
 
@@ -277,12 +277,22 @@ restore it.
 - **The transcript ceiling is an estimate**, with its own sampling error, and that error is not
   propagated into the shift or the primary. Unlike p2 and p3, nothing is divided by it, so the
   variance inflation of a noisy denominator does not arise; the cost is confined to the shift.
-- **The cell subsample.** p4 reproduces p1's donor sets and p1's per-draw cell floors and uses
-  p1's generator construction (`default_rng(20261216 + seed)`, the subsample drawn before the
-  per-marker binomials, in p1's set order), so the cells scored are p1's cells. The binomial
-  halving then consumes the same stream applied to transcript rather than antibody counts: the
-  halves are an independent realisation, on identical cell sets. Both the floor and the realised
-  counts are logged.
+- **The cell subsample.** *Wording corrected before the run by* **`review/p4_amendment_02_20261222.md`**
+  *(2026-12-22, before any p4 number existed); the earlier wording claimed more than the code can
+  deliver.* p4 reads p1's donor sets and p1's per-draw cell floors and builds p1's generator
+  (`default_rng(20261216 + seed)`), drawing each set's subsample before that set's per-marker
+  binomials, in p1's set order. **Only the first set's cells are p1's cells.** `numpy`'s
+  `Generator.binomial` consumes a value-dependent amount of the bit stream, so once the panel's
+  binomials for `S_B` have been drawn on **transcript** counts rather than on p1's **antibody**
+  counts, the generator state no longer matches p1's state at the same point, and the subsamples
+  taken after it are a different draw. Stated exactly: **`S_B`'s cells are p1's cells; `S_D` and
+  `T` are an independent subsample, at p1's per-draw floor, from p1's donor sets.** Exact matching
+  of all three sets is **not claimed and is not achievable here** — it would require replaying
+  p1's antibody binomial consumption, which p4 does not do. **The primary is unaffected.** All
+  three sets are drawn inside p4, at the same per-draw floor, from the same donor sets at the same
+  sites, so `c_rna_shift_site` and `c_rna_shift_within` are contrasts between sets of p4's own
+  cells, drawn alike; nothing in `D_rna` is a comparison against a p1 quantity. The binomial halves
+  are in every case an independent realisation. Both the floor and the realised counts are logged.
 - **The summed cognate x-channel is the weakest transcript-depth statistic available**, exactly as
   `r_MF` is the weakest readability statistic. Depth in a cognate sum of 1–3 genes is not depth in
   the library, and this experiment deliberately measures the channel the estimator actually reads
