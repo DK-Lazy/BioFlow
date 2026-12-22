@@ -13,9 +13,21 @@ new run, no pre-registered look is consumed.  It computes:
                       =      t1          +          t2
 
       where t1 is the same-denominator term (cross-marker re-weighting only) and
-      t2 is the between-set ceiling-DIFFERENCE term.  (b) is what the v0.2
-      referee pass showed v0.2's section 2.7 had got wrong: the fall of the
-      correlation comes from t2, not from t1.
+      t2 is the between-set ceiling-DIFFERENCE term.
+
+      HISTORY, corrected 2026-12-22 (draft v0.5).  This docstring previously
+      concluded "the fall of the correlation comes from t2, not from t1".  That
+      reading is WITHDRAWN and so is its successor.  The split above is one
+      member of a one-parameter family in the shared denominator d: all choices
+      are exact and have the same sum, but they move t2's across-site
+      contribution between -0.700 and -0.527, so no term can be charged with the
+      fall.  The correlations that appeared to interpret t2 are forced by
+      algebra (r_T > 0 on 106/106, min +0.002187, makes sign(t2) a sign
+      identity), and the within-site row is a back-solved residual, hence an
+      identity.  Note also that this identity reproduces the POOLED-order
+      normalised shift (to 4.8e-07), not p3's per-draw-ratio primary, from which
+      it differs by up to 0.0220 (18.3% of its sd).  The script is kept as the
+      audit trail for section 2.7's withdrawal; it asserts no mechanism.
 
 Run:  python3 -I steps/operator_decomposition.py [--results DIR]
 """

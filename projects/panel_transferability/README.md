@@ -40,7 +40,7 @@ acts on it**: §2.7 now carries the exact operator split `d_norm = t1 + t2`, whi
 cross-marker re-weighting term *raises* the across-site agreement (+0.7373 → +0.7757) and that the
 whole fall is the between-set ceiling-difference term, anti-correlated with the transfer shift
 (−0.7001) — so the operator over-corrects and the normalised primary is a lower bound. All of §2.7
-is re-derived by `steps/operator_decomposition.py`. Four figures are in `manuscript/figures/`; the
+is re-derived by `steps/operator_decomposition.py`. Five figures are in `manuscript/figures/`; the
 §2.7 panel is not yet drawn. Not yet done: author list, journal target, formatting.
 
 **Where paper 2 stands.** The re-ranking is in the query cells (p1, decisively). It is *not*
