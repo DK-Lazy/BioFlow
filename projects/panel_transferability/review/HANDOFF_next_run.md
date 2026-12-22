@@ -1,85 +1,85 @@
-# HANDOFF — updated 2026-12-22 ~21:2x UTC
+# HANDOFF — updated 2026-12-22 ~21:5x UTC
 
-## Read this first: why nothing happened for six days
-The hourly scheduled task **fired at 2026-12-16 15:32 UTC, failed with
-`USAGE_LIMIT_REACHED`, and was disabled at 15:54**. It is still disabled. No work was lost and
-nothing is broken — the mechanism that runs the work was switched off and nobody noticed for six
-days. Re-enabling it is the user's call because it spends their account usage, and their other
-projects share that limit. Do not re-enable it unprompted.
+## Read this first: the scheduled task's own state
+The hourly scheduled task fired at 2026-12-16 15:32 UTC, failed with `USAGE_LIMIT_REACHED`, and was
+disabled at 15:54; it was re-enabled at some point before 2026-12-22, and two runs have now landed
+on 12-22 (the referee pass at 21:17 UTC, this draft at ~21:5x UTC). Re-enabling or disabling it is
+the user's call because it spends their account usage. Do not change its state unprompted.
 
 ## State in one line
-Paper 1 archived. Paper 2 (`panel_transferability`) has p1/p2/p3 run, judged and frozen, a full
-draft `manuscript/draft_v0.1.md`, **a hostile referee pass with one blocking finding**, and
-**four figures**. The next job is **draft v0.2**, which must act on that finding.
+Paper 1 archived. Paper 2 (`panel_transferability`) has p1/p2/p3 run, judged and frozen, four
+figures, a hostile referee pass, and **`manuscript/draft_v0.2.md`, which acts on every finding that
+pass raised**. There is **no blocking finding outstanding**. The next job is a second referee pass
+on v0.2, or submission mechanics (author list, journal target, formatting).
 
-## What the 2026-12-22 run did
-1. **Hostile referee pass** → `review/v0_1_referee_pass_20261222.md`. Independently recomputed 13
-   descriptive statistics from the frozen per-marker tables (not the summaries) — all reproduce
-   exactly, including the −0.2159 null and the 100-of-107 count.
-2. **Four figures** → `manuscript/figures/`, with `make_figures.py` and `figure_values.json`
-   recording every plotted quantity. In-container, CPU, 24 s. No Kaggle, no GPU, no network.
+## What the ~21:5x UTC run of 2026-12-22 did
+Wrote **`manuscript/draft_v0.2.md`** (619 lines, from v0.1's 476). No new experiment, no Kaggle, no
+GPU, no network, no frozen output edited or re-hashed.
 
-## The blocking finding — act on this before anything else
-**Ceiling normalisation moves the within-site null almost as much as it moves the primary.**
+1. **Independently recomputed the blocking finding** before writing it into the manuscript, with a
+   second script reading the frozen per-marker tables directly
+   (`steps/p4_operator_diagnostic_recheck.py`). All seven quantities reproduce `figure_values.json`
+   to four decimals: across-site −0.3464, within-site −0.2973, difference −0.0491, CI
+   [−0.2665, +0.1580], ratio 1.17×, n = 106. Also confirmed the §2.3 recomputation trap by hand
+   (+0.1058 for the wrong pairing, +0.0772 for the right one) and confirmed by grep that no
+   transcript-side ceiling exists anywhere (`p1_model_free_readability.py:204` computes the ceiling
+   on `prot` only).
+2. **Took route (a)**, which the referee pass recommended: report the diagnostic, withdraw the
+   attribution, keep the exclusion. Route (b) — calibrating the operator — is a new estimator on the
+   same question and p3's single-run rule forbids it on these markers.
 
-| contrast | raw ρ | normalised ρ | change |
-|---|---|---|---|
-| across site (primary) | +0.7373 | +0.3909 | **−0.3464** |
-| within site (null) | +0.0814 | −0.2159 | **−0.2973** |
+### What changed in the manuscript
+- **Title**: "is not reducible to antibody capture depth" → "**is not explained by antibody capture
+  depth alone**" (Finding 4.2).
+- **New §2.7**, "Ceiling normalisation moves a contrast that has almost no depth to remove",
+  declared post-hoc, stating that it goes against v0.1's own reading. Old §2.7→§2.8, §2.8→§2.9.
+  Nothing referenced those two. §2.6 keeps its number so `fig3`'s label stays correct.
+- **The attribution is withdrawn** in the abstract, §2.4 and §3.1.3. "Depth is a large part of the
+  site re-ranking" and "the average gain was depth; the re-ranking is what is left" are gone from
+  the manuscript and from the project README. The two `inconclusive` verdicts and the twice-repeated
+  exclusion of the strong depth hypothesis are unchanged — they turn on where an interval sits, not
+  on how far the correlation fell.
+- **Scoped to ADT depth** throughout (title, abstract, §1 Q2, §2.4 heading, §3.1.2), with
+  **§5.9** added: transcript-side capture depth is never measured, same code path would measure it,
+  new question and new pre-registration (Finding 2).
+- **§3.2 and §5.10**: shared transcript-channel technical variation named as the principal
+  surviving alternative to p1, with the statement that a within-site contrast is structurally blind
+  to it (Finding 3).
+- **§2.3** now names the file and column for its +0.0772 and the +0.1058 a referee gets from p1's
+  table alone (Finding 4.1).
+- **§2.5 / §3.2 / §5.5**: the −0.2159 null moves from "unexplained" to "a candidate account exists
+  (§2.7) and is not tested here".
+- **§5.8**: the operator limitation itself.
+- Project README: same withdrawal, plus two transcription errors corrected against
+  `results/p2_summary.json` (it said −0.0073 and +0.0905 for the normalised mean and dispersion;
+  the frozen values, which the draft always had right, are **−0.0059** and **+0.0909**).
 
-Difference of the two changes **−0.0491**, 95% CI **[−0.2665, +0.1580]** (bootstrap over the 106
-markers, seed 20261216). The paper's own §2.6 says the ceiling shift is **13× larger across sites
-than within**, so if normalisation removed depth the across-site drop should dwarf the within-site
-one. The observed ratio is **1.17×**. Figure 4 shows it as two near-parallel lines.
-
-Consequences:
-- §2.4's and the abstract's "**depth is a large part of the site re-ranking**" is **not
-  established**. Rewrite it in v0.2.
-- §2.5/§5.5's "unexplained" negative null now has a candidate explanation — the same
-  operator-induced shift landing a near-zero contrast below zero.
-- **p1 is untouched.** It uses raw shifts and no ratio. The headline survives intact.
-- The exclusion of the strong depth hypothesis gets *stronger*, not weaker.
-
-The referee document lists two routes: (a) report the diagnostic and rescope the wording — cheap
-and honest; (b) calibrate the operator against the within-site contrast — new analysis, new
-pre-registration, and p3's single-run rule may forbid it on this panel. **(a) is the recommended
-route.** Do not leave v0.1's wording standing.
-
-## The other three findings
-2. **MAJOR — the depth decomposition is ADT-only.** `r_MF` has two count channels and only the
-   antibody one has a ceiling. No transcript-side depth statistic exists anywhere in the project.
-   The title is exact; the abstract and §3.1.2 overreach. Fix by scoping, or compute the same
-   split-half ceiling on cognate transcript counts (same code path, CPU) as a new experiment.
-3. **MODERATE — p1's null is structurally blind to the live alternative.** Both estimators read
-   the same transcripts, so site-level transcript-quality change hits both for the same markers.
-   A within-site contrast cannot create that effect and so cannot test it. State it in §3.2/§5 as
-   the principal surviving alternative.
-4. **MINOR — §2.3's null is not recomputable from p1's table** (needs `d_within_site_totalvi`
-   from p3's); the title's "is not reducible to" overclaims; §2.4's descriptive paragraph is
-   flagged not-a-verdict and then quoted in the abstract.
-
-## Figures (done)
-`fig1_model_free_recovers_reranking.png` (§2.2 + the §2.3 null, two panels),
-`fig2_normalisation_mean_vs_spread.png` (§2.4), `fig3_depth_is_a_site_property.png` (§2.6),
-`fig4_normalisation_moves_both_contrasts.png` (**the referee finding; this one is now central**).
-`fig3`'s within-site bar is quoted from the p2 verdict and labelled on the figure as not
-recomputable from the frozen table.
+## Next, in order
+1. **Second referee pass on v0.2**, aimed at §2.7 itself and at §2.2 (one cohort, one direction,
+   K = 10). A fresh-context adversarial reader is the right instrument; the previous pass found a
+   load-bearing error six days after the draft looked finished.
+2. **Transcript-side ceiling** (§5.9) if the paper is to claim anything about depth beyond ADT.
+   Same split-half code path, same frozen draws, CPU, ~minutes. Needs its own pre-registration,
+   written and pushed before the run.
+3. **Submission mechanics**: author list, journal target, formatting, and a real citation for the
+   companion study.
+4. If the goal shifts from publishing this to **deciding +0.40**: a wider shared panel, which means
+   a different cohort pair and new pre-registrations. Not a re-cut of these markers.
 
 ## What is decided and must not be re-opened
-- **No fourth look at these 107 markers on the depth question** (p3 pre-registration). A different
-  question is fine; the same one is not. Note the referee diagnostic above is a *re-reading of
-  frozen outputs*, not a new look at the question — it introduces no new estimator and no new run.
+- **No fourth look at these 107 markers on the depth question** (p3 pre-registration). §2.7 is a
+  re-reading of frozen outputs — no new estimator, no new run — and does not count as a look.
 - p2's and p3's verdict documents are never edited. Both looks get reported, in order.
 - p1's estimator is deliberately the weakest one measuring the construct: a positive result is
   strong, a negative one ambiguous, and no run may upgrade the negative branch.
-- p2/p3 do not retract p1.
+- p2/p3 do not retract p1, and **neither does §2.7** — p1 uses raw shifts and no ratio.
+- v0.1 stays on disk beside v0.2. The withdrawal is recorded, not erased.
 
 ## Retrieval route, traps, parked items
 Unchanged; see git history of this file at `f9dad42` for the Kaggle signed-URL route, the
 iframe/editor traps, the detached-HEAD trap, and the blocked `GetKernelOutputDataViewExternal`
-replay. `deepseek_run`/`deepseek_check` above ~60 s time out at the bridge while the job runs on.
-Two DeepSeek jobs were lost on 12-15 to Claude desktop app restarts (the bridge forgets the job
-id); launch long jobs detached with `nohup` so they survive.
+replay. `deepseek_run`/`deepseek_check` above ~60 s time out at the bridge while the job runs on;
+launch long jobs detached with `nohup` so they survive a desktop-app restart.
 
 Parked, do not raise unprompted: x11 (reverse site arm), protein_liability / Atlas, CD38 Table 2,
 cognate covariates, isotype re-runs, manuscript v6.3.

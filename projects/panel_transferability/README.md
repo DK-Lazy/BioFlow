@@ -28,12 +28,17 @@ markers the same way.
 | exp | question | verdict | where |
 |---|---|---|---|
 | **p1** | is the site re-ranking in the query cells, or in the fit-here-score-there geometry? | **`reranking_is_in_the_cells`** — ρ_corrected **+0.7464**, CI [+0.6224, +0.8431]; a model-free estimator that never transfers recovers totalVI's per-marker site shift | `review/p1_verdict_20261216.md`, frozen at `results/p1_*` |
-| **p2** | is that re-ranking just a change in per-marker ADT capture depth? | **`depth_decomposition_inconclusive`** — the strong depth hypothesis is excluded (both CIs entirely above the +0.15 bound) but +0.40 is not cleared; depth is a large part and provably not all of it | `review/p2_verdict_20261216.md`, frozen at `results/p2_*` |
+| **p2** | is that re-ranking just a change in per-marker ADT capture depth? | **`depth_decomposition_inconclusive`** — the strong depth hypothesis is excluded (both CIs entirely above the +0.15 bound) but +0.40 is not cleared. **v0.2 withdraws the further reading that "depth is a large part" of it** — see the §2.7 diagnostic | `review/p2_verdict_20261216.md`, frozen at `results/p2_*` |
 | **p3** | the same question with the two quantities p2 lacked: the reliability of the normalised estimator, and its within-site null | **`depth_decomposition_inconclusive`** again — disattenuated ρ **+0.4067**, CI [+0.2154, +0.5827]; the null gate is cleared at **−0.2159** (no shared donor-swap artefact), `rel_norm` **+0.9587**, and v6 reproduced p1 **byte-identically** | `review/p3_verdict_20261216.md`, frozen at `results/p3_*` |
 
-**Draft.** `manuscript/draft_v0.1.md` (2026-12-16) assembles p1 + p2 + p3 into one argument.
-Every quoted statistic was re-checked against the frozen summaries before the draft was committed
-(32 of 32 match). Not yet done: hostile referee pass, figures, author list, journal target.
+**Draft.** `manuscript/draft_v0.2.md` (2026-12-22) is current; `draft_v0.1.md` (2026-12-16) is kept
+beside it. v0.1's statistics were re-checked against the frozen summaries (32 of 32) and 13 of them
+re-derived from the per-marker tables by the referee pass (`review/v0_1_referee_pass_20261222.md`).
+**v0.2 acts on that pass**: the depth *attribution* is withdrawn (§2.7, a post-hoc diagnostic
+recomputed independently for v0.2 by `steps/p4_operator_diagnostic_recheck.py`), the title and
+abstract are rescoped to ADT depth, and §5.8–§5.10 add the operator, transcript-side-depth and
+surviving-alternative limitations. Four figures are in `manuscript/figures/`. Not yet done: author
+list, journal target, formatting.
 
 **Where paper 2 stands.** The re-ranking is in the query cells (p1, decisively). It is *not*
 simply capture depth — that is excluded twice, at +0.15, by independent estimators. Whether what
@@ -43,6 +48,11 @@ third on the same markers is forbidden by p3's pre-registration and would not na
 
 The depth effect itself is real and is a **site** property: mean ceiling shift **+0.2027** across
 sites (100 of 107 markers deeper at the other site) against **+0.0158** within site — 13× larger.
-Normalisation removes the *mean* uplift (+0.0479 → −0.0073) and leaves the *dispersion* intact
-(+0.0905), and costs almost no reproducibility (`rel_norm` +0.9587 against +0.9753). The average
-uplift was depth; the re-ranking is what is left.
+Normalisation removes the *mean* site shift (+0.0479 → **−0.0059**) and leaves the *dispersion*
+intact (+0.0917 → **+0.0909**), and costs almost no reproducibility (`rel_norm` +0.9587 against
++0.9753). (Those two figures read −0.0073 and +0.0905 here until 2026-12-22; both were transcription
+errors against `results/p2_summary.json`, which the draft always quoted correctly.) What that
+arithmetic does **not** license is calling the removed mean "depth": normalisation moves the
+within-site null by −0.297 against the primary's −0.346, in a contrast with 13× less depth to
+remove, so the fall is the ratio operator and not a depth component. The strong depth hypothesis is
+still excluded twice, and p1 is untouched — it uses raw shifts and no ratio.
