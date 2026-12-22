@@ -113,10 +113,12 @@ def fig3(p1, p2, out):
     """Capture depth is a site property: across-site vs within-site ceiling shift.
 
     The within-site ceiling shift is not in the frozen p2 table (it carries ceiling_S_B and
-    ceiling_T only), so the within-site bar is the value stated in the p2 verdict document
+    ceiling_T only), so the within-site bar is mean_ceiling_shift_S_D_minus_S_B of p3_summary.json,
+    reported in the p3 verdict document
     rather than a recomputation. It is labelled as such on the figure.
     """
-    within_mean = 0.0158  # p2 verdict, within-site contrast; not recomputable from p2_depth.tsv
+    within_mean = 0.0158  # p3_summary.json mean_ceiling_shift_S_D_minus_S_B (0.015752); no
+    # frozen per-marker table carries ceiling_S_D, so this is not recomputable from them
     across = p2.ceiling_shift
     fig, ax = plt.subplots(1, 2, figsize=(7.2, 3.2),
                            gridspec_kw={"width_ratios": [1.55, 1]})
@@ -134,7 +136,7 @@ def fig3(p1, p2, out):
               [across.mean(), within_mean], color=[WARM, MUTED], width=0.6)
     ax[1].set_ylabel("mean ceiling shift")
     ax[1].set_title(f"{across.mean() / within_mean:.0f}× larger across sites", fontsize=9)
-    ax[1].text(1, within_mean, "  from p2 verdict\n  (not in frozen table)",
+    ax[1].text(1, within_mean, "  from p3 summary\n  (no per-marker ceiling_S_D)",
                va="bottom", ha="center", fontsize=6.5, color=MUTED)
 
     fig.savefig(os.path.join(HERE, out))

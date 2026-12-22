@@ -31,14 +31,17 @@ markers the same way.
 | **p2** | is that re-ranking just a change in per-marker ADT capture depth? | **`depth_decomposition_inconclusive`** — the strong depth hypothesis is excluded (both CIs entirely above the +0.15 bound) but +0.40 is not cleared. **v0.2 withdraws the further reading that "depth is a large part" of it** — see the §2.7 diagnostic | `review/p2_verdict_20261216.md`, frozen at `results/p2_*` |
 | **p3** | the same question with the two quantities p2 lacked: the reliability of the normalised estimator, and its within-site null | **`depth_decomposition_inconclusive`** again — disattenuated ρ **+0.4067**, CI [+0.2154, +0.5827]; the null gate is cleared at **−0.2159** (no shared donor-swap artefact), `rel_norm` **+0.9587**, and v6 reproduced p1 **byte-identically** | `review/p3_verdict_20261216.md`, frozen at `results/p3_*` |
 
-**Draft.** `manuscript/draft_v0.2.md` (2026-12-22) is current; `draft_v0.1.md` (2026-12-16) is kept
-beside it. v0.1's statistics were re-checked against the frozen summaries (32 of 32) and 13 of them
+**Draft.** `manuscript/draft_v0.3.md` (2026-12-22) is current; v0.1 and v0.2 are kept beside it. v0.1's statistics were re-checked against the frozen summaries (32 of 32) and 13 of them
 re-derived from the per-marker tables by the referee pass (`review/v0_1_referee_pass_20261222.md`).
-**v0.2 acts on that pass**: the depth *attribution* is withdrawn (§2.7, a post-hoc diagnostic
-recomputed independently for v0.2 by `steps/p4_operator_diagnostic_recheck.py`), the title and
-abstract are rescoped to ADT depth, and §5.8–§5.10 add the operator, transcript-side-depth and
-surviving-alternative limitations. Four figures are in `manuscript/figures/`. Not yet done: author
-list, journal target, formatting.
+**v0.2 acted on that pass**: the depth *attribution* was withdrawn, the title and abstract
+rescoped to ADT depth, and §5.8–§5.10 added. **A second pass
+(`review/v0_2_referee_pass_20261222.md`) then refuted v0.2's replacement mechanism**, and **v0.3
+acts on it**: §2.7 now carries the exact operator split `d_norm = t1 + t2`, which shows the
+cross-marker re-weighting term *raises* the across-site agreement (+0.7373 → +0.7757) and that the
+whole fall is the between-set ceiling-difference term, anti-correlated with the transfer shift
+(−0.7001) — so the operator over-corrects and the normalised primary is a lower bound. All of §2.7
+is re-derived by `steps/operator_decomposition.py`. Four figures are in `manuscript/figures/`; the
+§2.7 panel is not yet drawn. Not yet done: author list, journal target, formatting.
 
 **Where paper 2 stands.** The re-ranking is in the query cells (p1, decisively). It is *not*
 simply capture depth — that is excluded twice, at +0.15, by independent estimators. Whether what
@@ -48,11 +51,14 @@ third on the same markers is forbidden by p3's pre-registration and would not na
 
 The depth effect itself is real and is a **site** property: mean ceiling shift **+0.2027** across
 sites (100 of 107 markers deeper at the other site) against **+0.0158** within site — 13× larger.
-Normalisation removes the *mean* site shift (+0.0479 → **−0.0059**) and leaves the *dispersion*
-intact (+0.0917 → **+0.0909**), and costs almost no reproducibility (`rel_norm` +0.9587 against
-+0.9753). (Those two figures read −0.0073 and +0.0905 here until 2026-12-22; both were transcription
-errors against `results/p2_summary.json`, which the draft always quoted correctly.) What that
-arithmetic does **not** license is calling the removed mean "depth": normalisation moves the
-within-site null by −0.297 against the primary's −0.346, in a contrast with 13× less depth to
-remove, so the fall is the ratio operator and not a depth component. The strong depth hypothesis is
-still excluded twice, and p1 is untouched — it uses raw shifts and no ratio.
+Normalisation removes the *mean* site shift and leaves the *dispersion* intact: +0.0479 →
+**−0.0059** and +0.0917 → **+0.0909** pooling `r` then dividing (`p2_summary.json`), −0.0073 and
++0.0905 taking the ratio per draw (`p3_summary.json`). It costs almost no reproducibility
+(`rel_norm` +0.9587 against +0.9753). (An earlier edit of this file on 2026-12-22 called the
+p3-order pair a transcription error against `p2_summary.json`. **That was wrong** — the two pairs
+are two pooling orders, both frozen, and §4.4 of the draft defines both. Corrected here.) What the
+arithmetic does **not** license is calling the removed mean "depth": §2.7 shows the operator acts
+only through the between-set ceiling difference, inserts a term anti-correlated with the transfer
+shift, and so over-corrects — the fall measures no depth component, and bounds it from one side
+only. The strong depth hypothesis is still excluded twice, and p1 is untouched — it uses raw shifts
+and no ratio.
