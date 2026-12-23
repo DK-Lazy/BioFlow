@@ -1,0 +1,271 @@
+__notebook__
+In [ ]:
+%%bash
+set -e
+git clone -q --depth 1 https://github.com/DK-Lazy/BioFlow /tmp/BioFlow
+echo HEAD=$(git -C /tmp/BioFlow rev-parse HEAD)
+P=/tmp/BioFlow/projects
+X9DIR=$(dirname $(find /kaggle/input -name x9_summary.json | head -1))
+X1DIR=$(dirname $(find /kaggle/input -name x1_extract_receipt.json | head -1))
+echo X9DIR=$X9DIR
+echo X1DIR=$X1DIR
+head -1 $X1DIR/cell_meta.tsv
+python $P/panel_transferability/steps/p0_dump_x9_draws.py --x9-dir $X9DIR --arm S --out /kaggle/working/x9_draws.json
+python $P/panel_transferability/steps/p1_model_free_readability.py --x1-dir $X1DIR --crosswalk $P/cross_cohort_liability/crosswalk/our_panel_to_file.tsv --x2-steps $P/cross_cohort_liability/steps --draws /kaggle/working/x9_draws.json --totalvi-pooled $P/cross_cohort_liability/results/x9_per_marker_S.tsv --totalvi-per-draw $P/cross_cohort_liability/results/x9_draw_consistency_S.tsv --outdir /kaggle/working --per-draw-out /kaggle/working/p3_per_draw.tsv
+ls -la /kaggle/working
+In [1]:
+%%bash
+rm -rf /tmp/BioFlow
+git clone -q --depth 1 https://github.com/DK-Lazy/BioFlow /tmp/BioFlow
+echo HEAD=$(git -C /tmp/BioFlow rev-parse --short HEAD)
+P=/tmp/BioFlow/projects
+echo "--- x1dir ---";      find /kaggle/input -name 'x1_extract_receipt*' 2>/dev/null | head -3
+echo "--- x9dir ---";      find /kaggle/input -name 'x9_summary.json' 2>/dev/null | head -3
+echo "--- crosswalk ---";  find /kaggle/input /tmp/BioFlow -name 'our_panel_to_file*' 2>/dev/null | head -5
+echo "--- draws ---";      find /kaggle/input -name 'x9_draws.json' 2>/dev/null | head -3
+echo "--- repo files ---"
+ls -la $P/panel_transferability/results/p1_model_free_S.tsv
+ls -la $P/panel_transferability/steps/p4_transcript_ceiling.py
+ls -la $P/cross_cohort_liability/steps/x2_totalvi_imputability.py
+echo "--- p4 is NOT run in this cell ---"
+HEAD=7247e96
+--- x1dir ---
+/kaggle/input/notebooks/g112211/notebook4a7660383a/x1_extract_receipt.json
+--- x9dir ---
+/kaggle/input/notebooks/g112211/x9-composition-and-site/x9_summary.json
+--- crosswalk ---
+/tmp/BioFlow/projects/cross_cohort_liability/crosswalk/our_panel_to_file.tsv
+--- draws ---
+--- repo files ---
+-rw-r--r-- 1 root root 9913 Dec 22 23:53 /tmp/BioFlow/projects/panel_transferability/results/p1_model_free_S.tsv
+-rw-r--r-- 1 root root 28720 Dec 22 23:53 /tmp/BioFlow/projects/panel_transferability/steps/p4_transcript_ceiling.py
+-rw-r--r-- 1 root root 13354 Dec 22 23:53 /tmp/BioFlow/projects/cross_cohort_liability/steps/x2_totalvi_imputability.py
+--- p4 is NOT run in this cell ---
+In [2]:
+%%bash
+set -e
+P=/tmp/BioFlow/projects
+X1DIR=/kaggle/input/notebooks/g112211/notebook4a7660383a
+X9DIR=/kaggle/input/notebooks/g112211/x9-composition-and-site
+CW=$P/cross_cohort_liability/crosswalk/our_panel_to_file.tsv
+echo "HEAD=$(git -C /tmp/BioFlow rev-parse --short HEAD)"
+python $P/panel_transferability/steps/p0_dump_x9_draws.py --x9-dir $X9DIR --out /kaggle/working/x9_draws.json
+echo "--- p0 done, launching p4 (single run) ---"
+python $P/panel_transferability/steps/p4_transcript_ceiling.py --x1-dir $X1DIR --crosswalk $CW --x2-steps $P/cross_cohort_liability/steps --draws /kaggle/working/x9_draws.json --panel-order $P/panel_transferability/results/p1_model_free_S.tsv --outdir /kaggle/working
+echo "--- p4 exit $? ---"
+ls -la /kaggle/working
+HEAD=7247e96
+6 file(s) for arm S
+  seed 0: K=10 floor=29,612 T=T(COVID@Cambridge) sha=a8c34325e15d
+  seed 1: K=10 floor=31,814 T=T(COVID@Cambridge) sha=2f586d4ccace
+  seed 2: K=10 floor=34,432 T=T(COVID@Cambridge) sha=e5f3de0c9c82
+  seed 3: K=10 floor=28,296 T=T(COVID@Cambridge) sha=65f58320ba07
+  seed 4: K=10 floor=20,035 T=T(COVID@Cambridge) sha=c474d1ef0972
+  seed 5: K=10 floor=30,664 T=T(COVID@Cambridge) sha=3f7be624bd5f
+wrote /kaggle/working/x9_draws.json
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "K": 10,
+  "sites": {
+    "A": "Ncl",
+    "B": "Cambridge"
+  },
+  "floors": [
+    29612,
+    31814,
+    34432,
+    28296,
+    20035,
+    30664
+  ]
+}
+--- p0 done, launching p4 (single run) ---
+[    0.6s] ceiling routine imported from x2_totalvi_imputability -- the SAME routine p1_model_free_readability.py:204 applies to the ADT channel
+[    0.6s] panel order read from /tmp/BioFlow/projects/panel_transferability/results/p1_model_free_S.tsv: 107 markers (marker column only; no numeric column of that file is in memory)
+[    0.6s] draw manifest asserted: K=10, seeds [0, 1, 2, 3, 4, 5], site_A=Ncl site_B=Cambridge, three query sets disjoint in all six draws
+[   19.2s] adt (647366, 192)  genes (np.int64(647366), np.int64(2061))  meta 647366 rows
+[   19.3s] cognate sets of size 1-3, frozen from x2's decision table
+[   32.8s] draw 0: S_B=29,612, S_D=29,612, T=29,612 (x9 floor 29,612)
+[   47.2s] draw 1: S_B=31,814, S_D=31,814, T=31,814 (x9 floor 31,814)
+[   62.4s] draw 2: S_B=34,432, S_D=34,432, T=34,432 (x9 floor 34,432)
+[   75.2s] draw 3: S_B=28,296, S_D=28,296, T=28,296 (x9 floor 28,296)
+[   84.4s] draw 4: S_B=20,035, S_D=20,035, T=20,035 (x9 floor 20,035)
+[   98.0s] draw 5: S_B=30,664, S_D=30,664, T=30,664 (x9 floor 30,664)
+[   98.0s] definedness guard: 1 marker(s) with fewer than 4/6 usable draws in some set -> AB_GGT1; 106 survive
+[   98.3s] ==============================================================================
+[   98.3s] headroom gate   median pooled c_RNA +0.3640  (void if > 0.95)
+[   98.3s] definedness     1/107 excluded  (void if > 25)  [AB_GGT1]
+[   98.3s] PRIMARY  D_rna +0.0443  = mean site +0.0416 - mean within -0.0027   CI [+0.0276, +0.0602]  (bound +/-0.05, n=106)
+[   98.3s] direction  site shift positive in 73/106; within-site positive in 51/106
+[   98.3s] VERDICT  transcript_depth_site_effect_inconclusive
+[   98.3s] bootstrap resamples skipped 0/10000; undefined marker-draws 8
+[   98.3s]    undefined: draw0/S_B AB_GGT1 (constant cognate sum (0 in every cell); routine returned r_half +nan, declared undefined)
+[   98.3s]    undefined: draw1/S_B AB_GGT1 (constant split half -- undefined split-half Spearman)
+[   98.3s]    undefined: draw1/S_D AB_GGT1 (constant cognate sum (0 in every cell); routine returned r_half +nan, declared undefined)
+[   98.3s]    undefined: draw2/S_B AB_GGT1 (constant cognate sum (0 in every cell); routine returned r_half +nan, declared undefined)
+[   98.3s]    undefined: draw2/T AB_CD209 (constant split half -- undefined split-half Spearman)
+[   98.3s]    undefined: draw3/S_B AB_GGT1 (constant split half -- undefined split-half Spearman)
+[   98.3s]    undefined: draw4/S_B AB_GGT1 (constant cognate sum (0 in every cell); routine returned r_half +nan, declared undefined)
+[   98.3s]    undefined: draw4/S_D AB_GGT1 (constant split half -- undefined split-half Spearman)
+[   98.3s] ==============================================================================
+[   98.3s] wrote /kaggle/working/p4_transcript_ceiling_S.tsv and p4_summary.json
+transcript_depth_site_effect_inconclusive
+--- p4 exit 0 ---
+total 44
+drwxr-xr-x 2 root root  4096 Dec 22 23:56 .
+drwxr-xr-x 5 root root  4096 Dec 22 23:53 ..
+-rw-r--r-- 1 root root  6069 Dec 22 23:56 p4_summary.json
+-rw-r--r-- 1 root root  8335 Dec 22 23:56 p4_transcript_ceiling_S.tsv
+-rw-r--r-- 1 root root 13365 Dec 22 23:55 x9_draws.json
+/tmp/BioFlow/projects/cross_cohort_liability/steps/x2_totalvi_imputability.py:167: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  r_half = float(spearmanr(np.log1p(a), np.log1p(b)).statistic)
+In [3]:
+import json,hashlib
+d=json.load(open("/kaggle/working/p4_summary.json"))
+print(json.dumps(d,indent=1)[:3000])
+for f in ["p4_summary.json","p4_transcript_ceiling_S.tsv"]:
+    b=open("/kaggle/working/"+f,"rb").read()
+    print(f, len(b), hashlib.sha256(b).hexdigest())
+{
+ "K": 10,
+ "cells": [
+  {
+   "S_B": 29612,
+   "S_D": 29612,
+   "T": 29612,
+   "floor": 29612,
+   "seed": 0
+  },
+  {
+   "S_B": 31814,
+   "S_D": 31814,
+   "T": 31814,
+   "floor": 31814,
+   "seed": 1
+  },
+  {
+   "S_B": 34432,
+   "S_D": 34432,
+   "T": 34432,
+   "floor": 34432,
+   "seed": 2
+  },
+  {
+   "S_B": 28296,
+   "S_D": 28296,
+   "T": 28296,
+   "floor": 28296,
+   "seed": 3
+  },
+  {
+   "S_B": 20035,
+   "S_D": 20035,
+   "T": 20035,
+   "floor": 20035,
+   "seed": 4
+  },
+  {
+   "S_B": 30664,
+   "S_D": 30664,
+   "T": 30664,
+   "floor": 30664,
+   "seed": 5
+  }
+ ],
+ "channel": "transcript (summed cognate counts) -- NOT ADT",
+ "gates": {
+  "definedness_guard_max_excluded": 25,
+  "definedness_guard_min_draws": 4,
+  "headroom_gate": 0.95,
+  "markers_excluded": [
+   "AB_GGT1"
+  ],
+  "median_pooled_c_rna_all_sets": 0.3639832818548612,
+  "n_markers_excluded": 1,
+  "n_markers_surviving": 106,
+  "undefined_marker_draws": [
+   [
+    "draw0/S_B",
+    "AB_GGT1",
+    "constant cognate sum (0 in every cell); routine returned r_half +nan, declared undefined"
+   ],
+   [
+    "draw1/S_B",
+    "AB_GGT1",
+    "constant split half -- undefined split-half Spearman"
+   ],
+   [
+    "draw1/S_D",
+    "AB_GGT1",
+    "constant cognate sum (0 in every cell); routine returned r_half +nan, declared undefined"
+   ],
+   [
+    "draw2/S_B",
+    "AB_GGT1",
+    "constant cognate sum (0 in every cell); routine returned r_half +nan, declared undefined"
+   ],
+   [
+    "draw2/T",
+    "AB_CD209",
+    "constant split half -- undefined split-half Spearman"
+   ],
+   [
+    "draw3/S_B",
+    "AB_GGT1",
+    "constant split half -- undefined split-half Spearman"
+   ],
+   [
+    "draw4/S_B",
+    "AB_GGT1",
+    "constant cognate sum (0 in every cell); routine returned r_half +nan, declared undefined"
+   ],
+   [
+    "draw4/S_D",
+    "AB_GGT1",
+    "constant split half -- undefined split-half Spearman"
+   ]
+  ]
+ },
+ "n_markers": 107,
+ "prereg": "review/p4_prereg_transcript_ceiling_20261222.md",
+ "primary": {
+  "D_rna": 0.04428810985966451,
+  "boot_resamples_skipped": 0,
+  "boot_seed": 20261216,
+  "bound": 0.05,
+  "bounds_of_statistic": [
+   -4.0,
+   4.0
+  ],
+  "ci95": [
+   0.02756998429027157,
+   0.06021001665833981
+  ],
+  "ci_unreliable": false,
+  "mean_shift_site": 0.04158178924608342,
+  "mean_shift_within": -0.002706320613581097,
+  "n_boot": 10000,
+  "n_markers_in_primary": 106,
+  "pooling_order": "ceiling per draw -> arithmetic mean across draws -> difference across sets -> mean across markers; never Fisher z, because arctanh is undefined at 1 and the ceiling attains 1",
+  "statistic": "D_rna = mean(c_rna_shift_site) - mean(c_rna_shift_within), same markers, same denominator, paired",
+  "verdict": "transcript_depth_site_effect_inconclusive"
+ },
+ "secondary": {
+  "ceiling_distribution_per_set": {
+   "S_B": {
+    "max": 0.8932310494206592,
+    "mean": 0.38416864065366085,
+    "median": 0.3547903127855112,
+    "min": -0.00042031814834033186,
+    "n": 106,
+    "n_above_headroom_gate": 0,
+    "q25": 0.197
+p4_summary.json 6069 e4fbe37be306480d4967ff7cbdd54d62fd528ebf91af736cc1a9f4de37d6de5f
+p4_transcript_ceiling_S.tsv 8335 ee949eed15b7bcc7eb3cd8ca28a288f30f35dd5a8cf934ff43e187ad1577f8ad
