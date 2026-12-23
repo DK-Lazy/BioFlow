@@ -23,7 +23,7 @@ file; withdrawals are recorded, not erased.
 
 Methods that impute surface-protein abundance from single-cell RNA are benchmarked by *transfer*:
 fit on one set of cells, score on another, and read the per-marker drop in agreement. A companion
-study of one CITE-seq cohort (Stephenson et al., E-MTAB-10026) showed that swapping only the
+study of one CITE-seq cohort [CompanionMS2026] (Stephenson et al., E-MTAB-10026) showed that swapping only the
 **collection site** — COVID-19 donors on both sides, one hospital against another, inside one
 study, one panel, one protocol — opens a gap of +0.313 against a within-site donor-swap null of
 ≈ 0, and that this gap is a **re-ranking** of which markers look readable rather than a uniform
@@ -109,7 +109,8 @@ A transfer gap is the workhorse evaluation of RNA-to-protein imputation [Stoecki
 Zhou2020; Gayoso2021; Lakkis2022; Chen2024; Liu2025a]: fit a model on one group of cells, score
 it on another, and read the per-marker correlation between predicted and measured abundance.
 Benchmarks of the family evaluate degradation under sample, tissue, state and protocol shift
-[Li2025; Lance2022], and a companion study of ours adds the arm those designs omit — a
+[Li2025; Lance2022], and a companion study of ours [CompanionMS2026] adds the arm those designs
+omit — a
 within-study swap of the **collection site**, with disease state, antibody panel, protocol and
 study held fixed — and finds it to be the largest term, 2.2× the disease-state gap measured at
 the same sample size.
@@ -846,14 +847,21 @@ Its `rho_raw` and construct gate are identical to v5's; the defect was confined 
 The companion study is frozen at `projects/cross_cohort_liability/manuscript/draft_v0.4.md` with
 its own provenance table; every number attributed to it here is read from that draft or from the
 frozen extracts it cites, and nothing in `projects/cross_cohort_liability/results/` was modified,
-re-hashed or recomputed for this paper.
+re-hashed or recomputed for this paper. **It is neither published, submitted nor preprinted**, so
+[CompanionMS2026] is a placeholder and not yet a citable reference: this draft's opening premise
+rests on a manuscript a referee cannot read, and that must be resolved before submission
+(`review/SUBMISSION_prep_20261223.md` §1). Submission is not imminent as of 2026-12-23 and the
+placeholder stands in the working draft by decision, not by oversight.
 
 ## REFERENCES
 
-Bibliography in `manuscript/references.bib`, carried over from the companion study, 21 entries,
-each resolved by DOI against OpenAlex on 2026-12-16 through the reference-lookup tool. No
-reference is written from memory; citation keys in the text are the keys in that file. Two entries
-are preprints and are labelled as such ([Lance2022], [LiS2026]).
+Bibliography in `manuscript/references.bib`, carried over from the companion study, 22 entries.
+**Twenty-one** were resolved by DOI against OpenAlex on 2026-12-16 through the reference-lookup
+tool. No reference is written from memory; citation keys in the text are the keys in that file. Two
+of the twenty-one are preprints and are labelled as such ([Lance2022], [LiS2026]). The
+twenty-second, [CompanionMS2026], is **not** DOI-resolved and cannot be: it is this project's own
+companion manuscript, unpublished and not preprinted, and its entry is a flagged placeholder whose
+author field is deliberately unfilled (§PROVENANCE).
 
 ## FIGURES
 

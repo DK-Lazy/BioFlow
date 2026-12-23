@@ -62,7 +62,35 @@ its own text says v6 was still running; ~07:3x is when `draft_v0.1` was committe
 and in `CHANGELOG_drafts.md`, alongside `PROVENANCE_p1_v5.md`'s HEAD label and its superseded
 closing sentence. **The frozen documents are not edited.**
 
-## THE TWO DECISIONS WAITING FOR THE USER — do not pre-empt either
+## THE USER'S 2026-12-23 ANSWER — both decisions are now taken; do not re-open either
+The user was asked both decisions below, live, at the end of run 9. The answer: **submission is not
+imminent**, a provisional citation of the companion study is acceptable in the working draft, and
+the remaining choices were **delegated to the acting session's judgment**. Taken accordingly:
+
+- **Companion study → DEFERRED with a flagged placeholder.** `references.bib` gained entry 22,
+  `@unpublished{CompanionMS2026}`, with an **unfilled author field** (the author list is still
+  undecided) and a note saying in terms that it is not citable in a submitted version. The draft
+  carries the key in the abstract and §1.1 and says the same thing in §PROVENANCE and §REFERENCES.
+  **The draft is internally consistent and still not submittable.** Routes (i) preprint paper 1,
+  (ii) co-submit, (iii) make paper 2 self-contained remain the user's pick when submission
+  approaches. **Do not treat the placeholder as a resolved citation, and do not fill the author
+  field.**
+- **p4 → reading (A).** Do not re-run. §5.9 stays qualitative. The transcript question re-opens, if
+  at all, under a new pre-registration **p5**. The decisive point: Kaggle's container image is
+  unpinned, so a re-execution diverging in the last digits would hand the project a **second
+  observation of a deliberately single-look question**, unrecoverably, in exchange for artifacts
+  the paper does not cite. If the user ever wants §5.9 quantitative, **the route is p5, not a p4
+  re-run.** Nothing was run and nothing was written to `results/p4_*`, so this is reversible.
+- **Journal target → no pick, and no formatting work.** Submission is not imminent; formatting is
+  cheap only once. **Genome Biology Short Report** is recorded as a working assumption for planning
+  only. Do not format against it.
+- **Author list, affiliations, ORCIDs, corresponding author, funding, competing interests, AI
+  disclosure → still USER-only and still outstanding.** Nothing was invented.
+
+The original statement of both decisions is kept below, because the companion-study routes and the
+p4 (A)/(B) reasoning are still the material a later run needs.
+
+## THE TWO DECISIONS AS THEY WERE PUT TO THE USER — for reference, now answered above
 **(1) p4 (unchanged from run 8).** Its rule: *"p4 gets one run. If a gate voids it, the fix is a new
 pre-registration with its own number, not a quiet re-launch."* No gate voided the run — all three
 passed, verdict `transcript_depth_site_effect_inconclusive` — but its artifacts are unrecoverable.
@@ -82,17 +110,26 @@ can read. Routes (i) preprint paper 1 and cite by DOI — **recommended**; (ii) 
 else submission needs, in **`review/SUBMISSION_prep_20261223.md`**.
 
 ## Next, in order
-1. **The user's two decisions.** (2) blocks submission; (1) blocks only §5.9.
-2. **Submission mechanics** — the critical path is in `SUBMISSION_prep_20261223.md` §Critical path.
-   Author list, journal target and the companion-study route are all **USER** items; the Zenodo
-   release tag, the abstract cut (**~1,041 words → 200–350**, a 3× to 15× cut) and moving §5's eleven
-   limitations to a supplement are not, and can proceed once the target is confirmed.
-3. **A ninth referee pass, aimed differently.** Eight passes have audited provenance and arithmetic
+**Submission is not imminent (user, 2026-12-23), so the submission block is no longer the priority.**
+The order is now:
+
+1. **A ninth referee pass, aimed differently.** Eight passes have audited provenance and arithmetic
    and the arithmetic has held for eight rounds. Round 9 should read §§1–5 **as a journal referee
    would** — is the argument sufficient, what is the reader asked to accept on one cohort and one
    site pair, does §1.2's "what this paper adds" survive contact with `Li2025` and `LiuC2025` — not
    audit the changelog, which is no longer in the manuscript. Diminishing returns on the old aim are
-   now visible: round 8 found one real defect and three bookkeeping defects.
+   now visible: round 8 found one real defect and three bookkeeping defects. **Aim it at §§1–5 and
+   at the new v0.9 edits** (the placeholder citation and the three notes about it, §2.9's corrected
+   freeze commit, §5.3's third-discrepancy paragraph, the eight cleared sixth-pass MINORs, and the
+   22-entry reference note) — the fixing version has introduced the next error eight times out of
+   eight.
+2. **Then, and only if the user raises it: submission mechanics.** The critical path is in
+   `SUBMISSION_prep_20261223.md`. Author list, journal target and the companion-study route are all
+   **USER** items; the Zenodo release tag, the abstract cut (**~1,041 words → 200–350**, a 3× to 15×
+   cut) and moving §5's eleven limitations to a supplement are not, and can proceed once the target
+   is confirmed. Do not start formatting before the target is picked.
+3. **Nothing else is pending.** If a future run finds no referee pass worth running and the user has
+   raised nothing, say so plainly rather than manufacturing work.
 
 ## Lesson worth keeping, now with eight data points
 Rounds 1–3: errors interpreting frozen numbers. Round 4: a withdrawal not propagated. Round 5: a
@@ -130,6 +167,11 @@ open — plus a referee's *sentence* pasted in unchecked eighteen lines below th
   **deliberately not adopted**; the sentence is intentionally unsigned because nothing rests on the
   direction. Recorded as editorial, not as a rebuttal. Do not let a later pass "fix" it.
 - **The self-audit apparatus stays out of the manuscript.**
+- **p4 is settled as (A)** (user-delegated, run 9). Not to be re-run. A later run wanting the
+  transcript question quantified writes a **p5** pre-registration and puts it to the user; it does
+  not re-launch p4.
+- **`CompanionMS2026` is a placeholder, not a citation.** Its author field stays unfilled until the
+  user fixes the author list.
 
 ## Environment, traps, parked items
 Kaggle Output tab → file → `get_app` gives a signed `storage.googleapis.com` URL; the rendered
