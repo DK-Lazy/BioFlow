@@ -1,101 +1,114 @@
 # HANDOFF — updated 2026-12-23 (UTC)
 
 ## State in one line
-Paper 2 (`panel_transferability`) has p1/p2/p3 run, judged and frozen, five figures, **five**
-hostile referee passes, and `manuscript/draft_v0.6.md`, which acts on all five. **p4 was run once
-and its outputs were lost before they were frozen; they are unrecoverable, and no p4 number is in
-the paper.** One decision is waiting for the user (below) and nothing should be re-run until it is
-taken. No blocking finding is outstanding against v0.6 — but that sentence was written about v0.4
-and v0.5 too and was false within the hour both times, so read it as "nothing is known to be
+Paper 2 (`panel_transferability`) has p1/p2/p3 run, judged and frozen, five figures, **six** hostile
+referee passes, and `manuscript/draft_v0.7.md`, which acts on all six. **p4 was run once and its
+outputs were lost before they were frozen; they are unrecoverable, and no p4 number is in the
+paper.** One decision is waiting for the user (below) and nothing should be re-run until it is taken.
+No blocking finding is outstanding against v0.7 — but that sentence was written about v0.4, v0.5 and
+v0.6 too and was false within the hour all three times, so read it as "nothing is known to be
 outstanding".
 
 ## READ THIS BEFORE TOUCHING KAGGLE
-The previous run believed p4's outputs were "persisted as notebook Version 7 (Quick Save)". **They
-were not.** Checked directly: Version 7 ran **10.5 s** and produced **0 B** — it is an `nbconvert`
-render, not the p4 execution. p4 ran in an **interactive session**, which is now **Cancelled**;
-`/kaggle/working` went with it. **A Quick Save does not persist `/kaggle/working`. Only Save & Run
-All (Commit) attaches output files to a version.** Any future single-run experiment must either
-commit the notebook or retrieve its outputs *before* the session ends. Full account, with the
-surviving evidence and its hashes: **`review/p4_run_status_20261222.md`**.
+A **Quick Save does not persist `/kaggle/working`. Only Save & Run All (Commit) attaches output files
+to a version.** p4's "Version 7" was a 10.5 s / 0 B `nbconvert` render, not the p4 execution; p4 ran
+in an interactive session that is now Cancelled, and `/kaggle/working` went with it. Any future
+single-run experiment must either commit the notebook or retrieve its outputs *before* the session
+ends. Full account with surviving evidence and hashes: **`review/p4_run_status_20261222.md`**.
 
-## What happened on 2026-12-22 → 23, in six runs
-1. **21:17 UTC** — hostile pass on v0.1 → `review/v0_1_referee_pass_20261222.md`. Four figures.
+## What happened on 2026-12-22 → 23, in seven runs
+1. **21:17 UTC** — hostile pass on v0.1 → `v0_1_referee_pass_20261222.md`. Four figures.
 2. **~21:5x** — `draft_v0.2.md`: depth attribution withdrawn; asserted a mechanism — **wrong**.
 3. **~22:0x** — `draft_v0.3.md`: located the fall in `t2`, concluded over-correction — **wrong**.
 4. **~17:3x–18:3x** — third pass + fig5 + p4 audit → `draft_v0.4.md`, which **withdraws** the
    mechanism instead of supplying a fourth.
 5. **~18:4x–23:5x** — fourth pass → `draft_v0.5.md`; p4 launched and run; outputs **not** retrieved.
-6. **~00:4x–01:3x (this run)** — p4 freeze **attempted and abandoned** (outputs gone); run record
-   recovered and preserved; fifth pass → `review/v0_5_referee_pass_20261222.md` → `draft_v0.6.md`.
+6. **~00:4x–01:3x** — p4 freeze attempted and abandoned (outputs gone); run record preserved; fifth
+   pass → `draft_v0.6.md`.
+7. **~20:3x–21:1x (this run)** — sixth pass → `review/v0_6_referee_pass_20261222.md` → **`draft_v0.7.md`**.
 
-## The fifth pass: v0.5's propagation was right; the two things v0.5 *added* were not
-`review/v0_5_referee_pass_20261222.md` (5 MAJOR — 3 blocking — 11 MINOR, 4 EDITORIAL, 7 NOTE; fresh
-context). It confirmed what the fourth pass asked for: **§2.5's null bullet, §5.5 and §1.2 item 4
-were correctly rewritten, the withdrawal was propagated and NOT over-propagated, and §2.7 survives a
-fifth independent re-derivation.** p1 is untouched and has now survived five passes unchanged.
+## The sixth pass: v0.6 broke three things, two of them by pasting the fifth referee's own wording
+`review/v0_6_referee_pass_20261222.md` (5 MAJOR — 4 blocking — 11 MINOR, 4 EDITORIAL, 8 NOTE; fresh
+context). It re-derived §2.7 in full from the frozen TSVs and **every term reproduced**; confirmed
+**p4 containment is complete** (grepped `D_rna`, the three effect sizes, the verdict string and the
+lost files' hashes — nothing); confirmed §2.9's SHA-256s and byte counts match the files on disk and
+the PROVENANCE commit times are right; and confirmed v0.5's three blocking findings are substantively
+fixed. v0.7 acts on three blocking findings plus one residue:
 
-The three blocking findings were all in v0.5's **additions**, and v0.6 acts on all three:
+- **§3.1 item 2 had inverted p2's verdict and attributed the inversion to it.** Draft: "a large part
+  of the re-ranking is demonstrably **not** ADT capture depth". `p2_verdict_20261216.md`: "capture
+  depth is **a large part** of the cross-site re-ranking and is demonstrably not all of it." Subject
+  and predicate exchanged in the paper's favour, and the trailing clause contradicted itself. Now
+  quoted as written and labelled as that document's qualitative reading of a primary whose verdict
+  component is `inconclusive`, so it does not become the quantification item 3 and §3.2 withhold.
+- **The untraceable 106-marker partial, deleted from §2.4 in v0.6, had been reprinted four digits and
+  all in v0.6's own changelog** — right after the line-3 guarantee that every number traces to a
+  recorded run. Deleted; the withdrawal is recorded by description.
+- **§2.6 had acquired a clause making ceiling normalisation a precondition for reading the shift as
+  "a property of the cells"** — qualifying p1, the headline, from inside a depth section, against
+  §2.2, §3.2 and §4.2 ("never substituted into the §2.2 primary"). Scoped to the *biological* reading,
+  which is all the cited §5.11 supports.
+- **Residue:** v0.6's changelog called §2.7's within-site withdrawal "restated on the forced-sign
+  ground". It was not and could not be — forced-sign carries the across-site correlations; the
+  within-site row is a residual, withdrawn as an identity. Changelog now names the actual ground.
 
-- **The "upper bound" label reached every quotation of +0.5024 and none of the inferences.** §2.4
-  still rested half the exclusion of `reranking_is_capture_depth` on the partial's **lower** bound
-  (+0.312) — the one direction an upward displacement voids — while asserting three times that the
-  exclusion was untouched. v0.6: the exclusion is carried by the pre-registered **primary (+0.181)
-  on its own**, with p3's +0.215 beside it; no conclusion rests on the partial's lower limit.
-- **§2.4 had acquired `+0.5255`, traceable to no recorded run.** It existed only as a scratch
-  computation inside `v0_4_referee_pass_20261222.md` MAJOR 4(ii). It contradicted the draft's own
-  traceability guarantee, p2's pre-registration ("it uses **all 107 markers**") and §2.8's "run once,
-  and frozen". The pooling-order explanation given for it was also a category error — **the partial
-  forms no ratio and has no pooling order**, so the +0.023 was a single-marker leverage effect sold
-  as reassurance. **Deleted**; the set mismatch is now disclosed as unquantified. This was a breach
-  of the single-run discipline and is recorded as one.
-- **§5.7 signed the partial's bias as "known — upward"** on an independence assumption this ceiling
-  violates (the ceiling is a split-half of the **same** ADT counts that enter `r_MF`), with no
-  evidence in the paper, and against `p2_verdict_20261216.md`, which concludes the opposite about
-  the same statistic and was not cited. v0.6 states the direction as **expected but unproven** and
-  cites the verdict it disagrees with.
-
-Two non-blocking fixes also in: §2.7's within-site withdrawal now runs on the **forced-sign** ground
-instead of "it is the same residual each time" (which the spread printed beside it refutes — ρ(`t2`,
-within transfer) = −0.4817/−0.4813/−0.4900); and §3.1 item 2 no longer claims the converse its own
-preceding sentence disowns. All 11 MINORs are addressed, including three that had been reported
-three passes running (marker-set labels in §2.6 and the abstract, and the truncated p2 prereg quote).
+### Two findings examined and NOT acted on — do not let a later pass "fix" these
+Recorded in v0.7's changelog so this is not re-litigated:
+- **The pass's MAJOR 3 numeric attack was wrong.** It read §2.7's forced-sign ground as resting on
+  `r_MF(S_D)` and concluded the sign is forced on "101 of 106". The ground is **`r_MF(T)`**.
+  Re-derived in this run from `results/p1_model_free_S.tsv`: `r_MF(T)` is positive on **all 107**
+  markers, **min +0.002187, zero negatives** — §2.7's claim stands as printed, and §2.7 already
+  discloses that `r_MF(S_B)` is negative on 5. The pass had taken the count 5 from `r_MF(S_B)` and
+  the minimum −0.196076 from `r_MF(S_D)`. (For the record: `r_MF(S_B)` neg on 5 of 107, min
+  −0.137960; `r_MF(S_D)` neg on 6 of 107, min −0.196076.) `ceiling_S_D`'s absence from the frozen
+  tables, also raised, is already disclosed in §2.7, §4.3 and the figure script.
+- **MAJOR 5 on §5.7 asked for a warrant §5.7 already gives.** It names the mechanism (error shared
+  between covariate and correland) and says in the same sentence that the direction "is not
+  established" and that the paper "offers no demonstration of its sign". No change warranted.
 
 ## THE DECISION WAITING FOR THE USER — do not pre-empt it
 p4's rule: *"p4 gets one run. If a gate voids it, the fix is a new pre-registration with its own
-number, not a quiet re-launch."* **No gate voided this run** — all three passed and the verdict was
+number, not a quiet re-launch."* **No gate voided this run** — all three passed, verdict
 `transcript_depth_site_effect_inconclusive`. The rule addresses void runs, not a successful run whose
-artifacts were lost. Two readings, set out in full in `p4_run_status_20261222.md`:
+artifacts were lost. Two readings, in full in `p4_run_status_20261222.md`:
 
 - **(A) Do not re-run.** An unrecoverable run is spent; the question re-opens, if at all, under a new
-  pre-registration **p5**. §5.9 stays qualitative. This is the letter of the rule and is the status
-  quo in v0.6.
-- **(B) Re-execute p4 to recover the artifacts.** The script is fully seeded and deterministic and
-  the verdict is already on record in commit `c62969e`, so it cannot be outcome-shopped; a re-run is
-  a reproduction, not a second look. If taken: record it openly as a recovery re-execution, use
-  **Save & Run All**, and check the recovered files against `e4fbe37b…` / `ee949eed…`. If `D_rna`
-  differs at all, that is a non-determinism finding to report, not to adopt quietly.
+  pre-registration **p5**. §5.9 stays qualitative. Letter of the rule; status quo in v0.6 and v0.7.
+- **(B) Re-execute p4 to recover the artifacts.** Script is fully seeded and deterministic and the
+  verdict is already on record in commit `c62969e`, so it cannot be outcome-shopped; a re-run is a
+  reproduction, not a second look. If taken: record it openly as a recovery re-execution, use **Save
+  & Run All**, check recovered files against `e4fbe37b…` / `ee949eed…`. If `D_rna` differs at all,
+  that is a non-determinism finding to report, not to adopt quietly.
 
 **Nothing re-runs until the user picks.** The container cannot reach the cohort; this is Kaggle, CPU.
 
 ## Next, in order
 1. **The user's decision on p4 (A or B).** Everything about §5.9 waits on it.
-2. **A sixth referee pass on v0.6.** Aim it at what v0.6 changed by hand — §2.4's verdict paragraph,
-   §5.7, §5.8, §2.7's within-site row, §3.1 items 2 and 3, and the abstract's new marker-set labels.
-   **Every version so far has introduced a new error while fixing the previous one's, v0.5 included,
-   and v0.6 changed roughly fifteen passages by hand.** Also check the v0.6 changelog paragraph
-   itself, which is new prose describing deletions.
+2. **A seventh referee pass on v0.7.** Aim it at what v0.7 changed by hand: §3.1 item 2's new
+   verdict quotation and its "`inconclusive`" framing, §2.6's rescoped clause and the two sentences
+   that now follow it, the three updated pass-counts (§intro, §2.7's p1 bullet, §5.12's independence
+   paragraph), and **the v0.7 changelog, which is new prose describing deletions and which also
+   argues that two referee findings were wrong** — that argument is itself unrefereed and is the
+   single most likely place for this round's new error. Six for six on "the fixing version
+   introduces the next error".
 3. **Submission mechanics**: author list, journal target, formatting, a real citation for the
    companion study. Still the largest remaining block and still not started.
 
-## Lesson worth keeping, now with five data points
+## Lesson worth keeping, now with six data points
 Rounds 1–3: errors in the *interpretation* of frozen numbers. Round 4: failure to *propagate* a
-withdrawal. Round 5: a number imported from a **review document** into the manuscript, and a bias
-signed on an assumption the data violate. Every one was found by a fresh-context adversarial reader,
-never by the session that wrote the prose. The working control holds and should not be relaxed:
-referee pass as a separate agent against the frozen outputs, **and** the acting session re-deriving
-the load-bearing findings itself before touching prose. New rule earned this round: **a number may
-enter the manuscript only from `results/`. Referee documents are not a source of numbers** — they
-are a source of findings.
+withdrawal. Round 5: a number imported from a **review document**. Round 6: **the referee's own
+suggested wording pasted into the manuscript without being checked** — twice, and one of those
+inverted a frozen verdict. Every one was found by a fresh-context adversarial reader, never by the
+session that wrote the prose.
+
+**Rule earned last round:** a number may enter the manuscript only from `results/` or
+`figure_values.json`. Referee documents are a source of findings, never of numbers.
+**Rule earned this round:** the same now goes for a referee's *prose*. A suggested sentence is a
+finding to be re-derived, not a patch to be applied. Check any quotation of a frozen verdict against
+the verdict document before adopting it, whoever drafted it.
+**Also earned:** a referee pass can be wrong on the numbers. Re-derive its attacks too — two of this
+round's findings dissolved on re-derivation, and acting on MAJOR 3 would have corrupted a correct
+passage. The acting session must re-derive in both directions.
 
 ## What is decided and must not be re-opened
 - **No fourth look at these 107 markers on the depth question** (p3 pre-registration). §2.7 is
@@ -104,7 +117,7 @@ are a source of findings.
 - p1's estimator is deliberately the weakest one measuring the construct: a positive result is
   strong, a negative one ambiguous, and no run may upgrade the negative branch.
 - p2/p3 do not retract p1, and neither does §2.7, and neither does p4.
-- v0.1–v0.5 stay on disk beside v0.6. Withdrawals are recorded, not erased.
+- v0.1–v0.6 stay on disk beside v0.7. Withdrawals are recorded, not erased.
 - Commit messages are not edited. `78fda90`'s is wrong about two README numbers and stands.
 - **Frozen outputs are never edited to resolve a discrepancy.** The `PROVENANCE_p1_v5.md` commit-id
   error is recorded in the draft, not fixed in `results/`.
@@ -121,7 +134,7 @@ egress proxy and the Mac's `device_bash` both cannot reach those hosts. Signed U
 `browser.show()` returns false in a scheduled run (no desktop chat open); pages still work, but the
 pane warns they may pause — reload and re-read rather than trusting a first empty render.
 `deepseek_run`/`deepseek_check` above ~60 s time out at the bridge while the job runs on; launch long
-jobs detached with `nohup`. **The working tree arrives detached at the fetched commit — check
+jobs detached with `nohup`. **The working tree may arrive detached at the fetched commit — check
 `git status -sb` before committing.** Still blocked, do not retry: replaying
 `GetKernelOutputDataViewExternal` from page script (auto mode refuses it).
 
