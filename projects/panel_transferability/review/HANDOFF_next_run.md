@@ -1,134 +1,117 @@
-# HANDOFF — updated 2026-12-23 (UTC)
+# HANDOFF — updated 2026-12-23 (UTC), run 9
 
 ## State in one line
-Paper 2 (`panel_transferability`) has p1/p2/p3 run, judged and frozen, five figures, **seven**
-hostile referee passes, and `manuscript/draft_v0.8.md`, which acts on all seven. **p4 was run once
-and its outputs were lost before they were frozen; they are unrecoverable, and no p4 number is in
-the paper.** One decision is still waiting for the user (below) and nothing should be re-run until
-it is taken. No blocking finding is outstanding against v0.8 — but that sentence was written about
-v0.4, v0.5, v0.6 and v0.7 too and was false within the hour all four times, so read it as "nothing
-is known to be outstanding".
+Paper 2 (`panel_transferability`) has p1/p2/p3 run, judged and frozen, five figures, **eight**
+hostile referee passes, and `manuscript/draft_v0.9.md`, which acts on all eight. **p4 was run once
+and its outputs were lost before they were frozen; no p4 number is in the paper.** v0.9 made one
+structural change: **the self-audit apparatus is out of the manuscript** (below). Two decisions wait
+on the user and nothing should be re-run until the first is taken.
 
-## READ THIS BEFORE TOUCHING KAGGLE
-A **Quick Save does not persist `/kaggle/working`. Only Save & Run All (Commit) attaches output
-files to a version.** p4's "Version 7" was a 10.5 s / 0 B `nbconvert` render, not the p4 execution;
-p4 ran in an interactive session that is now Cancelled, and `/kaggle/working` went with it. Any
-future single-run experiment must either commit the notebook or retrieve its outputs *before* the
-session ends. Full account with surviving evidence and hashes:
-**`review/p4_run_status_20261222.md`**.
+## What run 9 did
+1. Dispatched the eighth hostile pass in fresh context → `review/v0_8_referee_pass_20261222.md`
+   (4 MAJOR, 2 blocking; 12 MINOR, 4 EDITORIAL, 6 NOTE). Both blocking findings were
+   **independently re-derived before any prose changed** and both stood.
+2. Wrote `manuscript/draft_v0.9.md`: MAJOR 1 fixed, the eight open sixth-pass MINOR findings
+   cleared, MAJOR 2/3/4 resolved structurally.
+3. Moved the apparatus to **`review/CHANGELOG_drafts.md`** (verbatim; nothing erased).
+4. Opened the submission block for the first time → **`review/SUBMISSION_prep_20261223.md`**.
 
-## What happened on 2026-12-22 → 23, in eight runs
-1. **21:17 UTC** — hostile pass on v0.1 → `v0_1_referee_pass_20261222.md`. Four figures.
-2. **~21:5x** — `draft_v0.2.md`: depth attribution withdrawn; asserted a mechanism — **wrong**.
-3. **~22:0x** — `draft_v0.3.md`: located the fall in `t2`, concluded over-correction — **wrong**.
-4. **~17:3x–18:3x** — third pass + fig5 + p4 audit → `draft_v0.4.md`, which **withdraws** the
-   mechanism instead of supplying a fourth.
-5. **~18:4x–23:5x** — fourth pass → `draft_v0.5.md`; p4 launched and run; outputs **not** retrieved.
-6. **~00:4x–01:3x** — p4 freeze attempted and abandoned (outputs gone); run record preserved; fifth
-   pass → `draft_v0.6.md`.
-7. **~20:3x–21:1x** — sixth pass → `draft_v0.7.md`.
-8. **~21:3x–22:4x (this run)** — seventh pass → `review/v0_7_referee_pass_20261222.md` →
-   **`draft_v0.8.md`**.
+## The structural change, and why — read before "restoring" anything
+`draft_v0.8.md` carried ~235 lines of status block and changelog, above the Abstract and below the
+figure notes: a narrative of eight versions' withdrawn mechanisms and referee bookkeeping. In v0.9
+that text is in `review/CHANGELOG_drafts.md`, **verbatim and unaltered**, and the manuscript opens
+with a 17-line provenance note.
 
-## The seventh pass: v0.7's own rebuttal paragraph was the defect
-`review/v0_7_referee_pass_20261222.md` (3 MAJOR — 2 blocking — 8 MINOR, 4 EDITORIAL, 6 NOTE; fresh
-context). It re-derived §2.7 in full for the seventh time and **every term reproduced**; re-confirmed
-**p4 containment is complete** and §2.9's hashes, byte counts and compute inventory. Both blocking
-findings and the non-blocking MAJOR were **independently re-derived by the acting session from the
-frozen TSVs before any prose was changed**, and all three stood. v0.8 acts on all three plus every
-surviving MINOR and EDITORIAL:
+Two reasons. (a) No journal receives it; the paper could not be submitted with it in place.
+(b) **It had become the paper's dominant source of defects.** Of round 8's four MAJOR findings,
+*three* were defects in the apparatus and none was in the science: a false certification that eleven
+findings were cleared when three were (MAJOR 2), a false claim about which version introduced the
+seventh pass's findings (MAJOR 3), and two real §2.9 corrections logged nowhere (MAJOR 4). Rounds 6
+and 7 lost findings the same way. Prose whose stated purpose is to certify its own correctness is
+unrefereed prose with a built-in reason not to check it, and it was generating roughly one MAJOR per
+round on its own. Drafts v0.1–v0.8 stay on disk; withdrawals are recorded, not erased.
 
-- **MAJOR 1 (headline) — v0.7's changelog rebuttal of the sixth pass accused that pass of an error
-  it did not make.** v0.7 wrote that the pass "read §2.7's forced-sign ground as resting on
-  `r_MF(S_D)`" and that "the pass's count of 5 was `r_MF(S_B)`'s and its minimum was `r_MF(S_D)`'s".
-  Both false. `v0_6_referee_pass` states the across-site ground correctly as `r_MF(T) > 0` on 106 of
-  106, min +0.002187 — identical to §2.7 — and applies "101 of 106" to the *within-site* analogue,
-  which does rest on `r_MF(S_D)`. Re-derived this run from `results/p1_model_free_S.tsv`:
+**Do not move it back into the manuscript.** If a later pass finds the manuscript under-documented,
+the fix is a pointer to `review/`, not a restored narrative.
 
-  | column | 107 markers | 106-marker primary (`AB_GGT1` excluded) |
-  |---|---|---|
-  | `r_mf_T` | 0 neg, min +0.002187 (`AB_LAG3`) | 0 neg, min +0.002187 |
-  | `r_mf_S_B` | 5 neg, min −0.137960 | 5 neg, min −0.137960 |
-  | `r_mf_S_D` | 6 neg, min −0.196076 | **5 neg, min −0.196076** |
+## Round 8's one real science-side defect (MAJOR 1), for the record
+§2.9 said p1's outputs "were frozen behind `258ecbe` at 05:01:45 UTC". `git ls-tree -r 258ecbe`
+contains **zero** files under `results/`; that commit adds one file, the p1 verdict document. The
+outputs were first committed in **`b383d65` at 05:44:08** ("p1: freeze v5's outputs and re-verify
+them in-container"), and the inherited "frozen an hour and a half earlier" is **56 minutes** on the
+correct anchor. The clause was pasted verbatim from `v0_7_referee_pass`'s EDITORIAL section —
+**eighteen lines below this same changelog's own statement of the rule against exactly that.** The
+referee's *finding* ("two hours later" is wrong) was correct; the referee's *sentence* was not. The
+run-to-run gap of ~1 h 38 m, which is what §2.9 is evidencing, was and is correct. Fixed in v0.9;
+§2.9 now agrees with the PROVENANCE note instead of contradicting it.
 
-  Both of the sixth pass's figures are `r_mf_S_D`'s own and both are correct; `r_mf_S_B` also being
-  negative on 5 is a coincidence of this panel. v0.7 re-derived the referee's *numbers* and not the
-  referee's *sentences*. Accusation withdrawn; the paragraph now records what the pass said, with
-  every figure derived from `results/`.
-- **MAJOR 2 — §3.1 item 2 quoted p2's verdict with the clause withholding quantification cut off,
-  no ellipsis, while the changelog certified it "quoted as written".** The verdict ends
-  "…demonstrably not all of it, **and this run cannot say how much of the remainder is real**".
-  Restored in full; "license" replaced with "establish" + attribution to the verdict document.
-- **MAJOR 3 (not blocking) — the PROVENANCE table's p3 row named a commit the emission run did not
-  clone.** Emission cloned `b544c8b` (06:40:21), ran 5 m 16 s; `003deae` is 06:44:30, ~4 min into
-  it, and is the *analysis* run's HEAD. §4.6 and §5.3 already said this correctly. Cell now carries
-  both commits and the timing.
-- Also cleared: all 8 MINOR and 4 EDITORIAL, including four findings on their **fourth or fifth**
-  consecutive pass (unlabelled 107/106 ceiling-shift means, the variance ratio printed outside its
-  own range, the ellipsis where nothing was elided, the status block still headed v0.5), plus the
-  blocking-count and mechanism mis-statement, three mis-cited cross-references, §2.6's necessity
-  claim cited to a §5.11 that asserts only insufficiency, and §2.9's "two hours later"
-  (1 h 38 m on the commit clock). NOTE 4's clause was taken: §2.9's "second CPU run" is named as
-  p3's emission run, and `PROVENANCE_p1_v5.md`'s superseded closing sentence is recorded in the
-  draft, **not** edited in `results/`.
+## Round 8 verified as CORRECT (re-derived, not taken on trust)
+Every cell of the sign-count restatement (`r_mf_T` 0 neg / min +0.002187 both sets; `r_mf_S_B` 5 /
+−0.137960 both; `r_mf_S_D` **6 on 107, 5 on the 106-primary** / −0.196076, the dropped negative being
+exactly `AB_GGT1`, which is the only marker with `in_primary == 0` and the only one with fewer than
+4 of 6 usable draws, on the ground `p3_amendment_01` pre-registered blind). v0.8's account of what
+the sixth pass said, verbatim. §3.1's restored quotation of p2's verdict, character for character.
+The PROVENANCE p3 row in every component. §2.9's emission-run identification, both kernel session
+ids, both hashes, both byte counts. **§2.7 on its eighth full re-derivation, every term**, including
+v0.8's one new arithmetic claim (3.077 and 2.184). No number in the prose failed to trace to
+`results/` or `figure_values.json`. p4 containment complete (11 search terms, zero hits).
 
-### One finding examined and not adopted — do not let a later pass "fix" it
-v0_6 MAJOR 5 asked §5.7 for a warrant for the partial's "expected" upward direction. §5.7 names the
-mechanism by which independence fails but no ground for the *sign*, and says so. The pass offered a
-ground from already-frozen quantities (§1 Q2). **The sentence is left unsigned because nothing in
-the paper rests on the direction; the decline is recorded as editorial, not as a rebuttal.** v0.7
-had recorded it as a rebuttal, which was MINOR 4.
+## Third frozen-document discrepancy, recorded not fixed
+`review/p3_amendment_01_20261216.md` stamps its header "~07:3x UTC" while its commit is 06:44:30 and
+its own text says v6 was still running; ~07:3x is when `draft_v0.1` was committed. Recorded in §5.3
+and in `CHANGELOG_drafts.md`, alongside `PROVENANCE_p1_v5.md`'s HEAD label and its superseded
+closing sentence. **The frozen documents are not edited.**
 
-## THE DECISION WAITING FOR THE USER — do not pre-empt it
-p4's rule: *"p4 gets one run. If a gate voids it, the fix is a new pre-registration with its own
-number, not a quiet re-launch."* **No gate voided this run** — all three passed, verdict
-`transcript_depth_site_effect_inconclusive`. The rule addresses void runs, not a successful run
-whose artifacts were lost. Two readings, in full in `p4_run_status_20261222.md`:
+## THE TWO DECISIONS WAITING FOR THE USER — do not pre-empt either
+**(1) p4 (unchanged from run 8).** Its rule: *"p4 gets one run. If a gate voids it, the fix is a new
+pre-registration with its own number, not a quiet re-launch."* No gate voided the run — all three
+passed, verdict `transcript_depth_site_effect_inconclusive` — but its artifacts are unrecoverable.
+**(A)** an unrecoverable run is spent, §5.9 stays qualitative, the question re-opens only under a new
+pre-registration **p5**; or **(B)** re-execute as a recorded *recovery re-execution* (script is
+seeded and deterministic, verdict already on record in `c62969e`, so it cannot be outcome-shopped);
+use **Save & Run All**, check against `e4fbe37b…` / `ee949eed…`, and report any `D_rna` difference as
+a non-determinism finding rather than adopting it. Full account:
+`review/p4_run_status_20261222.md`. **p4 is not on the submission critical path** — the paper reports
+no p4 number either way.
 
-- **(A) Do not re-run.** An unrecoverable run is spent; the question re-opens, if at all, under a new
-  pre-registration **p5**. §5.9 stays qualitative. Letter of the rule; status quo in v0.6–v0.8.
-- **(B) Re-execute p4 to recover the artifacts.** Script is fully seeded and deterministic and the
-  verdict is already on record in commit `c62969e`, so it cannot be outcome-shopped; a re-run is a
-  reproduction, not a second look. If taken: record it openly as a recovery re-execution, use **Save
-  & Run All**, check recovered files against `e4fbe37b…` / `ee949eed…`. If `D_rna` differs at all,
-  that is a non-determinism finding to report, not to adopt quietly.
-
-**Nothing re-runs until the user picks.** The container cannot reach the cohort; this is Kaggle, CPU.
+**(2) The companion study — this one blocks submission entirely.** Paper 2's abstract rests on
+paper 1's +0.313 site-swap gap, and paper 1 (`projects/cross_cohort_liability/`, `draft_v0.4.md`) is
+**not submitted and not preprinted**, so the premise currently resolves to a manuscript no referee
+can read. Routes (i) preprint paper 1 and cite by DOI — **recommended**; (ii) co-submit as a pair;
+(iii) make paper 2 self-contained. Full reasoning, plus the journal-target assessment and everything
+else submission needs, in **`review/SUBMISSION_prep_20261223.md`**.
 
 ## Next, in order
-1. **The user's decision on p4 (A or B).** Everything about §5.9 waits on it.
-2. **An eighth referee pass on v0.8.** Aim it at what v0.8 changed by hand: the **rewritten rebuttal
-   paragraph** (which is a rebuttal of a rebuttal and therefore the same trap one level deeper — it
-   now prints a 2×3 table of sign counts, every cell of which must be re-derived), §3.1 item 2's
-   restored quotation and its new "establish" verb, the **new v0.8 changelog**, the PROVENANCE p3
-   cell, §2.9's new "that second run was p3's emission run" clause, and §2.6's "and §5.11 is why
-   removing it would still not be enough". Seven for seven on "the fixing version introduces the
-   next error".
-3. **Submission mechanics**: author list, journal target, formatting, a real citation for the
-   companion study. Still the largest remaining block and **still not started** — this is now the
-   only item that is not a referee loop, and the loop has converged to one MAJOR per round in prose
-   nobody but the referee reads. Consider whether round eight is worth more than starting §3.
+1. **The user's two decisions.** (2) blocks submission; (1) blocks only §5.9.
+2. **Submission mechanics** — the critical path is in `SUBMISSION_prep_20261223.md` §Critical path.
+   Author list, journal target and the companion-study route are all **USER** items; the Zenodo
+   release tag, the abstract cut (**~1,041 words → 200–350**, a 3× to 15× cut) and moving §5's eleven
+   limitations to a supplement are not, and can proceed once the target is confirmed.
+3. **A ninth referee pass, aimed differently.** Eight passes have audited provenance and arithmetic
+   and the arithmetic has held for eight rounds. Round 9 should read §§1–5 **as a journal referee
+   would** — is the argument sufficient, what is the reader asked to accept on one cohort and one
+   site pair, does §1.2's "what this paper adds" survive contact with `Li2025` and `LiuC2025` — not
+   audit the changelog, which is no longer in the manuscript. Diminishing returns on the old aim are
+   now visible: round 8 found one real defect and three bookkeeping defects.
 
-## Lesson worth keeping, now with seven data points
-Rounds 1–3: errors in the *interpretation* of frozen numbers. Round 4: failure to *propagate* a
-withdrawal. Round 5: a number imported from a **review document**. Round 6: the referee's own
-suggested wording pasted in unchecked — twice, one inverting a frozen verdict. Round 7: **the
-paragraph written to defend the manuscript against the referee** — an accusation of an error the
-referee had not made, printed in the one paragraph whose stated purpose was to stop the next reader
-checking it. Every one was found by a fresh-context adversarial reader, never by the session that
-wrote the prose.
+## Lesson worth keeping, now with eight data points
+Rounds 1–3: errors interpreting frozen numbers. Round 4: a withdrawal not propagated. Round 5: a
+number imported from a review document. Round 6: the referee's own suggested wording pasted in
+unchecked. Round 7: the paragraph written to defend the manuscript *against* the referee. Round 8:
+**the paragraph certifying that the previous round's findings were fixed** — eight of eleven were
+open — plus a referee's *sentence* pasted in unchecked eighteen lines below the rule forbidding it.
 
 **Rules earned, cumulative:**
 - A number may enter the manuscript only from `results/` or `figure_values.json`. Referee documents
   are a source of findings, never of numbers.
 - The same goes for a referee's *prose*. A suggested sentence is a finding to be re-derived, not a
-  patch to be applied. Check any quotation of a frozen verdict against the verdict document before
-  adopting it, whoever drafted it — and quote it **whole**, or mark the elision.
-- A referee pass can be wrong. Re-derive its attacks too. The acting session must re-derive in both
-  directions.
-- **New this round: a paragraph rebutting a referee is itself unrefereed prose, and the most
-  dangerous kind, because its purpose is to stop the next reader from checking it. Any rebuttal must
-  quote the finding it rebuts and re-derive it in both directions before it is printed.**
+  patch to be applied. Quote a frozen verdict whole, or mark the elision.
+- A referee pass can be wrong. Re-derive its attacks too, in both directions.
+- A paragraph rebutting a referee is itself unrefereed prose, and the most dangerous kind.
+- **New this round: do not certify your own corrections in the manuscript.** A sentence of the form
+  "everything pass N raised is cleared" is unverifiable at the point of writing and was false in
+  three consecutive rounds. State what changed, item by item, in `review/`, where the next pass can
+  check it against the findings — and keep self-audit out of the paper entirely.
 
 ## What is decided and must not be re-opened
 - **No fourth look at these 107 markers on the depth question** (p3 pre-registration). §2.7 is
@@ -137,33 +120,34 @@ wrote the prose.
 - p1's estimator is deliberately the weakest one measuring the construct: a positive result is
   strong, a negative one ambiguous, and no run may upgrade the negative branch.
 - p2/p3 do not retract p1, and neither does §2.7, and neither does p4.
-- v0.1–v0.7 stay on disk beside v0.8. Withdrawals are recorded, not erased.
+- v0.1–v0.8 stay on disk beside v0.9. Withdrawals are recorded, not erased.
 - Commit messages are not edited. `78fda90`'s is wrong about two README numbers and stands.
-- **Frozen outputs are never edited to resolve a discrepancy.** Both the `PROVENANCE_p1_v5.md`
-  commit-id error and its superseded "that re-run has not been done" are recorded in the draft, not
-  fixed in `results/`.
-- **Nothing is written to `results/p4_*`** and no `p4_verdict` document is written, unless and until
-  a run produces files matching `e4fbe37b…` / `ee949eed…`, or the user chooses (B) and new files are
-  frozen under a recorded recovery re-execution.
+- **Frozen outputs are never edited to resolve a discrepancy.** All three self-description
+  discrepancies are recorded in the draft and the changelog, not fixed in `results/` or `review/`.
+- **Nothing is written to `results/p4_*`** and no `p4_verdict` document is written, unless the user
+  chooses (B) and new files are frozen under a recorded recovery re-execution.
+- v0_6 MAJOR 5 (a warrant for the partial's "expected" upward sign in §5.7) was examined and
+  **deliberately not adopted**; the sentence is intentionally unsigned because nothing rests on the
+  direction. Recorded as editorial, not as a rebuttal. Do not let a later pass "fix" it.
+- **The self-audit apparatus stays out of the manuscript.**
 
-## Retrieval route, traps, parked items
+## Environment, traps, parked items
 Kaggle Output tab → file → `get_app` gives a signed `storage.googleapis.com` URL; the rendered
 notebook is an iframe at `kaggleusercontent.com/kf/<sessionId>/.../__results__.html`, findable in
 `page.content()`. Hand either URL to **DeepSeek Harness** (`curl -sS -L -o <name> '<url>'` into
 `/Users/douglaskwok/Documents/deepseek-harness`), then `device_stage_files` it in — the container's
 egress proxy and the Mac's `device_bash` both cannot reach those hosts. Signed URLs expire in 3600 s.
-`browser.show()` returns false in a scheduled run (no desktop chat open); pages still work, but the
-pane warns they may pause — reload and re-read rather than trusting a first empty render.
-`deepseek_run`/`deepseek_check` above ~60 s time out at the bridge while the job runs on; launch long
-jobs detached with `nohup`. **The working tree may arrive detached at the fetched commit — check
-`git status -sb` before committing** (it did again this run). Still blocked, do not retry: replaying
-`GetKernelOutputDataViewExternal` from page script (auto mode refuses it). Also refused this run:
-`git reset --hard origin/main` (auto mode, destructive) — `git fetch` plus a status check does the
-job and is not refused.
+**A Quick Save does not persist `/kaggle/working`; only Save & Run All (Commit) attaches output files
+to a version** — this is how p4's outputs were lost (`review/p4_run_status_20261222.md`).
+`browser.show()` returns false in a scheduled run; pages still work but may pause — reload rather
+than trusting a first empty render. `deepseek_run`/`deepseek_check` above ~60 s time out at the
+bridge while the job runs on; launch long jobs detached with `nohup`. **The working tree may arrive
+detached at the fetched commit — check `git status -sb` before committing** (it did again this run;
+`git checkout -B main origin/main` reattaches it). Parallel work goes to subagents in one message.
+Still blocked, do not retry: replaying `GetKernelOutputDataViewExternal` from page script.
 
 **The scheduled task** fired 2026-12-16 15:32 UTC, failed with `USAGE_LIMIT_REACHED`, was disabled at
 15:54 and has since been re-enabled. Its state is the user's call; do not change it unprompted.
-Work that can run in parallel should be dispatched to subagents in one message.
 
 Parked, do not raise unprompted: x11 (reverse site arm), protein_liability / Atlas, CD38 Table 2,
 cognate covariates, isotype re-runs, manuscript v6.3.
