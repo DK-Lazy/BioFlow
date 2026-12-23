@@ -2,8 +2,9 @@
 
 ## State in one line
 Paper 2 (`panel_transferability`) has p1/p2/p3 run, judged and frozen, five figures, **four**
-hostile referee passes, and `manuscript/draft_v0.5.md`, which acts on all four. p4 is
-pre-registered, audited, amended twice pre-launch and **still not run**. **No blocking finding is
+hostile referee passes, and `manuscript/draft_v0.5.md`, which acts on all four. p4 has
+been **run once, cleanly, and its verdict is `transcript_depth_site_effect_inconclusive`** — but its
+outputs are **not yet frozen into the repository** (see below). **No blocking finding is
 outstanding against v0.5** — but that sentence was also written about v0.4 and was false within the
 hour, so treat it as "nothing is known to be outstanding", not as a clean bill.
 
@@ -78,8 +79,68 @@ p2's pooling order; on p3's **106**-marker subset it is **+0.5255**, +0.023 high
   corrected in the frozen file**.
 - README said four figures; there are five.
 
+## p4 HAS BEEN RUN. Its single pre-registered run happened at 2026-12-22 ~23:55 UTC.
+Kaggle notebook `fork-of-x9-pool`, CPU, ~98 s of script time, **exit 0**, repository HEAD cloned
+`7247e96`. Persisted as notebook **Version 7 (Quick Save**, so the saved version is the run that
+happened and was *not* re-executed — do not "Save & Run All" on this notebook, which would re-run
+p4). Invocation, for the record:
+
+    p0_dump_x9_draws.py --x9-dir /kaggle/input/notebooks/g112211/x9-composition-and-site \
+                        --out /kaggle/working/x9_draws.json
+    p4_transcript_ceiling.py \
+      --x1-dir /kaggle/input/notebooks/g112211/notebook4a7660383a \
+      --crosswalk  <repo>/projects/cross_cohort_liability/crosswalk/our_panel_to_file.tsv \
+      --x2-steps   <repo>/projects/cross_cohort_liability/steps \
+      --draws /kaggle/working/x9_draws.json \
+      --panel-order <repo>/projects/panel_transferability/results/p1_model_free_S.tsv \
+      --outdir /kaggle/working
+
+`--per-draw-out` was deliberately **omitted**: it is optional, its effect on the run was not
+verified on the fixture, and p4 gets one run.
+
+**All three gates passed; the run is NOT void.**
+- draw identity asserted: K = 10, seeds 0–5, site_A = Ncl, site_B = Cambridge, the three query
+  sets disjoint in all six draws.
+- definedness guard: **1** marker dropped (`AB_GGT1`, fewer than 4 of 6 usable draws in some set —
+  constant cognate sum, so the split-half Spearman is undefined), **106 of 107 survive**, against a
+  maximum of 25.
+- headroom gate: median pooled `c_RNA` **+0.3640**, void only above 0.95. Not saturated.
+  `n_above_headroom_gate` = 0.
+
+**PRIMARY `D_rna` = +0.04428810985966451, 95% CI [+0.02756998429027157, +0.06021001665833981]**,
+`n_boot` 10,000, `boot_resamples_skipped` 0, `ci_unreliable` false, 106 markers in the primary.
+`mean_shift_site` +0.04158178924608342, `mean_shift_within` −0.002706320613581097.
+
+**VERDICT: `transcript_depth_site_effect_inconclusive`.** The interval **excludes zero entirely**
+but **straddles the pre-registered ±0.05 bound**, so the bound was not cleared. Read it as the
+pre-registration says and no further: the transcript channel carries a **positive site-specific
+capture-depth shift that is bounded away from zero and not resolvable to ±0.05 on this panel**.
+`transcript_depth_is_a_site_property` was **not** earned. And per the pre-registration's own
+"what a verdict may not be read as", this says **nothing** about whether any part of paper 2's
+re-ranking is that effect — the statistic that would speak to that is not computed, by design, and
+computing it would be the forbidden fourth look. It makes §5.9 concrete and quantified: the
+transcript channel, which both estimators read and which no ADT ceiling removes, does carry a site
+effect of roughly +0.044.
+
+### p4 is NOT yet frozen into the repository. Do this first, next run.
+The two outputs exist only in the Kaggle session and in notebook Version 7:
+
+| file | bytes | SHA-256 |
+|---|---|---|
+| `p4_summary.json` | 6069 | `e4fbe37be306480d4967ff7cbdd54d62fd528ebf91af736cc1a9f4de37d6de5f` |
+| `p4_transcript_ceiling_S.tsv` | 8335 | `ee949eed15b7bcc7eb3cd8ca28a288f30f35dd5a8cf934ff43e187ad1577f8ad` |
+
+**The numbers above were read off the run log on screen, not from the files.** They are therefore
+reportable but **not citable**. Retrieve the two files (Version 7's output; the signed-URL route is
+in this file's git history at `f9dad42`), verify both SHA-256s against the table above, and only
+then write `results/p4_transcript_ceiling_S.tsv`, `results/p4_summary.json`,
+`results/PROVENANCE_p4.md` and `review/p4_verdict_20261222.md`. **Do not transcribe a number from
+this handoff into a verdict document or the manuscript** — take every number from the retrieved
+file. If a SHA-256 does not match, something is wrong; stop and say so rather than freezing it.
+
 ## Next, in order
-1. **Run p4** on Kaggle. CPU, minutes. Reviewed, amended twice, blind; nothing is owed before
+1. **Freeze p4** (above), then write its verdict document and add §5.9's quantification to the
+   draft. ~~Run p4~~ — done. CPU, minutes. Reviewed, amended twice, blind; nothing is owed before
    launch. The script takes input paths as arguments; the container cannot reach the cohort. **Do
    not** correlate `c_rna_shift_site` against `d_site_totalvi` or `d_mf_site` — that is the
    forbidden fourth look on these 107 markers, whatever any future reasoning.
